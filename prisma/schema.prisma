@@ -99,9 +99,6 @@ model Order {
   cartLines       String?
   // True only if the customer ticked the marketing box themselves (4.3).
   marketingOptIn  Boolean     @default(false)
-  // Set when the order's stock was given back after a failed or abandoned
-  // payment (releaseStock, 2.6), so it is never given back twice.
-  stockReleasedAt DateTime?
   // "online" or "cod" (2.7).
   paymentMethod   String      @default("online")
   // COD confirmation (2.7): the code is never stored, only its hash.

@@ -8,6 +8,7 @@ describe("parseEnv", () => {
     const env = parseEnv(base);
     expect(env.QR_BASE_URL).toBe("http://localhost:3000");
     expect(env.COURIER_PROVIDER).toBe("mock");
+    expect(env.SITE_URL).toBe("http://localhost:3000");
   });
 
   it("accepts Razorpay test keys", () => {
@@ -18,6 +19,22 @@ describe("parseEnv", () => {
 
   it("refuses Razorpay live keys", () => {
     expect(() => parseEnv({ ...base, RAZORPAY_KEY_ID: "rzp_live_abc" })).toThrow(/test keys/);
+  });
+
+  it("uses the mock payment gateway by default", () => {
+    expect(parseEnv(base).PAYMENT_PROVIDER).toBe("mock");
+  });
+
+  it("needs both Razorpay test keys for the razorpay gateway", () => {
+    expect(() => parseEnv({ ...base, PAYMENT_PROVIDER: "razorpay" })).toThrow(/PAYMENT_PROVIDER/);
+    expect(
+      parseEnv({
+        ...base,
+        PAYMENT_PROVIDER: "razorpay",
+        RAZORPAY_KEY_ID: "rzp_test_abc",
+        RAZORPAY_KEY_SECRET: "secret",
+      }).PAYMENT_PROVIDER,
+    ).toBe("razorpay");
   });
 
   it("explains a missing database URL", () => {

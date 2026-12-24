@@ -39,11 +39,13 @@ shows as sold out as soon as any one of them is.
   Run `assertValidCombo` before saving one in admin.
 - The sample combo's contents and price go in `prisma/seed.ts`, prefixed `SAMPLE-`.
 
-## Giving stock back (releaseStock)
+## Giving stock back (releaseStock, retakeStock)
 
-Checkout takes stock before payment. When a payment fails, or an order is
-abandoned (still unpaid after the failed-payment reminder delay), the payment
-flow (2.3, developer-4) calls `releaseStock(order)` from `release-server.ts`
-with the Order row. It gives the order's packs back once: `Order.stockReleasedAt`
-is set atomically, so a second call does nothing. Before a retried payment on a
-released order, call `reclaimStock(order)`; it refuses if the packs sold meanwhile.
+Checkout takes stock before payment. The payment flow (2.3, developer-4, #37)
+decides when to give it back: after a failed payment, or an abandoned one
+(still unpaid after the failed-payment reminder delay). It claims
+`Order.stockReleasedAt` so each order is released at most once, then calls
+`releaseStock({ id, reference })` exported from `@/lib/stock`, which puts the
+order's stored cart lines back. Before a retried payment on a released order
+it calls `retakeStock({ id, reference })`, which answers `{ ok: false }` (and
+takes nothing) if part of the order sold meanwhile.

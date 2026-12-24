@@ -120,6 +120,7 @@ enum OrderStatus {
   paid
   failed // the latest attempt failed; the customer can try again
   refunded
+  cod_pending // cash on delivery (2.7): confirmed, paid in cash when it arrives
 }
 
 enum PaymentStatus {
@@ -170,6 +171,9 @@ model Order {
   codCodeHash     String?
   codAttempts     Int         @default(0)
   codConfirmedAt  DateTime?
+  // Set when this order's stock was put back after a failed or abandoned
+  // payment, so it is put back only once (2.3 with 2.6).
+  stockReleasedAt DateTime?
   note          String?
   payments      Payment[]
   createdAt     DateTime    @default(now())

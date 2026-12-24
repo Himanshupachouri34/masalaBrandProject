@@ -29,6 +29,7 @@ describe("catalogue -> cart -> checkout, combo -> stock", () => {
     const totals = priceCart([{ skuId: "SAMPLE-COMBO-300", quantity: 4 }], new Map([[combo.skuId, combo]]), {
       freeShippingThresholdPaise: 49900,
       shippingFeePaise: 4900,
+      gstRatePercent: 5,
       sample: true,
     });
     expect(totals.problems).toEqual([{ kind: "not_enough", skuId: "SAMPLE-COMBO-300", available: 3 }]);

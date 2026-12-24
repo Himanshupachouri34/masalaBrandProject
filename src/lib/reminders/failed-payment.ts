@@ -17,6 +17,11 @@ import hi from "../../../messages/hi.json";
 export interface FailedPaymentEvent {
   /** The order whose payment failed. One reminder per order, ever. */
   orderId: string;
+  /**
+   * The order number the customer sees, e.g. ORD-000001. Shown in the email
+   * in place of the internal id. Falls back to `orderId` if not given.
+   */
+  orderNumber?: string | null;
   /** Where to send the reminder. Without one, no reminder is sent. */
   customerEmail: string | null;
   customerName?: string | null;
@@ -73,7 +78,10 @@ function escapeHtml(value: string): string {
 
 /** Builds the reminder email (subject, plain text and HTML). */
 export function renderFailedPaymentEmail(
-  event: Pick<FailedPaymentEvent, "orderId" | "customerName" | "amountPaise" | "locale">,
+  event: Pick<
+    FailedPaymentEvent,
+    "orderId" | "orderNumber" | "customerName" | "amountPaise" | "locale"
+  >,
   cartLink: string,
 ): Omit<MailMessage, "to"> {
   const messages = MESSAGES[event.locale];
@@ -85,9 +93,10 @@ export function renderFailedPaymentEmail(
   const brand = messages.Home.title;
   const amount = formatInr(event.amountPaise, event.locale);
   const name = event.customerName?.trim();
+  const orderNumber = event.orderNumber?.trim() || event.orderId;
 
   const greeting = name ? t("greeting", { name }) : t("greetingNoName");
-  const body = t("body", { amount, orderId: event.orderId });
+  const body = t("body", { amount, orderNumber });
   const cartSaved = t("cartSaved");
   const cta = t("cta");
   const ignore = t("ignore");
@@ -120,7 +129,7 @@ export function renderFailedPaymentEmail(
 </body>
 </html>`;
 
-  return { subject: t("subject", { orderId: event.orderId }), text, html };
+  return { subject: t("subject", { orderNumber }), text, html };
 }
 
 /**

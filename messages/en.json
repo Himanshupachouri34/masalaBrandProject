@@ -6,10 +6,10 @@
   },
   "Emails": {
     "failedPayment": {
-      "subject": "[SAMPLE] Your payment for order {orderId} didn't go through",
+      "subject": "[SAMPLE] Your payment for order {orderNumber} didn't go through",
       "greeting": "Hi {name},",
       "greetingNoName": "Hello,",
-      "body": "Your payment of {amount} for order {orderId} didn't go through.",
+      "body": "Your payment of {amount} for order {orderNumber} didn't go through.",
       "cartSaved": "Your cart is saved, so you can go back and try again:",
       "cta": "Return to your cart",
       "ignore": "If you have already paid another way, you can ignore this email.",

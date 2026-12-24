@@ -14,7 +14,8 @@ const SITE = "http://localhost:3000";
 
 function event(overrides: Partial<FailedPaymentEvent> = {}): FailedPaymentEvent {
   return {
-    orderId: "SAMPLE-ORDER-0001",
+    orderId: "cmj4x0sample0internal0id",
+    orderNumber: "ORD-000001",
     customerEmail: "SAMPLE-asha@sample.invalid",
     customerName: "SAMPLE-Asha",
     cartToken: "SAMPLE-cart-token-abc",
@@ -76,7 +77,7 @@ describe("failed-payment reminder", () => {
     const link = "http://localhost:3000/en/cart?cart=SAMPLE-cart-token-abc";
     expect(mail.text).toContain(link);
     expect(mail.html).toContain(`href="${link}"`);
-    expect(store.rows.get("SAMPLE-ORDER-0001")).toEqual({
+    expect(store.rows.get("cmj4x0sample0internal0id")).toEqual({
       status: "sent",
       messageId: "<sample-1@mailpit>",
     });
@@ -113,7 +114,7 @@ describe("failed-payment reminder", () => {
     const deps = { store, mailer, siteUrl: SITE };
 
     await sendFailedPaymentReminder(event(), deps);
-    await sendFailedPaymentReminder(event({ orderId: "SAMPLE-ORDER-0002" }), deps);
+    await sendFailedPaymentReminder(event({ orderId: "cmj4x0sample0internal0id2", orderNumber: "ORD-000002" }), deps);
 
     expect(mailer.sent).toHaveLength(2);
   });
@@ -164,13 +165,29 @@ describe("failed-payment reminder", () => {
 });
 
 describe("reminder email", () => {
-  it("is marked as a sample and shows the amount and order", () => {
+  it("is marked as a sample and shows the amount and order number", () => {
     const mail = renderFailedPaymentEmail(event(), "http://localhost:3000/en/cart?cart=x");
     expect(mail.subject).toMatch(/^\[SAMPLE\]/);
-    expect(mail.subject).toContain("SAMPLE-ORDER-0001");
+    expect(mail.subject).toContain("ORD-000001");
+    expect(mail.text).toContain("order ORD-000001");
     expect(mail.text).toContain("Hi SAMPLE-Asha,");
     expect(mail.text).toContain("₹349.00");
     expect(mail.text).toContain("sample email");
+  });
+
+  it("never shows the internal order id when there is an order number", () => {
+    for (const locale of ["en", "hi"] as const) {
+      const mail = renderFailedPaymentEmail(event({ locale }), `${SITE}/${locale}/cart?cart=x`);
+      expect(mail.subject).toContain("ORD-000001");
+      expect(mail.subject).not.toContain("cmj4x0sample0internal0id");
+      expect(mail.text).not.toContain("cmj4x0sample0internal0id");
+      expect(mail.html).not.toContain("cmj4x0sample0internal0id");
+    }
+  });
+
+  it("falls back to the order id when no order number is given", () => {
+    const mail = renderFailedPaymentEmail(event({ orderNumber: null }), `${SITE}/en/cart?cart=x`);
+    expect(mail.subject).toContain("cmj4x0sample0internal0id");
   });
 
   it("greets without a name when there is none", () => {

@@ -43,13 +43,13 @@ describe("COD is off by default", () => {
 
   it("turns on only when admin switches it on", () => {
     const settings = parseCodSettings({ codEnabled: "true", codFeePaise: "3000", codMaxOrderPaise: "200000" });
-    expect(codOption(settings, order)).toEqual({ offered: true, feePaise: 3000 });
+    expect(codOption(settings, order)).toEqual({ offered: true, feePaise: 3000, capPaise: 200000 });
   });
 });
 
 describe("COD controls when on", () => {
   it("shows the fee up front so it can go into the total before the pay button", () => {
-    expect(codOption(on, order)).toEqual({ offered: true, feePaise: 3000 });
+    expect(codOption(on, order)).toEqual({ offered: true, feePaise: 3000, capPaise: 200000 });
   });
 
   it("hides COD for blocked pincodes", () => {
@@ -62,7 +62,13 @@ describe("COD controls when on", () => {
 
   it("hides COD above the order cap", () => {
     expect(codOption(on, { ...order, orderValuePaise: 200000 }).offered).toBe(true);
-    expect(codOption(on, { ...order, orderValuePaise: 200001 })).toEqual({ offered: false, reason: "over_cap" });
+    // Shown with the cap and fee up front, not hidden.
+    expect(codOption(on, { ...order, orderValuePaise: 200001 })).toEqual({
+      offered: false,
+      reason: "over_cap",
+      capPaise: 200000,
+      feePaise: 3000,
+    });
   });
 });
 
@@ -97,5 +103,27 @@ describe("confirmation before dispatch", () => {
       state = result.state;
     }
     expect(confirmCodCode(state, "123456")).toMatchObject({ ok: false, reason: "too_many_attempts" });
+  });
+});
+
+describe("COD confirmation email", () => {
+  it("goes through the mailer with the code, in the shopper's language", async () => {
+    const { createCodCodeSender, renderCodCodeEmail } = await import("@/lib/checkout/cod-mail");
+    const sent: { to: string; subject: string; text: string }[] = [];
+    const sender = createCodCodeSender({
+      async send(message) {
+        sent.push(message);
+        return { messageId: "test-1" };
+      },
+    });
+    await sender.send({ email: "shopper@example.test", name: "Test", locale: "en" }, "ORD-000007", "042917");
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toBe("shopper@example.test");
+    expect(sent[0].subject).toContain("ORD-000007");
+    expect(sent[0].text).toContain("042917");
+    expect(sent[0].text).toContain("SAMPLE");
+    expect(renderCodCodeEmail({ email: "a@example.test", name: "<b>", locale: "hi" }, "ORD-1", "111111").html).not.toContain(
+      "<b>",
+    );
   });
 });

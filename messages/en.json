@@ -133,7 +133,8 @@
     "method": {
       "legend": "How would you like to pay?",
       "online": "UPI, card or net banking",
-      "cod": "Cash on delivery (adds a {fee} fee)"
+      "cod": "Cash on delivery (adds a {fee} fee, orders up to {cap})",
+      "codOverCap": "Cash on delivery is available on orders up to {cap} (adds a {fee} fee)"
     },
     "placeCod": "Place order, pay {total} on delivery"
   }

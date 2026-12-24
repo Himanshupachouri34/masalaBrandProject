@@ -43,8 +43,10 @@ export function parseCodSettings(rows: Readonly<Record<string, string>>): CodSet
 }
 
 export type CodOption =
-  | { offered: true; feePaise: Paise }
-  | { offered: false; reason: "off" | "blocked_pincode" | "courier" | "over_cap" };
+  | { offered: true; feePaise: Paise; capPaise: Paise }
+  | { offered: false; reason: "off" | "blocked_pincode" | "courier" }
+  /** Over the cap: shown, but not selectable, with the cap and fee up front. */
+  | { offered: false; reason: "over_cap"; capPaise: Paise; feePaise: Paise };
 
 /**
  * Whether to offer COD for this order. Blocked pincodes and pincodes the
@@ -57,8 +59,10 @@ export function codOption(
   if (!settings.enabled) return { offered: false, reason: "off" };
   if (settings.blockedPincodes.has(order.pincode.trim())) return { offered: false, reason: "blocked_pincode" };
   if (!order.courierCodAvailable) return { offered: false, reason: "courier" };
-  if (order.orderValuePaise > settings.maxOrderPaise) return { offered: false, reason: "over_cap" };
-  return { offered: true, feePaise: settings.feePaise };
+  if (order.orderValuePaise > settings.maxOrderPaise) {
+    return { offered: false, reason: "over_cap", capPaise: settings.maxOrderPaise, feePaise: settings.feePaise };
+  }
+  return { offered: true, feePaise: settings.feePaise, capPaise: settings.maxOrderPaise };
 }
 
 // --- Confirmation before dispatch -------------------------------------------
@@ -113,10 +117,7 @@ export function canDispatch(order: { paymentMethod: "online" | "cod"; codConfirm
   return order.paymentMethod === "online" || order.codConfirmedAt !== null;
 }
 
-/**
- * Sends the code. Implemented with the mailer from task 2.5/2.8
- * (developer-4, src/lib/mail) once that is merged.
- */
+/** Sends the confirmation code. The app's sender is in cod-mail.ts and uses getMailer(). */
 export interface CodCodeSender {
-  send(to: { email: string; name: string }, orderId: string, code: string): Promise<void>;
+  send(to: { email: string; name: string; locale: "en" | "hi" }, orderReference: string, code: string): Promise<void>;
 }

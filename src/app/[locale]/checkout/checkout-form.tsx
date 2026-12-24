@@ -204,7 +204,19 @@ export function CheckoutForm({ privacyNotice }: { privacyNotice?: ReactNode }) {
                 onChange={() => setMethod("cod")}
                 className="size-5"
               />
-              {t("method.cod", { fee: formatInr(codOffer.feePaise, locale) })}
+              {t("method.cod", {
+                fee: formatInr(codOffer.feePaise, locale),
+                cap: formatInr(codOffer.capPaise, locale),
+              })}
+            </label>
+          )}
+          {codOffer && !codOffer.offered && codOffer.reason === "over_cap" && (
+            <label className="flex min-h-12 items-center gap-3 opacity-60">
+              <input type="radio" name="method" value="cod" disabled className="size-5" />
+              {t("method.codOverCap", {
+                fee: formatInr(codOffer.feePaise, locale),
+                cap: formatInr(codOffer.capPaise, locale),
+              })}
             </label>
           )}
         </fieldset>

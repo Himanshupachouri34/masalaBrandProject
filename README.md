@@ -1,1 +1,183 @@
 # masalaBrandProject
+
+Website for an organic masala (spice) brand sourced from Hathras, Uttar Pradesh.
+
+## Project overview
+
+This is a direct-to-consumer (D2C) website for an organic masala brand. Customers will browse the range, learn about the brand and how its spices are sourced from Hathras, and buy directly from the brand.
+
+## Current status
+
+This is a **dummy build**.
+
+- It runs **locally only** for now.
+- All products, prices, images and text are **sample data**. Every sample value starts with `SAMPLE-`, so a search for `SAMPLE` finds them all.
+- Payments use **Razorpay test mode only**. The courier is a **mock**. Emails go to a local inbox (Mailpit), never to real people.
+- A production version comes later, once the dummy build is reviewed.
+
+## Planned scope
+
+- **Product catalog and product pages:** every masala, with description, ingredients, pack sizes and price.
+- **Cart and checkout:** UPI, card and net banking (test mode), and cash on delivery.
+- **Lab reports:** a QR code on each pack opens that batch's lab report.
+- **About / brand story, contact and policy pages.**
+- **Hindi and English** on the key pages.
+- **Admin:** edit products, prices and content without a developer.
+
+## Tech stack
+
+| Part | Choice |
+| --- | --- |
+| App (shop, admin and API in one) | [Next.js](https://nextjs.org) 16 with TypeScript, App Router |
+| Database | PostgreSQL 17 with [Prisma](https://www.prisma.io) 7, run in Docker Compose |
+| Styling | [Tailwind CSS](https://tailwindcss.com) 4, mobile first |
+| Languages | [next-intl](https://next-intl.dev): English (`/en`) and Hindi (`/hi`) |
+| Unit tests | [Vitest](https://vitest.dev) |
+| End-to-end tests | [Playwright](https://playwright.dev), on a 360 px phone screen |
+| Local email | [Mailpit](https://mailpit.axllent.org) |
+
+## Getting started
+
+You need:
+
+- **Node.js 22.18 or newer** ([download](https://nodejs.org)). With nvm: `nvm use` (the repo has an `.nvmrc`).
+- **Docker Desktop** or Docker Engine with Compose ([download](https://docs.docker.com/get-docker/)), running.
+- **Git.**
+
+Then:
+
+```bash
+git clone https://github.com/Himanshupachouri34/masalaBrandProject.git
+cd masalaBrandProject
+npm run setup
+```
+
+`npm run setup` does everything, and is safe to run again:
+
+1. Creates `.env` from `.env.example` (if you don't have one yet).
+2. Installs packages.
+3. Starts Postgres and Mailpit with Docker Compose.
+4. Applies the database migrations.
+5. Loads the sample data from `prisma/seed.ts`.
+6. Starts the site.
+
+Open:
+
+- **Shop:** http://localhost:3000 (goes to `/en`; Hindi is at http://localhost:3000/hi)
+- **Admin:** http://localhost:3000/admin (placeholder until task F3)
+- **Health check:** http://localhost:3000/api/health (shows whether the database is reachable)
+- **Email inbox (Mailpit):** http://localhost:8025
+
+### Day to day
+
+After the first setup you only need:
+
+```bash
+npm run services:up   # start Postgres and Mailpit (if they are not running)
+npm run dev           # start the site at http://localhost:3000
+```
+
+Stop the services with `npm run services:down`. Your data stays in a Docker volume until you run `docker compose down -v`.
+
+### Windows
+
+`npm run setup` is a bash script. On Windows, run it from **Git Bash** or **WSL**, or run the steps by hand:
+
+```bash
+copy .env.example .env
+npm install
+docker compose up -d --wait
+npx prisma migrate deploy
+npx prisma db seed
+npm run dev
+```
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run setup` | Full first-time setup, then starts the site |
+| `npm run dev` | Starts the site in development mode |
+| `npm run build` / `npm run start` | Production build, and runs it |
+| `npm run check` | Typecheck, lint and unit tests together. Run before every pull request |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | Browser tests on a phone-sized screen (Playwright). Run `npm run build` first, and `npx playwright install chromium` once |
+| `npm run services:up` / `services:down` | Starts or stops Postgres and Mailpit |
+| `npm run db:migrate -- --name <change>` | Creates and applies a migration after you edit `prisma/schema.prisma` |
+| `npm run db:seed` | Reloads the sample data |
+| `npm run db:reset` | Wipes the local database, reapplies migrations and reseeds |
+| `npm run db:studio` | Opens Prisma Studio to browse the local database |
+
+## Settings (`.env`)
+
+All settings live in `.env`, which is **never committed** (this repo is public). `.env.example` lists every setting with a safe local default. When you add a setting, add it to `.env.example` and to `src/lib/env.ts`.
+
+| Setting | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Local Postgres from Docker Compose |
+| `QR_BASE_URL` | Base of the links printed in batch QR codes. To scan from a phone on the same Wi-Fi, set it to your laptop's local address, such as `http://192.168.1.20:3000` |
+| `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mailpit, the local mail catcher |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |
+| `COURIER_PROVIDER` | `mock` (the only option in the dummy build) |
+
+## Project layout
+
+```
+.
+├── docker-compose.yml       Postgres and Mailpit
+├── .env.example             Every setting, with local defaults
+├── messages/                Text for each language (en.json, hi.json)
+├── prisma/
+│   ├── schema.prisma        Database schema
+│   ├── migrations/          Database migrations (committed)
+│   └── seed.ts              THE sample data file: every SAMPLE- value lives here
+├── scripts/setup.sh         npm run setup
+├── src/
+│   ├── app/
+│   │   ├── [locale]/        Shop pages, under /en and /hi
+│   │   ├── admin/           Admin screens (English only)
+│   │   └── api/             API routes
+│   ├── i18n/                Language routing and message loading
+│   ├── lib/
+│   │   ├── courier/         Courier interface and the mock courier
+│   │   ├── db/              Prisma client
+│   │   ├── money/           Paise maths and GST
+│   │   ├── env.ts           Reads and checks settings
+│   │   └── qr.ts            Batch QR links
+│   ├── proxy.ts             Sends visitors to /en or /hi
+│   └── styles/globals.css   Tailwind and brand colours
+└── tests/
+    ├── unit/                Vitest
+    └── e2e/                 Playwright
+```
+
+## Conventions
+
+- **Mobile first:** write base styles for a 360 px screen, then add `sm:`, `md:`, `lg:` for bigger ones.
+- **Money in paise:** store and calculate prices as whole paise (`14900` is ₹149.00). Use `src/lib/money/gst.ts` for GST.
+- **Text through messages:** shop text goes in `messages/en.json` and `messages/hi.json`, not in components. Use `Link` from `@/i18n/navigation` so links keep the language.
+- **Sample data in one place:** placeholders go in `prisma/seed.ts`, prefixed `SAMPLE-`. No real prices, supplier names or lab reports in this repo.
+- **Settings through `getEnv()`:** don't read `process.env` directly in app code.
+- **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
+
+## Team workflow
+
+Work moves through the team in this order:
+
+1. **Product Manager:** defines what to build and why.
+2. **Tech Lead:** turns requirements into technical tasks.
+3. **Developers:** build the tasks.
+4. **Senior Developer:** reviews the work.
+5. **QA:** tests the reviewed work.
+6. **Manager:** signs off.
+
+## Branches and pull requests
+
+Code moves **develop → release → master**:
+
+- Start every task on its own branch from `develop`, and open the pull request **into `develop`**.
+- `develop` goes to `release`, and `release` to `master`, by pull request.
+- The Senior Developer reviews every pull request before it is merged. No direct pushes to `develop`, `release` or `master`.
+- Run `npm run check` before opening a pull request, and keep the run steps above working.

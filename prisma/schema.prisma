@@ -1,0 +1,20 @@
+// Database schema. Task F3 adds the product and content models.
+// After changing this file run: npm run db:migrate -- --name <what-changed>
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Site-wide settings that admins can edit later (brand name, free-shipping
+// threshold, COD on/off and so on). Kept tiny on purpose: it proves the
+// database, migrations and seed all work end to end.
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

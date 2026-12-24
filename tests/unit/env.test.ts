@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { parseEnv } from "@/lib/env";
+
+const base = { DATABASE_URL: "postgresql://u:p@localhost:5432/db" };
+
+describe("parseEnv", () => {
+  it("fills defaults", () => {
+    const env = parseEnv(base);
+    expect(env.QR_BASE_URL).toBe("http://localhost:3000");
+    expect(env.COURIER_PROVIDER).toBe("mock");
+  });
+
+  it("accepts Razorpay test keys", () => {
+    expect(parseEnv({ ...base, RAZORPAY_KEY_ID: "rzp_test_abc" }).RAZORPAY_KEY_ID).toBe(
+      "rzp_test_abc",
+    );
+  });
+
+  it("refuses Razorpay live keys", () => {
+    expect(() => parseEnv({ ...base, RAZORPAY_KEY_ID: "rzp_live_abc" })).toThrow(/test keys/);
+  });
+
+  it("explains a missing database URL", () => {
+    expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
+  });
+});

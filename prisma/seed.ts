@@ -16,6 +16,9 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   brandName: "SAMPLE-Masala Co.",
   supportEmail: "SAMPLE-support@sample.invalid",
   whatsappNumber: "SAMPLE-919000000000",
+  // Named in the checkout privacy notice (task 4.3).
+  privacyContactName: "SAMPLE-Privacy Officer",
+  privacyContactEmail: "SAMPLE-privacy@sample.invalid",
 };
 
 async function main() {

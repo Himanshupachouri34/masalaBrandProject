@@ -105,6 +105,15 @@ export function startCodConfirmation(orderId: string, code: string): CodConfirma
   return { orderId, codeHash: hashCode(orderId, code).toString("hex"), attempts: 0, confirmedAt: null };
 }
 
+/** True if the typed code is the one whose hash is stored. Compared in constant time. */
+export function codCodeMatches(orderId: string, codeHash: string, typed: string): boolean {
+  const code = typed.trim();
+  if (!/^\d{6}$/.test(code)) return false;
+  const expected = Buffer.from(codeHash, "hex");
+  const actual = hashCode(orderId, code);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
 export type CodCheck =
   | { ok: true; state: CodConfirmation }
   | { ok: false; reason: "wrong_code" | "too_many_attempts"; state: CodConfirmation };

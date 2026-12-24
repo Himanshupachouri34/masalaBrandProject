@@ -73,14 +73,40 @@ Open:
 
 ### Day to day
 
-After the first setup you only need:
+Open **Docker Desktop** first and wait until it says it is running. Then, each
+time you start work, and **always after `git pull`** (other tasks add new
+tables and sample data):
 
 ```bash
-npm run services:up   # start Postgres and Mailpit (if they are not running)
-npm run dev           # start the site at http://localhost:3000
+npm ci                    # 1. packages, exactly as in package-lock.json
+npm run services:up       # 2. start Postgres and Mailpit
+npx prisma migrate deploy # 3. apply new database migrations
+npm run db:seed           # 4. load the sample data (safe to repeat)
+npm run dev               # 5. start the site at http://localhost:3000
 ```
 
+Run them in this order: migrations need Postgres running, and the sample data
+needs the tables the migrations create.
+
 Stop the services with `npm run services:down`. Your data stays in a Docker volume until you run `docker compose down -v`.
+
+### If the database isn't ready
+
+The shop still opens when the database is down or out of date, with contact
+details shown as "Not set yet", and the terminal prints **one** warning that
+starts with `[database]` and names the fix. (Before issue #39 it printed long
+`Invalid getPrisma().siteSetting...` errors on every page.)
+
+| Warning says | Fix |
+| --- | --- |
+| Can't reach Postgres | Start Docker Desktop, then `npm run services:up` and `npx prisma migrate deploy` |
+| No tables yet, or missing new ones | `npx prisma migrate deploy`, then `npm run db:seed` |
+| Postgres refused the login | Another Postgres (Homebrew or Postgres.app on a Mac) is using port 5432. Stop it (`brew services stop postgresql`, or quit Postgres.app), then `npm run services:up` |
+| The database doesn't exist | `npm run services:up`, then `npx prisma migrate deploy` and `npm run db:seed` |
+
+Check the database with http://localhost:3000/api/health. To start the local
+database again from nothing: `npm run db:reset` (wipes local data, reapplies
+migrations and reseeds).
 
 ### Windows
 
@@ -107,6 +133,7 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Browser tests on a phone-sized screen (Playwright). Run `npm run build` first, and `npx playwright install chromium` once |
+| `npm run speed` | Speed check: Lighthouse on the key pages, phone profile with simulated 4G. Run `npm run build` first; needs the seeded database and Playwright's Chromium (`npx playwright install chromium`, used through `CHROME_PATH`). Reports go to `.lighthouseci/` |
 | `npm run services:up` / `services:down` | Starts or stops Postgres and Mailpit |
 | `npm run db:migrate -- --name <change>` | Creates and applies a migration after you edit `prisma/schema.prisma` |
 | `npm run db:seed` | Reloads the sample data |
@@ -160,6 +187,23 @@ Payments never use real money. Until the cart is built:
 
 To use Razorpay's own test checkout instead, put your Razorpay **test** keys in `.env` and set `PAYMENT_PROVIDER="razorpay"`. On an Android phone on the same Wi-Fi (see below), UPI shows the installed UPI apps; on a computer it shows a QR code. Use Razorpay's test UPI IDs, test cards and test bank pages from its docs to make a payment succeed or fail.
 
+### Testing payments without keys (QA and automation)
+
+`PAYMENT_PROVIDER="mock"` (the default in `.env.example`) is the mock of Razorpay's checkout. It needs no Razorpay account and no keys, and no money moves. `npm run test:e2e` always starts the site with the mock, even if your `.env` says `razorpay`. If you run your own server for the tests, start it with `PAYMENT_PROVIDER=mock`, because Playwright reuses a server that is already running.
+
+- **In the browser:** the pay page shows a test panel (`data-testid="mock-checkout"`) with the methods in Razorpay's order, UPI first, and a success and a failure button. The result page has `data-testid="pay-result"` with `data-status` set to `paid`, `failed`, `pending` or `refunded`. Each row in `/admin/orders` has `data-testid="order-row"`, `data-reference` and `data-status`.
+- **Without a browser,** the same steps are three requests:
+  1. `POST /api/payments/start` with `{"orderId": "..."}` returns `providerOrderId`.
+  2. `POST /api/payments/mock` with `{"providerOrderId": "...", "method": "upi_intent" | "upi_qr" | "card" | "netbanking", "outcome": "success" | "failure"}` records what the shopper did. It only exists while the provider is `mock`.
+  3. `POST /api/payments/confirm` with `{"orderId": "...", "providerOrderId": "..."}` asks the gateway how it went and returns `orderStatus`.
+- **Examples:** `tests/e2e/payments.spec.ts` pays by each method, fails and retries, refunds, and opens the Hindi pay page.
+
+Razorpay test keys are only for a manual check of Razorpay's own checkout. They go in your local `.env` (copied from `.env.example`), never in a committed file.
+
+### From checkout to payment
+
+Checkout (task 2.4) hands over to payment by calling `startPaymentForCheckout()` from `src/lib/payments/checkout-handoff.ts` with the guest's details, the locked total, the cart token and the language. It creates the order and returns the pay page (`/{locale}/pay/{orderId}`) to send the shopper to. `checkoutPaymentStarter` in the same file fits checkout's `PaymentStarter` port.
+
 ## Project layout
 
 ```
@@ -200,6 +244,17 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
     └── e2e/                 Playwright
 ```
 
+## Speed target
+
+Key pages must show their main content within **2.5 seconds** and be usable within **3 seconds** on a mid-range Android phone with simulated 4G (Lighthouse's mobile profile). The **Speed check** on every pull request (`.github/workflows/speed.yml`) fails when a page misses either, or when images aren't compressed, in a modern format and sized, or the main picture is lazy loaded. When you build a key page (product, combo, cart), add it to `KEY_PAGES` in `lighthouserc.cjs`.
+
+To keep pages fast:
+
+- Use `next/image` for every picture, with `sizes` set, so it is resized, served as AVIF or WebP and lazy loaded below the fold.
+- Give the first large image on a page `priority`, and no others.
+- Load fonts with `next/font` (it subsets them and shows text while they load).
+- Keep client components small; anything that can render on the server should.
+
 ## Conventions
 
 - **Mobile first:** write base styles for a 360 px screen, then add `sm:`, `md:`, `lg:` for bigger ones.
@@ -214,14 +269,16 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 
 ## GST invoices
 
-Every paid order gets a GST tax invoice, emailed as a PDF (task 2.5).
+Every confirmed order gets a GST tax invoice, emailed as a PDF (task 2.5).
 
-- **When:** `confirmPayment()` (2.3) issues it as soon as a payment turns the order paid. Calling `invoicePaidOrder()` again for the same order reuses the invoice and its number. Until the cart (2.1) and checkout (2.4) store line items and an address, the invoice shows one line for the order amount and a SAMPLE address.
+- **When:** `confirmPayment()` (2.3) issues it as soon as a payment turns the order paid. COD (2.7) calls `invoiceOrderOnConfirm()` when a COD order is confirmed. Calling either again for the same order reuses the invoice and its number.
 - **Numbers:** `<prefix>/<FY>/<sequence>`, such as `SAMPLE/2627/0001`. At most 16 characters, consecutive, restarting each financial year (April to March, Indian time).
-- **Tax:** prices include GST. A buyer in Uttar Pradesh pays CGST + SGST; other states pay IGST. Shipping is taxed at the main item's rate.
+- **Tax:** prices include GST, at the rate stored on each product. The buyer's state comes from the shipping address and the seller's from the `invoiceSellerStateCode` setting (sample: `09`, Uttar Pradesh). Same state: CGST + SGST; otherwise IGST. Shipping and the COD fee are their own lines, taxed at the `invoiceChargesGstRate` setting (SAMPLE 5%).
+- **Payment mode:** printed on the invoice: "Paid online (UPI)" and so on, or "Cash on delivery" with the amount to collect.
 - **Seller details:** GSTIN, FSSAI number, address, default HSN and number prefix are SiteSetting values loaded by `prisma/seed.ts`. While they are `SAMPLE-` values the PDF and email are marked SAMPLE.
 - **Email:** goes to the buyer, with a copy to `invoiceCopyEmail`, through `getMailer()`, so only to Mailpit and sample addresses.
-- **Try it:** `npm run invoice:sample`, then open http://localhost:8025.
+- **Stand-ins:** until the cart (2.1) and checkout (2.4) store line items and the shipping address, the invoice shows one line for the order amount at 5% and a SAMPLE address in Uttar Pradesh. See `src/lib/invoice/from-order.ts` for what those tasks must provide.
+- **Try it:** `npm run invoice:sample` (add `-- --other-state` for IGST, `-- --cod` for COD), then open http://localhost:8025.
 
 ## Team workflow
 

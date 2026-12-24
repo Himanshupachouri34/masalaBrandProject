@@ -107,8 +107,8 @@ export function buildInvoice(
     throw new RangeError(`Order ${order.orderRef} has a COD fee but is not a COD order`);
   }
 
-  // Shipping and the COD fee come bundled with the goods (a composite
-  // supply), so each is taxed at the main item's rate and takes its HSN:
+  // Shipping and the COD fee are taxed at the one rate set for charges
+  // (seller.chargesGstRate, SAMPLE 5%), and take the HSN of the main item:
   // the line with the highest value.
   const main = lines.reduce((a, b) => (b.total > a.total ? b : a));
   const charges: Array<[string, number]> = [
@@ -118,7 +118,15 @@ export function buildInvoice(
   for (const [description, amount] of charges) {
     if (amount > 0) {
       lines.push(
-        lineFromAmount(lines.length + 1, description, main.hsn, 1, amount, main.gstRate, intraState),
+        lineFromAmount(
+          lines.length + 1,
+          description,
+          main.hsn,
+          1,
+          amount,
+          seller.chargesGstRate,
+          intraState,
+        ),
       );
     }
   }

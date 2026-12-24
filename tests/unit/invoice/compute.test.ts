@@ -51,7 +51,20 @@ describe("buildInvoice", () => {
     expect(doc.totals.total).toBe(44600);
   });
 
-  it("taxes shipping at the main item's rate and HSN", () => {
+  it("taxes shipping and the COD fee at the rate set for charges", () => {
+    const doc = buildInvoice(
+      sampleOrder({ payment: { mode: "cod" }, codFeeInclusive: 3900 }),
+      { ...seller, chargesGstRate: 18 },
+      identity,
+    );
+    expect(doc.lines.slice(-2).map((l) => [l.description, l.gstRate, l.hsn])).toEqual([
+      [SHIPPING_DESCRIPTION, 18, "SAMPLE-0910"],
+      [COD_FEE_DESCRIPTION, 18, "SAMPLE-0910"],
+    ]);
+    expect(doc.lines[0].gstRate).toBe(5);
+  });
+
+  it("taxes shipping at the SAMPLE 5% and the main item's HSN", () => {
     const doc = buildInvoice(sampleOrder(), seller, identity);
     const shipping = doc.lines.at(-1)!;
     expect(shipping).toMatchObject({

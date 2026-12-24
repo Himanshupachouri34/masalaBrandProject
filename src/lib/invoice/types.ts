@@ -65,6 +65,8 @@ export interface SellerDetails {
   defaultHsn: string;
   /** Every invoice email is copied here, so the shop keeps a copy. */
   copyEmail: string;
+  /** GST rate on shipping and the COD fee (SAMPLE 5% in the dummy build). */
+  chargesGstRate: GstRate;
 }
 
 export interface InvoiceLine {

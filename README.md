@@ -211,7 +211,7 @@ Every confirmed order gets a GST tax invoice, emailed as a PDF (task 2.5).
 
 - **When:** `confirmPayment()` (2.3) issues it as soon as a payment turns the order paid. COD (2.7) calls `invoiceOrderOnConfirm()` when a COD order is confirmed. Calling either again for the same order reuses the invoice and its number.
 - **Numbers:** `<prefix>/<FY>/<sequence>`, such as `SAMPLE/2627/0001`. At most 16 characters, consecutive, restarting each financial year (April to March, Indian time).
-- **Tax:** prices include GST, at the rate stored on each product. The buyer's state comes from the shipping address and the seller's from the `invoiceSellerStateCode` setting (sample: `09`, Uttar Pradesh). Same state: CGST + SGST; otherwise IGST. Shipping and the COD fee are their own lines, taxed at the main item's rate.
+- **Tax:** prices include GST, at the rate stored on each product. The buyer's state comes from the shipping address and the seller's from the `invoiceSellerStateCode` setting (sample: `09`, Uttar Pradesh). Same state: CGST + SGST; otherwise IGST. Shipping and the COD fee are their own lines, taxed at the `invoiceChargesGstRate` setting (SAMPLE 5%).
 - **Payment mode:** printed on the invoice: "Paid online (UPI)" and so on, or "Cash on delivery" with the amount to collect.
 - **Seller details:** GSTIN, FSSAI number, address, default HSN and number prefix are SiteSetting values loaded by `prisma/seed.ts`. While they are `SAMPLE-` values the PDF and email are marked SAMPLE.
 - **Email:** goes to the buyer, with a copy to `invoiceCopyEmail`, through `getMailer()`, so only to Mailpit and sample addresses.

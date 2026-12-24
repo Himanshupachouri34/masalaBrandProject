@@ -12,6 +12,7 @@ export const SAMPLE_SETTINGS: Record<string, string> = {
   invoiceNumberPrefix: "SAMPLE",
   invoiceDefaultHsn: "SAMPLE-0910",
   invoiceCopyEmail: "SAMPLE-invoices@sample.invalid",
+  invoiceChargesGstRate: "5",
 };
 
 export const seller: SellerDetails = parseSellerDetails(SAMPLE_SETTINGS);

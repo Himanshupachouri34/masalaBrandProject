@@ -3,5 +3,69 @@
     "title": "SAMPLE-Masala Co.",
     "tagline": "Organic masalas from Hathras, Uttar Pradesh.",
     "dummyNotice": "This is a local dummy build. All products, prices and text are sample data."
+  },
+  "Emails": {
+    "failedPayment": {
+      "subject": "[SAMPLE] Your payment for order {orderId} didn't go through",
+      "greeting": "Hi {name},",
+      "greetingNoName": "Hello,",
+      "body": "Your payment of {amount} for order {orderId} didn't go through.",
+      "cartSaved": "Your cart is saved, so you can go back and try again:",
+      "cta": "Return to your cart",
+      "ignore": "If you have already paid another way, you can ignore this email.",
+      "signOff": "Thank you, {brand}",
+      "sampleNotice": "This is a sample email from a local dummy build. No real order was placed."
+    }
+  },
+  "Pay": {
+    "title": "Pay for your order",
+    "orderLabel": "Order",
+    "amountDue": "Amount to pay",
+    "payButton": "Pay {amount}",
+    "methodsHint": "UPI, cards and net banking. Test mode only: no real money is taken.",
+    "starting": "Opening the payment…",
+    "confirming": "Checking your payment…",
+    "notFound": "We couldn't find this order.",
+    "alreadyPaid": "This order is already paid.",
+    "alreadyRefunded": "This order has been refunded.",
+    "startError": "We couldn't open the payment. Please try again.",
+    "scriptError": "The payment page didn't load. Check your connection and try again.",
+    "mock": {
+      "title": "Test payment",
+      "notice": "This is the local mock gateway. Pick a method and whether it works. No money moves.",
+      "methodLegend": "Payment method",
+      "upi_intent": "UPI app on this phone",
+      "upi_qr": "UPI QR code",
+      "card": "Debit or credit card",
+      "netbanking": "Net banking",
+      "qrPlaceholder": "SAMPLE QR code (not scannable)",
+      "succeed": "Pay (test success)",
+      "fail": "Fail (test failure)"
+    },
+    "result": {
+      "paidTitle": "Payment received",
+      "paidBody": "Thank you. Order {reference} is paid.",
+      "failedTitle": "Payment didn't go through",
+      "failedBody": "No money was taken for order {reference}.",
+      "failedReason": "Reason: {reason}",
+      "tryAgain": "Try again",
+      "pendingTitle": "We're still checking your payment",
+      "pendingBody": "If you finished paying, refresh this page in a moment.",
+      "refresh": "Refresh",
+      "refundedTitle": "Order refunded",
+      "refundedBody": "Order {reference} has been refunded."
+    }
+  },
+  "PrivacyNotice": {
+    "draftLabel": "Draft text: needs legal review before launch",
+    "heading": "Your privacy",
+    "body": "We use your name, phone number, email and address to process, deliver and support this order, and to send you its invoice and order updates. Our <link>privacy policy</link> explains what we collect, why, how long we keep it and your rights.",
+    "contact": "Questions or requests about your data: write to {name} at <mail>{email}</mail>.",
+    "marketingLabel": "Send me occasional offers and news. I can unsubscribe at any time.",
+    "marketingHint": "Optional. Your order goes through whether or not you tick this box."
+  },
+  "PrivacyNoticePreview": {
+    "title": "Privacy notice preview",
+    "note": "Preview of the notice that checkout will show. Sample contact and draft text only."
   }
 }

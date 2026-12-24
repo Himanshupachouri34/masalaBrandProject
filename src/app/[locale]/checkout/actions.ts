@@ -28,6 +28,7 @@ const startInput = z.object({
   details: z.record(z.string(), z.unknown()),
   shownTotalPaise: z.number().int().min(0),
   locale: z.enum(["en", "hi"]),
+  marketingOptIn: z.boolean().default(false),
 });
 
 export type StartCheckoutResult =
@@ -43,7 +44,7 @@ export type StartCheckoutResult =
  * again and charges only if the total is the one the shopper was shown.
  */
 export async function startCheckoutAction(input: unknown): Promise<StartCheckoutResult> {
-  const { lines, details: rawDetails, shownTotalPaise, locale } = startInput.parse(input);
+  const { lines, details: rawDetails, shownTotalPaise, locale, marketingOptIn } = startInput.parse(input);
 
   const fields = guestDetailsProblems(rawDetails);
   if (fields.length > 0) return { status: "fix_fields", fields };
@@ -65,6 +66,7 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
     amountPaise: lock.chargePaise,
     cartToken,
     locale,
+    marketingOptIn,
   });
   return started.status === "redirect" ? started : { status: "payment_not_ready" };
 }

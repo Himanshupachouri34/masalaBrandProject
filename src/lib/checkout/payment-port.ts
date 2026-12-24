@@ -17,6 +17,8 @@ export interface CheckoutOrder {
   /** Random token that reopens this cart (for the 2.8 reminder link). */
   cartToken: string;
   locale: "en" | "hi";
+  /** True only if the shopper ticked the 4.3 marketing box themselves. */
+  marketingOptIn: boolean;
 }
 
 export type PaymentStart =

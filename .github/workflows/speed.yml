@@ -1,0 +1,66 @@
+# Speed check (task 6.1): Lighthouse on the key pages, mobile profile with
+# simulated 4G. Fails the pull request when a page misses the target in
+# lighthouserc.cjs.
+name: Speed check
+
+on:
+  pull_request:
+    branches: [develop, release, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speed-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Throwaway database for this run only, same settings as .env.example.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: masala
+          POSTGRES_PASSWORD: masala_local_only
+          POSTGRES_DB: masala
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U masala -d masala"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Settings, database and sample data
+        run: |
+          cp .env.example .env
+          npx prisma migrate deploy
+          npx prisma db seed
+
+      - name: Build
+        run: npm run build
+
+      - name: Lighthouse
+        run: npm run speed
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 14

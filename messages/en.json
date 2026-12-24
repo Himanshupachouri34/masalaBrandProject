@@ -64,10 +64,6 @@
     "marketingLabel": "Send me occasional offers and news. I can unsubscribe at any time.",
     "marketingHint": "Optional. Your order goes through whether or not you tick this box."
   },
-  "PrivacyNoticePreview": {
-    "title": "Privacy notice preview",
-    "note": "Preview of the notice that checkout will show. Sample contact and draft text only."
-  },
   "WhatsApp": {
     "label": "Chat on WhatsApp",
     "ariaLabel": "Chat with us on WhatsApp (opens WhatsApp)",
@@ -155,5 +151,114 @@
     "intro": "Write, call or chat with us about an order, a product or a complaint.",
     "grievanceIntro": "If we haven't solved your complaint, you can write to our grievance officer.",
     "loading": "Loading the details…"
+  },
+  "Batch": {
+    "heading": "Lab report for batch {code}",
+    "product": "Product",
+    "origin": "Origin",
+    "grindDate": "Ground on",
+    "packDate": "Packed on",
+    "bestBefore": "Best before",
+    "viewReport": "View the lab report (PDF)",
+    "downloadReport": "Download the report",
+    "summaryHeading": "Summary",
+    "summary": "Batch {code} of {product}, from {origin}, was tested by a NABL-accredited lab. Pesticide residues: {pesticide}. Ethylene oxide: {eto}.",
+    "pesticide": {
+      "NOT_TESTED": "not tested yet",
+      "WITHIN_LIMITS": "within FSSAI limits",
+      "ABOVE_LIMITS": "above FSSAI limits"
+    },
+    "eto": {
+      "NOT_TESTED": "not tested yet",
+      "NOT_DETECTED": "not detected",
+      "DETECTED": "detected"
+    },
+    "notFoundHeading": "We couldn't find batch {code}",
+    "notFoundBody": "Check the batch code printed on your pack, next to the best-before date, and try again. If it still doesn't open, message us on WhatsApp and we'll send you the report.",
+    "whatsapp": "Ask us on WhatsApp",
+    "whatsappText": "Hi, I couldn't open the lab report for batch {code}.",
+    "notOnSaleHeading": "Batch {code} is not on sale",
+    "notOnSaleBody": "We don't sell packs from this batch. If you have a pack with this code, please message us on WhatsApp and we'll help.",
+    "notOnSaleWhatsappText": "Hi, I have a pack from batch {code}, which your site says is not on sale."
+  },
+  "LabReports": {
+    "heading": "Lab reports",
+    "intro": "Every batch is tested by a NABL-accredited lab before we sell it. Find your batch below, or type the batch code from your pack.",
+    "lookupLabel": "Batch code",
+    "lookupHint": "Printed on your pack, next to the best-before date, such as SAMPLE-HALDI-2612-01",
+    "lookupButton": "Open report",
+    "invalidCode": "“{code}” isn't a batch code. Batch codes use letters, numbers and hyphens, such as SAMPLE-HALDI-2612-01.",
+    "allProducts": "See reports for all products",
+    "empty": "No lab reports yet.",
+    "packedOn": "Packed on {date}",
+    "productLink": "See this product's lab reports",
+    "browseAll": "Browse all lab reports"
+  },
+  "Cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty.",
+    "loading": "Working out your total…",
+    "error": "We couldn't load your cart. Please refresh the page.",
+    "sampleTag": "Sample",
+    "freeShippingRemaining": "Add {amount} more for free shipping",
+    "freeShippingReached": "You get free shipping",
+    "quantity": "Quantity",
+    "increase": "Add one more",
+    "decrease": "Remove one",
+    "remove": "Remove",
+    "unavailable": "This item is no longer available. Remove it to continue.",
+    "soldOut": "Sold out. Remove it to continue.",
+    "notEnough": "Only {count} left. Lower the quantity to continue.",
+    "fixProblems": "Fix the items marked above to go to checkout.",
+    "subtotal": "Items",
+    "shipping": "Shipping",
+    "shippingFree": "Free",
+    "total": "Total to pay",
+    "totalNote": "Includes GST, shipping and every fee. This is the amount you pay.",
+    "checkout": "Go to checkout",
+    "fees": {
+      "cod": "Cash on delivery fee"
+    },
+    "linkExpired": "That cart link has expired or doesn't work any more.",
+    "gstIncluded": "Includes GST of {amount} ({rate}% on items, shipping and fees)."
+  },
+  "Checkout": {
+    "title": "Checkout",
+    "noSignUp": "No account needed. We use your phone and email only for this order.",
+    "optional": "(optional)",
+    "loading": "Working out your total…",
+    "emptyCart": "Your cart is empty.",
+    "backToCart": "Back to cart",
+    "fields": {
+      "pincode": "Pincode",
+      "name": "Full name",
+      "phone": "Mobile number",
+      "email": "Email (for your invoice)",
+      "addressLine1": "House, street and area",
+      "addressLine2": "Landmark",
+      "city": "City or town",
+      "state": "State"
+    },
+    "errors": {
+      "pincode": "Enter a 6-digit pincode.",
+      "name": "Enter your name.",
+      "phone": "Enter a 10-digit mobile number.",
+      "email": "Enter an email address, such as name@example.com.",
+      "addressLine1": "Enter your house, street and area.",
+      "addressLine2": "Keep the landmark under 200 characters.",
+      "city": "Enter your city or town.",
+      "state": "Enter your state."
+    },
+    "deliveryRange": "We deliver here. Expected between {from} and {to}.",
+    "unserviceable": "Sorry, we can't deliver to this pincode yet. Nothing has been charged.",
+    "pay": "Pay {total}",
+    "notices": {
+      "total_changed": "The total has changed to {total}. Please check it and tap Pay again. Nothing has been charged.",
+      "unserviceable": "Sorry, we can't deliver to this pincode yet. Nothing has been charged.",
+      "cannot_checkout": "Something in your cart can't be bought now. Please go back to your cart.",
+      "payment_not_ready": "Your details are fine. Payment isn't switched on in this dummy build yet, so nothing has been charged.",
+      "error": "Something went wrong. Nothing has been charged. Please try again.",
+      "out_of_stock": "Sorry, something in your cart has just sold out. Nothing has been charged. Please check your cart."
+    }
   }
 }

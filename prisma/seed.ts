@@ -11,6 +11,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { SAMPLE_TRACKING_ORDERS } from "../src/lib/tracking/sample-orders";
 
 const SAMPLE_SETTINGS: Record<string, string> = {
   brandName: "SAMPLE-Masala Co.",
@@ -104,6 +105,31 @@ async function main() {
       created += 1;
     }
     console.log(`Seeded ${created} sample orders (${SAMPLE_ORDERS.length - created} already there).`);
+
+    // Mock courier bookings for the sample tracking orders (task 5.3). The
+    // orders themselves are in src/lib/tracking/sample-orders.ts until F3.
+    // Booking times count back from now, so reseeding starts them again.
+    let booked = 0;
+    for (const order of SAMPLE_TRACKING_ORDERS) {
+      if (!order.shipment) continue;
+      const data = {
+        orderNumber: order.orderNumber,
+        toName: "SAMPLE-Customer",
+        toPhone: order.phone,
+        toLines: ["SAMPLE-Address line 1"],
+        toPincode: order.shipment.pincode,
+        weightGrams: 500,
+        codAmount: 0,
+        createdAt: new Date(Date.now() - order.shipment.bookedMinutesAgo * 60_000),
+      };
+      await prisma.mockCourierShipment.upsert({
+        where: { awb: order.shipment.awb },
+        update: data,
+        create: { awb: order.shipment.awb, ...data },
+      });
+      booked += 1;
+    }
+    console.log(`Seeded ${booked} sample courier bookings.`);
   } finally {
     await prisma.$disconnect();
   }

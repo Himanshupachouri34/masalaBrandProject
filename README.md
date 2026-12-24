@@ -106,6 +106,7 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Browser tests on a phone-sized screen (Playwright). Run `npm run build` first, and `npx playwright install chromium` once |
+| `npm run speed` | Speed check: Lighthouse on the key pages, phone profile with simulated 4G. Run `npm run build` first; needs the seeded database and Playwright's Chromium (`npx playwright install chromium`, used through `CHROME_PATH`). Reports go to `.lighthouseci/` |
 | `npm run services:up` / `services:down` | Starts or stops Postgres and Mailpit |
 | `npm run db:migrate -- --name <change>` | Creates and applies a migration after you edit `prisma/schema.prisma` |
 | `npm run db:seed` | Reloads the sample data |
@@ -198,6 +199,17 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
     ├── unit/                Vitest
     └── e2e/                 Playwright
 ```
+
+## Speed target
+
+Key pages must show their main content within **2.5 seconds** and be usable within **3 seconds** on a mid-range Android phone with simulated 4G (Lighthouse's mobile profile). The **Speed check** on every pull request (`.github/workflows/speed.yml`) fails when a page misses either, or when images aren't compressed, in a modern format and sized, or the main picture is lazy loaded. When you build a key page (product, combo, cart), add it to `KEY_PAGES` in `lighthouserc.cjs`.
+
+To keep pages fast:
+
+- Use `next/image` for every picture, with `sizes` set, so it is resized, served as AVIF or WebP and lazy loaded below the fold.
+- Give the first large image on a page `priority`, and no others.
+- Load fonts with `next/font` (it subsets them and shows text while they load).
+- Keep client components small; anything that can render on the server should.
 
 ## Conventions
 

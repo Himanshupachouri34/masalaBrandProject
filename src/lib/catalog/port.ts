@@ -17,6 +17,12 @@ export interface SellableItem {
   unitPricePaise: Paise;
   /** Packs that can still be bought (combos: limited by their masalas, see lib/stock). */
   available: number;
+  /**
+   * Products (Batch.productSlug) whose current batch must pass its lab tests
+   * before this pack can be sold (3.1, canSellBatch). A combo lists each of
+   * its masalas. Left out when the catalogue can't tell; then no batch check.
+   */
+  batchProducts?: readonly string[];
 }
 
 export interface CartCatalog {

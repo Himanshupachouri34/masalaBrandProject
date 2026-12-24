@@ -262,10 +262,11 @@ describe("cart GST matches the GST invoice", () => {
         lines: [
           { description: "Haldi", quantity: 2, unitPriceInclusive: 14900, gstRate: 5 },
           { description: "Mirch", quantity: 1, unitPriceInclusive: 17000, gstRate: 5 },
-          // The COD fee is its own invoice line (as in #30).
-          { description: "COD fee", quantity: 1, unitPriceInclusive: 3000, gstRate: 5 },
         ],
+        payment: { mode: "cod" },
+        // The invoice puts shipping and the COD fee on their own lines (#30).
         shippingInclusive: totals.shippingPaise,
+        codFeeInclusive: 3000,
         amountPaid: totals.totalPaise,
       },
       {
@@ -277,6 +278,7 @@ describe("cart GST matches the GST invoice", () => {
         invoicePrefix: "TEST",
         defaultHsn: "0910",
         copyEmail: "copy@example.test",
+        chargesGstRate: 5,
       },
       { number: "TEST/1", financialYear: "2627", sequence: 1, issuedAt: new Date("2026-12-24T10:00:00Z") },
     );

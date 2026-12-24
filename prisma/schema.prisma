@@ -167,6 +167,10 @@ model Order {
   marketingOptIn  Boolean     @default(false)
   // "online" or "cod" (2.7).
   paymentMethod   String      @default("online")
+  // Shipping and COD fee as charged (GST inclusive), so the invoice can show
+  // them as their own lines (2.5). Both are part of amountPaise.
+  shippingPaise   Int         @default(0)
+  codFeePaise     Int         @default(0)
   // COD confirmation (2.7): the code is never stored, only its hash.
   codCodeHash     String?
   codAttempts     Int         @default(0)

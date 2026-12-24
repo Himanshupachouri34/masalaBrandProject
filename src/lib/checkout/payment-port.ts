@@ -13,6 +13,10 @@ export interface CheckoutOrder {
   lines: CartLine[];
   details: GuestDetails;
   amountPaise: Paise;
+  /** Shipping charged, GST inclusive; part of amountPaise. */
+  shippingPaise: Paise;
+  /** COD fee charged, GST inclusive; part of amountPaise. 0 for online orders. */
+  codFeePaise: Paise;
   /** Random token that reopens this cart (for the 2.8 reminder link). */
   cartToken: string;
   locale: "en" | "hi";

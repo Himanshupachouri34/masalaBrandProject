@@ -12,3 +12,9 @@ describe("messages", () => {
     expect(keys(hi).sort()).toEqual(keys(en).sort());
   });
 });
+
+describe("cart and checkout text", () => {
+  it.each(["Cart", "Checkout"] as const)("%s has the same keys in English and Hindi", (section) => {
+    expect(keys(hi[section]).sort()).toEqual(keys(en[section]).sort());
+  });
+});

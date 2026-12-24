@@ -5,7 +5,7 @@ import { BatchNotFound } from "@/components/batches/BatchNotFound";
 import { BatchNotOnSale } from "@/components/batches/BatchNotOnSale";
 import { SampleTag } from "@/components/ui/sample-tag";
 import { type Locale, routing } from "@/i18n/routing";
-import { isValidBatchCode, normalizeBatchCode } from "@/lib/batches/code";
+import { batchCodeForDisplay, batchCodeFromPath, isValidBatchCode } from "@/lib/batches/code";
 import { formatBatchDate, origin, productName } from "@/lib/batches/format";
 import { getPublicBatch, type PublicBatch } from "@/lib/batches/public";
 
@@ -27,7 +27,7 @@ async function readParams(params: Params): Promise<{ locale: Locale; code: strin
   const { locale, code } = await params;
   return {
     locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
-    code: normalizeBatchCode(code),
+    code: batchCodeFromPath(code),
   };
 }
 
@@ -42,7 +42,7 @@ async function BatchDetails({ params }: { params: Params }) {
   setRequestLocale(locale);
   const batch = isValidBatchCode(code) ? await getPublicBatch(code) : null;
   if (!batch) {
-    return <BatchNotFound code={code} locale={locale} />;
+    return <BatchNotFound code={batchCodeForDisplay(code)} locale={locale} />;
   }
   if (batch.status === "FAILED") {
     return <BatchNotOnSale code={batch.code} locale={locale} />;

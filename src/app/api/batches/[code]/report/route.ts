@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { normalizeBatchCode } from "@/lib/batches/code";
+import { batchCodeFromPath, isValidBatchCode } from "@/lib/batches/code";
 import { pdfResponse } from "@/lib/batches/pdf-response";
 import { getPublicReport } from "@/lib/batches/public";
 
@@ -8,8 +8,8 @@ import { getPublicReport } from "@/lib/batches/public";
 // ?download=1.
 export async function GET(request: Request, ctx: RouteContext<"/api/batches/[code]/report">) {
   await connection();
-  const code = normalizeBatchCode((await ctx.params).code);
-  const pdf = await getPublicReport(code);
+  const code = batchCodeFromPath((await ctx.params).code);
+  const pdf = isValidBatchCode(code) ? await getPublicReport(code) : null;
   if (!pdf) {
     return new Response("No lab report for this batch.", { status: 404 });
   }

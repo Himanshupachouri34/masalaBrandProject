@@ -195,5 +195,17 @@
       "codOverCap": "Cash on delivery is available on orders up to {cap} (adds a {fee} fee)"
     },
     "placeCod": "Place order, pay {total} on delivery"
+  },
+  "Cod": {
+    "title": "Confirm your cash on delivery order",
+    "placed": "Order {order} is placed. You pay {total} in cash when it arrives.",
+    "codeLabel": "Enter the 6-digit code we emailed you",
+    "confirm": "Confirm order",
+    "confirmed": "Thank you, your order is confirmed. We'll pack and send it now.",
+    "wrongCode": "That code isn't right. {count, plural, one {# try left} other {# tries left}}.",
+    "locked": "Too many wrong codes. Please contact us to confirm this order.",
+    "notFound": "We couldn't find this cash on delivery order.",
+    "resend": "Send me a new code",
+    "resent": "A new code is on its way to your email."
   }
 }

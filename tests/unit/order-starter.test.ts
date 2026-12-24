@@ -34,6 +34,7 @@ describe("checkout hands the order to payment (2.3)", () => {
       cartToken: "x".repeat(43),
       locale: "hi",
       marketingOptIn: false,
+      paymentMethod: "online",
     });
   });
 });

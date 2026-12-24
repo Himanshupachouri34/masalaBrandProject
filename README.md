@@ -166,7 +166,7 @@ Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 102
 
 ## Speed target
 
-Key pages must show their main content within **2.5 seconds** and be usable within **3 seconds** on a mid-range Android phone with simulated 4G (Lighthouse's mobile profile). The **Speed check** on every pull request (`.github/workflows/speed.yml`) fails when a page misses either, or when images aren't compressed, sized and lazy loaded. When you build a key page (product, combo, cart), add it to `KEY_PAGES` in `lighthouserc.cjs`.
+Key pages must show their main content within **2.5 seconds** and be usable within **3 seconds** on a mid-range Android phone with simulated 4G (Lighthouse's mobile profile). The **Speed check** on every pull request (`.github/workflows/speed.yml`) fails when a page misses either, or when images aren't compressed, in a modern format and sized, or the main picture is lazy loaded. When you build a key page (product, combo, cart), add it to `KEY_PAGES` in `lighthouserc.cjs`.
 
 To keep pages fast:
 

@@ -43,14 +43,16 @@ module.exports = {
       assertions: {
         "largest-contentful-paint": ["error", { maxNumericValue: 2500, aggregationMethod: "median-run" }],
         interactive: ["error", { maxNumericValue: 3000, aggregationMethod: "median-run" }],
-        // Images: compressed, modern formats, sized for the screen, lazy below the fold.
-        "uses-optimized-images": "error",
-        "modern-image-formats": "error",
-        "uses-responsive-images": "error",
-        "offscreen-images": "error",
+        // Images: compressed, in a modern format and sized for the screen
+        // (Lighthouse 13 checks all three in one "image delivery" insight).
+        "image-delivery-insight": "error",
         "unsized-images": "error",
+        // The main picture is found early and not lazy loaded.
+        "lcp-discovery-insight": "error",
         // Fonts show text while they load (the Devanagari subset comes in F2).
-        "font-display": "error",
+        "font-display-insight": "error",
+        // Lazy loading below the fold has no Lighthouse 13 audit; next/image
+        // does it by default (see the README's speed rules).
         // Early warnings, not failures.
         "total-blocking-time": ["warn", { maxNumericValue: 300, aggregationMethod: "median-run" }],
         "cumulative-layout-shift": ["warn", { maxNumericValue: 0.1, aggregationMethod: "median-run" }],

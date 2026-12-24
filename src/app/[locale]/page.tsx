@@ -8,7 +8,7 @@ export default function HomePage({ params }: PageProps<"/[locale]">) {
   const t = useTranslations("Home");
 
   return (
-    <main className="mx-auto flex w-full max-w-screen-md flex-1 flex-col gap-4 px-4 py-8">
+    <main id="main" className="mx-auto flex w-full max-w-screen-md flex-1 flex-col gap-4 px-4 py-8">
       <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
       <p className="text-lg">{t("tagline")}</p>
       <p className="rounded-md border border-accent/40 bg-accent/10 p-3 text-sm" role="note">

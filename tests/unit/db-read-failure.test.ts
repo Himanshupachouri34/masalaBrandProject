@@ -33,6 +33,7 @@ describe("database read failures (issue #39)", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it("sorts Prisma errors into setup problems", () => {
@@ -78,5 +79,21 @@ describe("database read failures (issue #39)", () => {
     reportDbReadFailure("y", bug);
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0][1]).toBe(bug);
+  });
+
+  it("logs a second, different unknown failure too", () => {
+    reportDbReadFailure("x", new Error("boom"));
+    reportDbReadFailure("y", new Error("bang"));
+    expect(error).toHaveBeenCalledTimes(2);
+  });
+
+  it("in production logs every failure in full, with no laptop hint", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    reportDbReadFailure("x", unreachable);
+    reportDbReadFailure("y", unreachable);
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(error.mock.calls[0][1]).toBe(unreachable);
+    expect(String(error.mock.calls[0][0])).not.toContain("Docker");
   });
 });

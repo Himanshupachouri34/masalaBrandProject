@@ -92,8 +92,10 @@ Stop the services with `npm run services:down`. Your data stays in a Docker volu
 ### If the database isn't ready
 
 The shop still opens when the database is down or out of date, with contact
-details shown as "Not set yet", and the terminal prints **one** warning that
-starts with `[database]` and names the fix. (Before issue #39 it printed long
+details shown as "Not set yet". In development (`npm run dev`) the terminal
+prints **one** warning that starts with `[database]` and names the fix. In
+production (`npm run start`) every failed read is logged in full, so an outage
+is never hidden. (Before issue #39 it printed long
 `Invalid getPrisma().siteSetting...` errors on every page.)
 
 | Warning says | Fix |

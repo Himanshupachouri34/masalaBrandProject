@@ -55,11 +55,16 @@ export interface StockReleaseDeps {
   delayMs: number;
   /** The stock module's releaseStock, or undefined until 2.6 adds it. */
   releaseStock: ReleaseStock | undefined;
-  /** True if the order is paid or cash on delivery (isOrderConfirmed). */
+  /**
+   * Only used to tell "confirmed" from "already-released" in the result,
+   * after a claim was refused. Never used to decide whether to release.
+   */
   isConfirmed(orderId: string): Promise<boolean>;
   /**
-   * Marks the order's stock as released. Must be atomic: true for exactly
-   * one caller per order (a conditional update on stockReleasedAt).
+   * Marks the order's stock as released, in ONE conditional update that
+   * also checks the order is still unpaid: stockReleasedAt is null AND
+   * status is pending or failed. True for exactly one caller per order, and
+   * never once the order is paid or cash on delivery.
    */
   claim(orderId: string): Promise<boolean>;
   /** Undoes claim() when releaseStock throws, so a later try can release. */
@@ -79,8 +84,11 @@ export async function scheduleStockRelease(
   if (!release) return { status: "no-release-hook" };
 
   const releaseIfUnconfirmed = async (): Promise<StockReleaseResult> => {
-    if (await deps.isConfirmed(order.id)) return { status: "confirmed" };
-    if (!(await deps.claim(order.id))) return { status: "already-released" };
+    // The claim itself checks the order is still unpaid, so a retry that
+    // pays at the same moment can never get its stock put back.
+    if (!(await deps.claim(order.id))) {
+      return (await deps.isConfirmed(order.id)) ? { status: "confirmed" } : { status: "already-released" };
+    }
     try {
       await release(order);
     } catch (error) {
@@ -107,4 +115,49 @@ export async function scheduleStockRelease(
   }, deps.delayMs);
   const now = deps.now?.() ?? new Date();
   return { status: "scheduled", releaseAt: new Date(now.getTime() + deps.delayMs) };
+}
+
+export type RetakeResult = "retaken" | "sold_out" | "no-hook" | "not-released";
+
+export interface RetakeDeps {
+  /** The stock module's retakeStock, or undefined until 2.6 adds it. */
+  retakeStock: RetakeStock | undefined;
+  /** Clears stockReleasedAt if set, in one conditional update. True if it was set. */
+  clearMark(orderId: string): Promise<boolean>;
+  /** Sets stockReleasedAt again, after a retake found the stock gone. */
+  restoreMark(orderId: string): Promise<void>;
+  /** True if stockReleasedAt is set (only to warn when there is no retake hook). */
+  isMarked(orderId: string): Promise<boolean>;
+}
+
+/**
+ * Takes stock again for an order whose stock was put back. A no-op
+ * ("not-released") when nothing was put back, so it is safe to call on
+ * every successful payment. When the stock has gone ("sold_out"), the mark
+ * stays set: on a paid order that is what flags it for a refund or restock.
+ */
+export async function retakeAfterRelease(order: StockOrder, deps: RetakeDeps): Promise<RetakeResult> {
+  if (!deps.retakeStock) {
+    if (await deps.isMarked(order.id)) {
+      console.warn(`Order ${order.id} had its stock put back, and 2.6 has no retakeStock yet`);
+      return "no-hook";
+    }
+    return "not-released";
+  }
+  // Only one caller gets to retake: clear the mark first, put it back if the retake fails.
+  if (!(await deps.clearMark(order.id))) return "not-released";
+  const result = await deps.retakeStock(order);
+  if (!result.ok) {
+    await deps.restoreMark(order.id);
+    return "sold_out";
+  }
+  return "retaken";
+}
+
+/**
+ * A paid order whose stock was put back and couldn't be taken again: it was
+ * paid for packs that are gone, so someone has to refund or restock it.
+ */
+export function needsStockAttention(order: { status: string; stockReleasedAt: Date | null }): boolean {
+  return order.status === "paid" && order.stockReleasedAt !== null;
 }

@@ -8,7 +8,10 @@ import {
 import {
   findReleaseStock,
   findRetakeStock,
+  needsStockAttention,
+  retakeAfterRelease,
   scheduleStockRelease,
+  type RetakeDeps,
   type StockReleaseDeps,
 } from "@/lib/payments/stock-release";
 
@@ -23,8 +26,9 @@ function fakeDeps(overrides: Partial<StockReleaseDeps> = {}) {
     delayMs: 0,
     releaseStock,
     isConfirmed: async () => confirmed,
+    // Like the real conditional update: not released yet AND still unpaid.
     claim: async (id) => {
-      if (released.has(id)) return false;
+      if (released.has(id) || confirmed) return false;
       released.add(id);
       return true;
     },
@@ -58,6 +62,20 @@ describe("scheduleStockRelease", () => {
   it("keeps the stock taken for a confirmed order", async () => {
     const { deps, releaseStock, confirm } = fakeDeps();
     confirm();
+    expect(await scheduleStockRelease(order, deps)).toEqual({ status: "confirmed" });
+    expect(releaseStock).not.toHaveBeenCalled();
+  });
+
+  it("never puts stock back when the order is paid between the check and the claim", async () => {
+    // isConfirmed says unpaid, but the order is paid by the time the claim runs.
+    const releaseStock = vi.fn(async () => {});
+    const deps: StockReleaseDeps = {
+      delayMs: 0,
+      releaseStock,
+      isConfirmed: vi.fn(async () => true),
+      claim: async () => false, // the conditional update sees status = paid
+      unclaim: async () => {},
+    };
     expect(await scheduleStockRelease(order, deps)).toEqual({ status: "confirmed" });
     expect(releaseStock).not.toHaveBeenCalled();
   });
@@ -136,5 +154,69 @@ describe("cod_pending", () => {
         applyGatewayResult({ order: "cod_pending", payment: "created" }, { status }),
       ).toEqual({ order: "cod_pending", payment: "created", becameFailed: false, becamePaid: false });
     }
+  });
+});
+
+describe("retakeAfterRelease", () => {
+  function fakeRetake(marked: boolean, ok: boolean) {
+    const row = { stockReleasedAt: marked ? new Date("2026-12-24T10:00:00Z") : null as Date | null };
+    const retakeStock = vi.fn(async () => ({ ok }));
+    const deps: RetakeDeps = {
+      retakeStock,
+      clearMark: async () => {
+        if (!row.stockReleasedAt) return false;
+        row.stockReleasedAt = null;
+        return true;
+      },
+      restoreMark: async () => {
+        row.stockReleasedAt = new Date("2026-12-24T10:05:00Z");
+      },
+      isMarked: async () => row.stockReleasedAt !== null,
+    };
+    return { deps, row, retakeStock };
+  }
+
+  it("does nothing when no stock was put back, so it is safe on every payment", async () => {
+    const { deps, retakeStock } = fakeRetake(false, true);
+    expect(await retakeAfterRelease(order, deps)).toBe("not-released");
+    expect(retakeStock).not.toHaveBeenCalled();
+  });
+
+  it("takes the stock again and clears the mark", async () => {
+    const { deps, row } = fakeRetake(true, true);
+    expect(await retakeAfterRelease(order, deps)).toBe("retaken");
+    expect(row.stockReleasedAt).toBeNull();
+  });
+
+  it("flags a paid order whose stock sold out after it was put back", async () => {
+    const { deps, row } = fakeRetake(true, false);
+    expect(await retakeAfterRelease(order, deps)).toBe("sold_out");
+    // The mark stays set, so /admin/orders shows "Paid, stock gone: refund or restock".
+    expect(row.stockReleasedAt).not.toBeNull();
+    expect(needsStockAttention({ status: "paid", stockReleasedAt: row.stockReleasedAt })).toBe(true);
+  });
+
+  it("only one of two retakes at once gets to take the stock", async () => {
+    const { deps, retakeStock } = fakeRetake(true, true);
+    const results = await Promise.all([retakeAfterRelease(order, deps), retakeAfterRelease(order, deps)]);
+    expect(results.sort()).toEqual(["not-released", "retaken"]);
+    expect(retakeStock).toHaveBeenCalledTimes(1);
+  });
+
+  it("warns but goes ahead while 2.6 has no retakeStock", async () => {
+    const { deps } = fakeRetake(true, true);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await retakeAfterRelease(order, { ...deps, retakeStock: undefined })).toBe("no-hook");
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
+describe("needsStockAttention", () => {
+  it("is only for paid orders whose stock is still marked as put back", () => {
+    const at = new Date();
+    expect(needsStockAttention({ status: "paid", stockReleasedAt: at })).toBe(true);
+    expect(needsStockAttention({ status: "paid", stockReleasedAt: null })).toBe(false);
+    expect(needsStockAttention({ status: "failed", stockReleasedAt: at })).toBe(false);
   });
 });

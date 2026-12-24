@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { formatInr } from "@/lib/money/gst";
 import { canRefund, canStartPayment, orderReference, type OrderStatus } from "@/lib/payments/status";
+import { needsStockAttention } from "@/lib/payments/stock-release";
 import { CreateTestOrderForm, RefundButton } from "./forms";
 
 // /admin/orders: every order with its payment state (task 2.3).
@@ -102,6 +103,15 @@ async function OrdersContent() {
                     {" · "}
                     {order.updatedAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
                   </span>
+                  {needsStockAttention(order) ? (
+                    <span
+                      role="alert"
+                      data-testid="stock-gone"
+                      className="rounded-md border border-red-500 bg-red-50 px-2 py-1 text-sm font-semibold text-red-900"
+                    >
+                      Paid, stock gone: refund or restock
+                    </span>
+                  ) : null}
                   {order.status === "failed" && latest?.failureReason ? (
                     <span className="text-sm font-medium">Reason: {latest.failureReason}</span>
                   ) : null}

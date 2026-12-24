@@ -13,7 +13,9 @@ import { verifyCheckoutSignature } from "./razorpay";
 import {
   findReleaseStock,
   findRetakeStock,
+  retakeAfterRelease,
   scheduleStockRelease,
+  type RetakeResult,
   type StockOrder,
   type StockReleaseResult,
 } from "./stock-release";
@@ -214,8 +216,10 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
   const unconfirmed = !isOrderConfirmed(change.order) && change.order !== "refunded";
   if (unconfirmed && (change.payment === "failed" || result.status === "pending")) {
     stock = await releaseStockLater(payment.order);
-  } else if (change.becamePaid && payment.order.stockReleasedAt) {
-    // Paid after its stock was put back (a slow UPI payment, for example).
+  } else if (change.becamePaid) {
+    // Always try: the stock may have been put back while we were asking the
+    // gateway (a slow UPI payment, say). A no-op when nothing was put back.
+    // If it has sold out, the order stays marked and /admin/orders flags it.
     const retaken = await retakeReleasedStock(payment.order);
     if (retaken === "sold_out") {
       console.error(
@@ -278,8 +282,9 @@ async function releaseStockLater(order: { id: string; number: number }): Promise
         return !!current && isOrderConfirmed(current.status);
       },
       async claim(orderId) {
+        // One conditional update: not released yet AND still unpaid.
         const { count } = await prisma.order.updateMany({
-          where: { id: orderId, stockReleasedAt: null },
+          where: { id: orderId, stockReleasedAt: null, status: { in: ["pending", "failed"] } },
           data: { stockReleasedAt: new Date() },
         });
         return count === 1;
@@ -295,32 +300,26 @@ async function releaseStockLater(order: { id: string; number: number }): Promise
   }
 }
 
-/**
- * Takes stock again for an order whose stock was put back. "no-hook" until
- * 2.6 exports retakeStock; then the order goes ahead as before.
- */
-async function retakeReleasedStock(order: {
-  id: string;
-  number: number;
-}): Promise<"retaken" | "sold_out" | "no-hook" | "not-released"> {
-  const retake = findRetakeStock();
-  if (!retake) {
-    console.warn(`Order ${order.id} had its stock put back, and 2.6 has no retakeStock yet`);
-    return "no-hook";
-  }
+/** Takes stock again for an order whose stock was put back (prisma-backed). */
+async function retakeReleasedStock(order: { id: string; number: number }): Promise<RetakeResult> {
   const prisma = getPrisma();
-  // Only one caller gets to retake: clear the mark first, put it back if the retake fails.
-  const { count } = await prisma.order.updateMany({
-    where: { id: order.id, NOT: { stockReleasedAt: null } },
-    data: { stockReleasedAt: null },
+  return retakeAfterRelease(stockOrder(order), {
+    retakeStock: findRetakeStock(),
+    async clearMark(orderId) {
+      const { count } = await prisma.order.updateMany({
+        where: { id: orderId, NOT: { stockReleasedAt: null } },
+        data: { stockReleasedAt: null },
+      });
+      return count === 1;
+    },
+    async restoreMark(orderId) {
+      await prisma.order.update({ where: { id: orderId }, data: { stockReleasedAt: new Date() } });
+    },
+    async isMarked(orderId) {
+      const current = await prisma.order.findUnique({ where: { id: orderId }, select: { stockReleasedAt: true } });
+      return !!current?.stockReleasedAt;
+    },
   });
-  if (count === 0) return "not-released";
-  const result = await retake(stockOrder(order));
-  if (!result.ok) {
-    await prisma.order.update({ where: { id: order.id }, data: { stockReleasedAt: new Date() } });
-    return "sold_out";
-  }
-  return "retaken";
 }
 
 /** Refunds a paid order's captured payment in full (test mode / mock only). */

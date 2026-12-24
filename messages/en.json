@@ -3,5 +3,11 @@
     "title": "SAMPLE-Masala Co.",
     "tagline": "Organic masalas from Hathras, Uttar Pradesh.",
     "dummyNotice": "This is a local dummy build. All products, prices and text are sample data."
+  },
+  "WhatsApp": {
+    "label": "Chat on WhatsApp",
+    "ariaLabel": "Chat with us on WhatsApp (opens WhatsApp)",
+    "messageGeneric": "Hello! I have a question about your masalas.",
+    "messageAboutPage": "Hello! I have a question about {page}: {url}"
   }
 }

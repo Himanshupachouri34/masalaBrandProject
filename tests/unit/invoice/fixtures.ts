@@ -6,6 +6,7 @@ import { parseSellerDetails } from "@/lib/invoice/settings";
 export const SAMPLE_SETTINGS: Record<string, string> = {
   invoiceSellerLegalName: "SAMPLE-Masala Co. Private Limited",
   invoiceSellerAddress: "SAMPLE-1 Sample Road\nSAMPLE-Industrial Area, Hathras\nUttar Pradesh 204101",
+  invoiceSellerStateCode: "09",
   invoiceSellerGstin: "SAMPLE-09AAAAA0000A1Z5",
   invoiceSellerFssai: "SAMPLE-10000000000000",
   invoiceNumberPrefix: "SAMPLE",
@@ -13,7 +14,7 @@ export const SAMPLE_SETTINGS: Record<string, string> = {
   invoiceCopyEmail: "SAMPLE-invoices@sample.invalid",
 };
 
-export const seller: SellerDetails = parseSellerDetails(SAMPLE_SETTINGS, "09");
+export const seller: SellerDetails = parseSellerDetails(SAMPLE_SETTINGS);
 
 export function sampleOrder(overrides: Partial<InvoiceOrderInput> = {}): InvoiceOrderInput {
   return {

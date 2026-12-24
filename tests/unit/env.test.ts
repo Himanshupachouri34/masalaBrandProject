@@ -60,12 +60,6 @@ describe("parseEnv", () => {
     );
   });
 
-  it("takes the invoice seller's GST state code, defaulting to Uttar Pradesh", () => {
-    expect(parseEnv(base).INVOICE_SELLER_STATE_CODE).toBe("09");
-    expect(parseEnv({ ...base, INVOICE_SELLER_STATE_CODE: "27" }).INVOICE_SELLER_STATE_CODE).toBe("27");
-    expect(() => parseEnv({ ...base, INVOICE_SELLER_STATE_CODE: "UP" })).toThrow(/two-digit/);
-  });
-
   it("explains a missing database URL", () => {
     expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
   });

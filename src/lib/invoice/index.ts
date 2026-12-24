@@ -1,5 +1,4 @@
 import { getPrisma } from "@/lib/db/prisma";
-import { getEnv } from "@/lib/env";
 import { getMailer } from "@/lib/mail";
 import { invoiceOnConfirm, type ConfirmedOrder, type InvoiceStep } from "./from-order";
 import { renderInvoicePdf } from "./pdf";
@@ -22,7 +21,7 @@ export async function invoiceConfirmedOrder(order: InvoiceOrderInput): Promise<I
   const prisma = getPrisma();
   return issueAndEmailInvoice(order, {
     store: prismaInvoiceStore(prisma),
-    seller: await loadSellerDetails(prisma, getEnv().INVOICE_SELLER_STATE_CODE),
+    seller: await loadSellerDetails(prisma),
     mailer: getMailer(),
     renderPdf: renderInvoicePdf,
   });

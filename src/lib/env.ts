@@ -17,14 +17,6 @@ const schema = z.object({
   // label links.
   SITE_URL: z.url().default("http://localhost:3000"),
 
-  // GST state code of the seller's registered address (task 2.5). It decides
-  // CGST + SGST (buyer in the same state) or IGST. Sample default: "09",
-  // Uttar Pradesh, where the brand is.
-  INVOICE_SELLER_STATE_CODE: z
-    .string()
-    .regex(/^\d{2}$/, { message: "Must be a two-digit GST state code, e.g. 09" })
-    .default("09"),
-
   // Minutes to wait after a failed payment before sending the one reminder
   // email (task 2.8). 0 sends it straight away. Before it sends, the order
   // is checked again, and no reminder goes out if it has been paid.

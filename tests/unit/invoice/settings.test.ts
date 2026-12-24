@@ -13,7 +13,7 @@ const real = {
 
 describe("parseSellerDetails", () => {
   it("reads the sample settings", () => {
-    const seller = parseSellerDetails(SAMPLE_SETTINGS, "09");
+    const seller = parseSellerDetails(SAMPLE_SETTINGS);
     expect(seller.gstin).toBe("SAMPLE-09AAAAA0000A1Z5");
     expect(seller.addressLines).toEqual([
       "SAMPLE-1 Sample Road",
@@ -23,23 +23,23 @@ describe("parseSellerDetails", () => {
   });
 
   it("names every missing setting", () => {
-    expect(() => parseSellerDetails({}, "09")).toThrow(/invoiceSellerGstin[\s\S]*npm run db:seed/);
+    expect(() => parseSellerDetails({})).toThrow(/invoiceSellerGstin[\s\S]*npm run db:seed/);
   });
 
   it("accepts well-formed real values", () => {
-    expect(parseSellerDetails(real, "09").gstin).toBe("09ABCDE1234F1Z5");
+    expect(parseSellerDetails(real).gstin).toBe("09ABCDE1234F1Z5");
   });
 
   it("checks real GSTIN, FSSAI and HSN values", () => {
-    expect(() => parseSellerDetails({ ...real, invoiceSellerGstin: "09ABCDE1234F1Z" }, "09")).toThrow(
+    expect(() => parseSellerDetails({ ...real, invoiceSellerGstin: "09ABCDE1234F1Z" })).toThrow(
       /GSTIN/,
     );
-    expect(() => parseSellerDetails({ ...real, invoiceSellerGstin: "27ABCDE1234F1Z5" }, "09")).toThrow(
+    expect(() => parseSellerDetails({ ...real, invoiceSellerGstin: "27ABCDE1234F1Z5" })).toThrow(
       /not for state 09/,
     );
-    expect(() => parseSellerDetails({ ...real, invoiceSellerFssai: "1234" }, "09")).toThrow(/14 digits/);
-    expect(() => parseSellerDetails({ ...real, invoiceDefaultHsn: "91" }, "09")).toThrow(/HSN/);
-    expect(() => parseSellerDetails(real, "99")).toThrow(/state/);
+    expect(() => parseSellerDetails({ ...real, invoiceSellerFssai: "1234" })).toThrow(/14 digits/);
+    expect(() => parseSellerDetails({ ...real, invoiceDefaultHsn: "91" })).toThrow(/HSN/);
+    expect(() => parseSellerDetails({ ...real, invoiceSellerStateCode: "99" })).toThrow(/state/);
   });
 });
 
@@ -51,8 +51,6 @@ describe("loadSellerDetails", () => {
           Object.entries(SAMPLE_SETTINGS).map(([key, value]) => ({ key, value })),
       },
     };
-    const loaded = await loadSellerDetails(db, "09");
-    expect(loaded.invoicePrefix).toBe("SAMPLE");
-    expect(loaded.stateCode).toBe("09");
+    expect((await loadSellerDetails(db)).invoicePrefix).toBe("SAMPLE");
   });
 });

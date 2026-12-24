@@ -8,13 +8,14 @@ import { z } from "zod";
 const schema = z.object({
   DATABASE_URL: z.url(),
 
-  // Address the site is opened at, used for links that leave the page
-  // (courier tracking and label links, and later order emails).
-  SITE_URL: z.url().default("http://localhost:3000"),
-
   // Base URL printed into batch QR codes. localhost for now; use the
   // laptop's local network address to scan from a phone on the same Wi-Fi.
   QR_BASE_URL: z.url().default("http://localhost:3000"),
+
+  // Base address of the shop, used for links in emails (e.g. the cart link
+  // in the failed-payment reminder) and the mock courier's tracking and
+  // label links.
+  SITE_URL: z.url().default("http://localhost:3000"),
 
   // Mailpit (local mail catcher) from docker compose.
   SMTP_HOST: z.string().default("localhost"),

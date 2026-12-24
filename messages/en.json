@@ -124,5 +124,40 @@
     "privacy": "Privacy policy",
     "shipping": "Shipping policy",
     "help": "Help"
+  },
+  "Menu": {
+    "open": "Open menu",
+    "close": "Close menu",
+    "title": "Menu",
+    "shopAll": "Shop all",
+    "hing": "Hing",
+    "blends": "Blends",
+    "combos": "Combos",
+    "labReports": "Lab reports",
+    "ourStory": "Our story"
+  },
+  "Collections": {
+    "shopAll": {
+      "title": "Shop all",
+      "intro": "All our masalas in one place."
+    },
+    "hing": {
+      "title": "Hing",
+      "intro": "Hing (asafoetida)."
+    },
+    "blends": {
+      "title": "Blends",
+      "intro": "Spice blends for everyday cooking."
+    },
+    "combos": {
+      "title": "Combos",
+      "intro": "Masalas packed together, such as the starter combo."
+    },
+    "empty": "Sample products will show here once the product catalogue is added."
+  },
+  "OurStory": {
+    "title": "Our story",
+    "body": "SAMPLE-This page will tell how our masalas are sourced and ground in Hathras, Uttar Pradesh.",
+    "placeholderNote": "Placeholder text for the dummy build."
   }
 }

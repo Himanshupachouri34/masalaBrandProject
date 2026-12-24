@@ -4,12 +4,13 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
 import { LogoMark } from "@/components/ui/logo";
 import { LanguageSwitch } from "./language-switch";
+import { SiteMenu } from "./site-menu";
 
 export interface SiteHeaderProps {
   /**
-   * Extra controls on the right, before the language switch: the menu button
-   * (task 1.4) and the cart link (task 2.x). Keep each one 48 px (min-h-tap
-   * min-w-tap). At 360 px there is room for about two icon buttons; the
+   * Extra controls on the right, before the language switch, such as the
+   * cart link (task 2.x). Keep each one 48 px (min-h-tap min-w-tap). At
+   * 360 px there is room for one more icon button beside the menu; the
    * brand name shortens with an ellipsis to make space.
    */
   actions?: ReactNode;
@@ -17,7 +18,7 @@ export interface SiteHeaderProps {
 
 /**
  * Sticky top bar on every shop page: logo and brand name (links home),
- * optional actions, and the language switch. 64 px tall.
+ * optional actions, the language switch and the menu button. 64 px tall.
  */
 export function SiteHeader({ actions }: SiteHeaderProps) {
   const t = useTranslations("Header");
@@ -42,6 +43,7 @@ export function SiteHeader({ actions }: SiteHeaderProps) {
         </Link>
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
         <LanguageSwitch />
+        <SiteMenu />
       </Container>
     </header>
   );

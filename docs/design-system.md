@@ -76,7 +76,7 @@ font loader (no extra package), **Devanagari and Latin subsets only**.
 Sticky, 64 px. Logo and brand name (links home), an `actions` slot, and the
 language switch. Already in `src/app/[locale]/layout.tsx`.
 
-- **Task 1.4 (menu)** and **2.x (cart)**: pass your buttons through `actions`. Each must be 48 x 48 (`min-h-tap min-w-tap`). At 360 px there is room for about two icon buttons; the brand name shortens with an ellipsis.
+- The menu button (task 1.4) is built in, at the far right. **Task 2.x (cart)**: pass the cart link through `actions`, 48 x 48 (`min-h-tap min-w-tap`). At 360 px there is room for one more icon button; the brand name shortens with an ellipsis.
 - Has a "Skip to content" link for keyboard users. Give each page's `<main>` `id="main"`.
 
 ### `LanguageSwitch` (`src/components/layout/language-switch.tsx`)
@@ -84,6 +84,19 @@ language switch. Already in `src/app/[locale]/layout.tsx`.
 One tap opens the same page in the other language. It shows the target
 language in its own script ("हिंदी" on English pages, "English" on Hindi
 pages). **Task 6.3** adds remembering the choice and search-engine language tags.
+
+### `SiteMenu` (`src/components/layout/site-menu.tsx`)
+
+The header's menu button opens a panel from the right (a native `<dialog>`:
+focus stays inside, Escape closes it). Items, in order, come from
+`site-menu-items.ts`: Shop all, Hing, Blends, Combos (the collections in
+`src/lib/collections.ts`, pages under `/shop`), Lab reports (`/lab-reports`,
+task 3.4) and Our story (`/our-story`, placeholder until task 8.1). Every
+item is 48 px tall. To add an item, add it there and its text under `Menu` in
+both message files.
+
+Collection pages show an empty state until the catalogue (task F3) is in;
+wire them up in `getCollectionProducts()` in `src/lib/collections.ts`.
 
 ### `SiteFooter`, `FooterSection`, `FooterLink` (`src/components/layout/site-footer.tsx`)
 
@@ -139,4 +152,6 @@ then cut, so cards in a row line up.
 
 - `tests/unit/design-system.test.tsx`: tap-target classes, button defaults, Sample tag text, product card content.
 - `tests/unit/messages.test.ts`: English and Hindi have the same message keys.
+- `tests/unit/site-menu.test.tsx`: the six menu items in order, links keep the language, collection texts in both languages.
+- `tests/e2e/site-menu.spec.ts`: the menu opens at 360 px, every item is 48 px tall and opens a page, tapping an item or Escape closes it.
 - `tests/e2e/design-system.spec.ts` (Playwright, 360 px, both languages): no sideways scrolling, every link and button at least 48 x 48, the language switch keeps the page, sample tags show, and no layout shift on the Hindi page.

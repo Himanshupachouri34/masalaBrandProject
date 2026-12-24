@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { getPrisma } from "@/lib/db/prisma";
+import { reportDbReadFailure } from "@/lib/db/read-failure";
 
 /**
  * The business details every footer and the contact page show (task 4.2):
@@ -51,7 +52,7 @@ export const getBusinessDetails = cache(async (): Promise<BusinessDetails> => {
     });
     return toBusinessDetails(rows);
   } catch (error) {
-    console.error("Could not read the business details", error);
+    reportDbReadFailure("the business details", error);
     return toBusinessDetails([]);
   }
 });

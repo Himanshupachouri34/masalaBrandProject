@@ -3,5 +3,18 @@
     "title": "SAMPLE-Masala Co.",
     "tagline": "Organic masalas from Hathras, Uttar Pradesh.",
     "dummyNotice": "This is a local dummy build. All products, prices and text are sample data."
+  },
+  "Emails": {
+    "failedPayment": {
+      "subject": "[SAMPLE] Your payment for order {orderId} didn't go through",
+      "greeting": "Hi {name},",
+      "greetingNoName": "Hello,",
+      "body": "Your payment of {amount} for order {orderId} didn't go through.",
+      "cartSaved": "Your cart is saved, so you can go back and try again:",
+      "cta": "Return to your cart",
+      "ignore": "If you have already paid another way, you can ignore this email.",
+      "signOff": "Thank you, {brand}",
+      "sampleNotice": "This is a sample email from a local dummy build. No real order was placed."
+    }
   }
 }

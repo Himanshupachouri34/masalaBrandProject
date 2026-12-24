@@ -19,6 +19,16 @@ model SiteSetting {
   updatedAt DateTime @updatedAt
 }
 
+// Task 2.1: a cart saved under a random token, so a link (such as the
+// failed-payment reminder, task 2.8) can reopen it. Holds item ids and
+// quantities only, as JSON text: nothing personal. See src/lib/cart/token.ts.
+model SavedCart {
+  token     String   @id
+  lines     String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
 // ---------------------------------------------------------------------------
 // Batches and lab reports (tasks 3.1 to 3.4).
 //
@@ -145,6 +155,15 @@ model Order {
   cartToken     String?
   // Language the customer shopped in ("en" or "hi").
   locale        String      @default("en")
+  // Delivery address from guest checkout (2.4).
+  shippingAddress String?
+  shippingCity    String?
+  shippingState   String?
+  shippingPincode String?
+  // Item ids and quantities as JSON text, until F3 adds order line items.
+  cartLines       String?
+  // True only if the customer ticked the marketing box themselves (4.3).
+  marketingOptIn  Boolean     @default(false)
   note          String?
   payments      Payment[]
   createdAt     DateTime    @default(now())

@@ -65,10 +65,11 @@ Open:
 
 - **Shop:** http://localhost:3000 (goes to `/en`; Hindi is at http://localhost:3000/hi)
 - **Admin:** http://localhost:3000/admin (placeholder until task F3)
+- **Cart:** http://localhost:3000/en/cart (items show once the catalogue from F3 lands). Shipping amounts: http://localhost:3000/admin/shipping
 - **Orders and test payments:** http://localhost:3000/admin/orders
 - **Health check:** http://localhost:3000/api/health (shows whether the database is reachable)
 - **Email inbox (Mailpit):** http://localhost:8025
-- **Checkout privacy notice preview:** http://localhost:3000/en/preview/privacy-notice (until checkout, task 2.4, shows the notice)
+- **Checkout:** http://localhost:3000/en/checkout (shows the privacy notice from 4.3 above Pay)
 
 ### Day to day
 

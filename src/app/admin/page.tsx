@@ -13,6 +13,11 @@ export default function AdminHomePage() {
           (test mode)
         </li>
         <li>
+          <Link className="underline" href="/admin/shipping">
+            Shipping and free-shipping threshold
+          </Link>
+        </li>
+        <li>
           <Link href="/admin/batches" className="underline">
             Batches and lab reports
           </Link>

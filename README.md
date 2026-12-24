@@ -14,7 +14,18 @@ This is a **dummy build**.
 - All products, prices, images and text are **placeholder data**.
 - A production version will come later, once the dummy build is reviewed.
 
-The tech stack has not been chosen yet. The tech requirements (v0.1) are waiting for approval, so this repository holds no application code yet.
+## Tech stack
+
+The agreed stack for the build:
+
+- **App:** Next.js with TypeScript, as one app.
+- **Database:** PostgreSQL with Prisma, run locally in Docker Compose.
+- **Styling:** Tailwind CSS, mobile first.
+- **Languages:** next-intl for Hindi and English.
+- **Tests:** Vitest for unit tests and Playwright for end-to-end tests.
+- **Payments:** Razorpay in test mode only.
+- **Shipping:** a mock courier service.
+- **Email:** Mailpit, to catch outgoing mail locally.
 
 ## Planned scope
 
@@ -28,7 +39,7 @@ At a high level, the website will have:
 
 ## Getting started
 
-Setup and run steps will be added once the stack is chosen.
+Setup and run steps will be added with the repository skeleton. They will cover starting the services with Docker Compose and loading the seed data.
 
 ## Team workflow
 
@@ -43,6 +54,7 @@ Work moves through the team in this order:
 
 ## Contributing
 
-- Do all work on a separate branch, never directly on `main`.
-- Open a pull request for each change.
+- Create a branch from `develop` for each task.
+- Open a pull request from that branch into `develop`.
 - Every pull request is reviewed by the Senior Developer before it is merged.
+- Code is promoted `develop` → `release` → `master` through promotion pull requests. (`main` is to be renamed `master`.)

@@ -26,3 +26,15 @@ Never read the stock, check it in code and then write it back.
 
 Run the same tests in `tests/unit/stock.test.ts` against the database store
 when it lands.
+
+## Starter combo (task 2.2)
+
+`combo.ts` treats the starter combo as one product made of three masalas.
+The combo has no stock of its own: `ComboStockStore` wraps the real store,
+so buying one combo takes stock from each of its three masalas, and the combo
+shows as sold out as soon as any one of them is.
+
+- The combo's price is its own product price, edited in admin with the other products (F3).
+- Which three masalas it holds comes from the catalogue (F3), as a `ComboDefinition`.
+  Run `assertValidCombo` before saving one in admin.
+- The sample combo's contents and price go in `prisma/seed.ts`, prefixed `SAMPLE-`.

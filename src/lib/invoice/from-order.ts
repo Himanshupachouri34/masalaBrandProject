@@ -12,9 +12,10 @@ import type { InvoiceOrderInput, InvoiceOrderLine, InvoicePayment } from "./type
  * - Checkout (2.4): `shippingAddress`, with the pincode and the GST state
  *   code of the shipping address (the place of supply). Until then the
  *   invoice shows a SAMPLE address in Uttar Pradesh.
- * - COD (2.7): call `invoiceOrderOnConfirm()` from `@/lib/invoice` when a
- *   COD order is confirmed, with `payment: { mode: "cod" }` and
- *   `codFeeInclusive`.
+ * - COD (2.7): when the COD flow moves an order into the "cod_pending"
+ *   status (added by 2.3), call `invoiceOrderOnConfirm()` from
+ *   `@/lib/invoice`, or pass both statuses to `invoiceIfConfirmed()`, with
+ *   `payment: { mode: "cod" }` and `codFeeInclusive`.
  */
 
 export const SAMPLE_ORDER_LINE = "SAMPLE-Test order (line items arrive with the cart, task 2.1)";
@@ -138,4 +139,30 @@ export async function invoiceIfPaid(
   issue: Issue,
 ): Promise<InvoiceStep | null> {
   return change.becamePaid ? invoiceOnConfirm(order, issue) : null;
+}
+
+/**
+ * Order statuses that count as confirmed for the invoice: "paid" (2.3) and
+ * "cod_pending", a COD order waiting for its cash (2.3 adds it for the COD
+ * flow, 2.7). Kept as plain strings until "cod_pending" is on develop.
+ */
+export const CONFIRMED_ORDER_STATUSES: readonly string[] = ["paid", "cod_pending"];
+
+export function isConfirmedOrderStatus(status: string): boolean {
+  return CONFIRMED_ORDER_STATUSES.includes(status);
+}
+
+/**
+ * Invoices an order the moment it becomes confirmed: paid online, or placed
+ * as COD ("cod_pending"). A COD order that is later marked paid when the
+ * cash arrives was already confirmed, so it gets no second invoice.
+ */
+export async function invoiceIfConfirmed(
+  previousStatus: string,
+  newStatus: string,
+  order: ConfirmedOrder,
+  issue: Issue,
+): Promise<InvoiceStep | null> {
+  const becameConfirmed = isConfirmedOrderStatus(newStatus) && !isConfirmedOrderStatus(previousStatus);
+  return becameConfirmed ? invoiceOnConfirm(order, issue) : null;
 }

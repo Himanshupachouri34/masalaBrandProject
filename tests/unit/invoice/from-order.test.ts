@@ -4,7 +4,9 @@ import {
   SAMPLE_BUYER_NAME,
   invoiceIfPaid,
   invoiceInputFromOrder,
+  invoiceIfConfirmed,
   invoiceOnConfirm,
+  isConfirmedOrderStatus,
   prepaidPayment,
   type ConfirmedOrder,
 } from "@/lib/invoice/from-order";
@@ -148,5 +150,32 @@ describe("invoiceIfPaid", () => {
     expect(await invoiceIfPaid({ becamePaid: true }, paidOrder, issue)).toEqual({ status: "error" });
     expect(error).toHaveBeenCalled();
     error.mockRestore();
+  });
+});
+
+describe("invoiceIfConfirmed", () => {
+  const issued = { invoice: { number: "SAMPLE/2627/0003" }, emailed: true };
+
+  it("counts paid and cod_pending as confirmed", () => {
+    expect(isConfirmedOrderStatus("paid")).toBe(true);
+    expect(isConfirmedOrderStatus("cod_pending")).toBe(true);
+    expect(isConfirmedOrderStatus("pending")).toBe(false);
+    expect(isConfirmedOrderStatus("failed")).toBe(false);
+  });
+
+  it("invoices a COD order when it moves into cod_pending", async () => {
+    const issue = vi.fn(async () => issued);
+    expect(await invoiceIfConfirmed("pending", "cod_pending", codOrder, issue)).toEqual({
+      status: "emailed",
+      number: "SAMPLE/2627/0003",
+    });
+    expect(issue).toHaveBeenCalledWith(expect.objectContaining({ payment: { mode: "cod" } }));
+  });
+
+  it("does not invoice again when the COD cash is collected", async () => {
+    const issue = vi.fn(async () => issued);
+    expect(await invoiceIfConfirmed("cod_pending", "paid", codOrder, issue)).toBeNull();
+    expect(await invoiceIfConfirmed("pending", "failed", codOrder, issue)).toBeNull();
+    expect(issue).not.toHaveBeenCalled();
   });
 });

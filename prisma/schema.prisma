@@ -28,3 +28,15 @@ model SavedCart {
   createdAt DateTime @default(now())
   expiresAt DateTime
 }
+
+// Task 2.8: one row per order that got a failed-payment reminder. The order
+// id is the primary key, so an order can never get a second reminder.
+// orderId will point at the Order model once task 2.3 adds it.
+model FailedPaymentReminder {
+  orderId   String    @id
+  /// "sending" while the email is going out, then "sent".
+  status    String
+  messageId String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+}

@@ -21,6 +21,10 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   // threshold and a ₹49 shipping fee below it. Edit them at /admin/shipping.
   freeShippingThresholdPaise: "SAMPLE-49900",
   shippingFeePaise: "SAMPLE-4900",
+
+  // Named in the checkout privacy notice (task 4.3).
+  privacyContactName: "SAMPLE-Privacy Officer",
+  privacyContactEmail: "SAMPLE-privacy@sample.invalid",
 };
 
 async function main() {

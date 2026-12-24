@@ -266,7 +266,8 @@ To keep pages fast:
 - **Design system:** build pages from the components in `src/components` and the tokens in `src/styles/globals.css`, with 48 px tap targets (`min-h-tap`). See [docs/design-system.md](docs/design-system.md) and the live preview at http://localhost:3000/en/design-system.
 - **Money in paise:** store and calculate prices as whole paise (`14900` is ₹149.00). Use `src/lib/money/gst.ts` for GST.
 - **Text through messages:** shop text goes in `messages/en.json` and `messages/hi.json`, not in components. Use `Link` from `@/i18n/navigation` so links keep the language.
-- **Sample data in one place:** placeholders go in `prisma/seed.ts`, prefixed `SAMPLE-`. No real prices, supplier names or lab reports in this repo.
+- **Sample data in one place:** placeholders go in `prisma/seed.ts`, prefixed `SAMPLE-` (numbers sit in constants named `SAMPLE_…`). No real prices, supplier names or lab reports in this repo.
+- **Sample tag on screen:** show any text value that may be a placeholder with `<SampleText value={…} />`, and put `<SampleTag />` beside a price or number from sample data. Both come from `src/components/sample/`.
 - **Settings through `getEnv()`:** don't read `process.env` directly in app code.
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
 - **Payments behind the interface:** code talks to `getPaymentGateway()` and `src/lib/payments/service.ts`, never to Razorpay directly. The server always asks the gateway how a payment went; it never trusts the browser's word alone.

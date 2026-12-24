@@ -22,6 +22,13 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   freeShippingThresholdPaise: "SAMPLE-49900",
   shippingFeePaise: "SAMPLE-4900",
 
+  // Cash on delivery (task 2.7): OFF by default. Switch on at /admin/cod.
+  // Sample ₹30 fee, ₹2,000 order cap, one sample blocked pincode.
+  codEnabled: "SAMPLE-false",
+  codFeePaise: "SAMPLE-3000",
+  codMaxOrderPaise: "SAMPLE-200000",
+  codBlockedPincodes: "SAMPLE-400001",
+
   // Default amount for "Create a test order" in /admin/orders (₹149.00).
   "SAMPLE-testOrderAmountPaise": "14900",
 

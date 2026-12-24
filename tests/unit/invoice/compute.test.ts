@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { SHIPPING_DESCRIPTION, buildInvoice, isSampleSeller } from "@/lib/invoice/compute";
+import {
+  COD_FEE_DESCRIPTION,
+  SHIPPING_DESCRIPTION,
+  buildInvoice,
+  isSampleSeller,
+} from "@/lib/invoice/compute";
 import type { GstRate } from "@/lib/money/gst";
 import { sampleOrder, seller } from "./fixtures";
 
@@ -46,7 +51,20 @@ describe("buildInvoice", () => {
     expect(doc.totals.total).toBe(44600);
   });
 
-  it("taxes shipping at the main item's rate and HSN", () => {
+  it("taxes shipping and the COD fee at the rate set for charges", () => {
+    const doc = buildInvoice(
+      sampleOrder({ payment: { mode: "cod" }, codFeeInclusive: 3900 }),
+      { ...seller, chargesGstRate: 18 },
+      identity,
+    );
+    expect(doc.lines.slice(-2).map((l) => [l.description, l.gstRate, l.hsn])).toEqual([
+      [SHIPPING_DESCRIPTION, 18, "SAMPLE-0910"],
+      [COD_FEE_DESCRIPTION, 18, "SAMPLE-0910"],
+    ]);
+    expect(doc.lines[0].gstRate).toBe(5);
+  });
+
+  it("taxes shipping at the SAMPLE 5% and the main item's HSN", () => {
     const doc = buildInvoice(sampleOrder(), seller, identity);
     const shipping = doc.lines.at(-1)!;
     expect(shipping).toMatchObject({
@@ -64,6 +82,32 @@ describe("buildInvoice", () => {
     const doc = buildInvoice(sampleOrder({ shippingInclusive: 0 }), seller, identity);
     expect(doc.lines).toHaveLength(2);
     expect(doc.totals.total).toBe(39700);
+  });
+
+  it("shows the payment mode", () => {
+    expect(buildInvoice(sampleOrder(), seller, identity).payment).toEqual({
+      mode: "prepaid",
+      label: "Paid online (UPI)",
+    });
+    const cod = buildInvoice(
+      sampleOrder({ payment: { mode: "cod" }, codFeeInclusive: 3900 }),
+      seller,
+      identity,
+    );
+    expect(cod.payment.label).toBe("Cash on delivery");
+    expect(cod.lines.at(-1)).toMatchObject({
+      description: COD_FEE_DESCRIPTION,
+      hsn: "SAMPLE-0910",
+      gstRate: 5,
+      total: 3900,
+    });
+    expect(cod.totals.total).toBe(44600 + 3900);
+  });
+
+  it("refuses a COD fee on an order paid online", () => {
+    expect(() => buildInvoice(sampleOrder({ codFeeInclusive: 3900 }), seller, identity)).toThrow(
+      /not a COD order/,
+    );
   });
 
   it("uses the seller's default HSN when a line has none", () => {

@@ -1,6 +1,7 @@
 import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { getMailer } from "@/lib/mail";
+import { isOrderConfirmed } from "@/lib/payments/status";
 import {
   scheduleFailedPaymentReminder,
   sendFailedPaymentReminder,
@@ -27,7 +28,7 @@ export function remindAboutFailedPayment(event: FailedPaymentEvent): Promise<Rem
         where: { id: orderId },
         select: { status: true },
       });
-      return !!order && order.status !== "paid" && order.status !== "refunded";
+      return !!order && !isOrderConfirmed(order.status) && order.status !== "refunded";
     },
     send: (e) =>
       sendFailedPaymentReminder(e, {

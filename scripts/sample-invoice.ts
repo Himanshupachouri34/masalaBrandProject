@@ -3,15 +3,17 @@
  * Mailpit, so the invoice can be checked before payments (2.3) call it.
  *
  * Run with: npm run invoice:sample   then open http://localhost:8025
- * Pass --other-state to invoice a buyer outside Uttar Pradesh (IGST).
+ * Pass --other-state to invoice a buyer outside Uttar Pradesh (IGST), and
+ * --cod for a cash-on-delivery order with a COD fee line.
  */
 import "dotenv/config";
 import { getPrisma } from "@/lib/db/prisma";
-import { invoicePaidOrder } from "@/lib/invoice";
+import { invoiceConfirmedOrder } from "@/lib/invoice";
 
 async function main() {
   const otherState = process.argv.includes("--other-state");
-  const outcome = await invoicePaidOrder({
+  const cod = process.argv.includes("--cod");
+  const outcome = await invoiceConfirmedOrder({
     orderRef: `SAMPLE-ORDER-${Date.now()}`,
     buyer: {
       name: "SAMPLE-Test Customer",
@@ -38,6 +40,9 @@ async function main() {
       },
     ],
     shippingInclusive: 4900,
+    ...(cod
+      ? { payment: { mode: "cod" as const }, codFeeInclusive: 4900 }
+      : { payment: { mode: "prepaid" as const, method: "UPI" } }),
   });
   console.log(
     `Invoice ${outcome.invoice.number} for ${outcome.invoice.orderRef}: ` +

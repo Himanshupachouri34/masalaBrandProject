@@ -53,7 +53,11 @@ async function PayContent({ params }: { params: PageProps<"/[locale]/pay/[orderI
         />
       ) : (
         <p role="status" className="rounded-md bg-foreground/5 p-3">
-          {order.status === "paid" ? t("alreadyPaid") : t("alreadyRefunded")}
+          {order.status === "paid"
+            ? t("alreadyPaid")
+            : order.status === "cod_pending"
+              ? t("codPending")
+              : t("alreadyRefunded")}
         </p>
       )}
     </>

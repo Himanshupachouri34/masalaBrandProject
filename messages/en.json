@@ -125,6 +125,37 @@
     "shipping": "Shipping policy",
     "help": "Help"
   },
+  "BusinessDetails": {
+    "headings": {
+      "contact": "Contact us",
+      "business": "Business details",
+      "grievance": "Grievance officer"
+    },
+    "labels": {
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "hours": "Hours",
+      "legalName": "Legal name",
+      "registeredAddress": "Registered office",
+      "dispatchAddress": "Dispatch address",
+      "fssaiLicence": "FSSAI licence no.",
+      "grievanceOfficerName": "Name",
+      "grievanceOfficerDesignation": "Designation",
+      "grievanceOfficerEmail": "Email",
+      "grievanceOfficerPhone": "Phone"
+    },
+    "notSet": "Not set yet",
+    "whatsappLink": "Chat on WhatsApp",
+    "fssaiLogoPlaceholder": "FSSAI logo placeholder",
+    "allContactDetails": "All contact details"
+  },
+  "Contact": {
+    "title": "Contact us",
+    "intro": "Write, call or chat with us about an order, a product or a complaint.",
+    "grievanceIntro": "If we haven't solved your complaint, you can write to our grievance officer.",
+    "loading": "Loading the details…"
+  },
   "Batch": {
     "heading": "Lab report for batch {code}",
     "product": "Product",

@@ -18,9 +18,23 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   whatsappNumber: "SAMPLE-919000000000",
   // Default amount for "Create a test order" in /admin/orders (₹149.00).
   "SAMPLE-testOrderAmountPaise": "14900",
-  // Named in the checkout privacy notice (task 4.3).
-  privacyContactName: "SAMPLE-Privacy Officer",
-  privacyContactEmail: "SAMPLE-privacy@sample.invalid",
+
+  // Task 4.2: shown in every footer and on the contact page, next to
+  // supportEmail and whatsappNumber above. Key names and values match F4.
+  // Phone numbers are +91 00000 00000: no Indian number starts with 0, so
+  // they can't reach a real person.
+  legalName: "SAMPLE-Masala Co. Private Limited",
+  registeredAddress: "SAMPLE-1 Sample Street, Hathras, Uttar Pradesh 204101",
+  dispatchAddress: "SAMPLE-2 Sample Godown Road, Hathras, Uttar Pradesh 204101",
+  fssaiLicence: "SAMPLE-FSSAI-000",
+  supportPhone: "SAMPLE-+91 00000 00000",
+  supportHours: "SAMPLE-Mon to Sat, 10 am to 6 pm",
+  // The grievance officer is also the contact named in the checkout privacy
+  // notice (task 4.3).
+  grievanceOfficerName: "SAMPLE-Sample Officer",
+  grievanceOfficerDesignation: "SAMPLE-Grievance Officer",
+  grievanceOfficerEmail: "SAMPLE-grievance@sample.invalid",
+  grievanceOfficerPhone: "SAMPLE-+91 00000 00000",
 
   // Task 2.5: seller details printed on every GST invoice. While these are
   // SAMPLE- values the invoice and its email are marked SAMPLE.

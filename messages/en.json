@@ -150,6 +150,7 @@
     "fees": {
       "cod": "Cash on delivery fee"
     },
-    "linkExpired": "That cart link has expired or doesn't work any more."
+    "linkExpired": "That cart link has expired or doesn't work any more.",
+    "gstIncluded": "Includes GST of {amount} ({rate}% on items, shipping and fees)."
   }
 }

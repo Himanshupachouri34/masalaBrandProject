@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { listBatchesForAdmin } from "@/lib/batches/admin";
 
@@ -28,6 +29,9 @@ const STATUS_LABELS = { DRAFT: "Draft", READY_TO_SELL: "Ready to sell", FAILED: 
 const dateFormat = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" });
 
 async function BatchList() {
+  // Read the batches at request time, never at build time: the list must be
+  // current, and `next build` must not need a database (DATABASE_URL unset).
+  await connection();
   const batches = await listBatchesForAdmin();
   if (batches.length === 0) {
     return <p className="mt-4">No batches yet.</p>;

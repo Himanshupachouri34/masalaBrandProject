@@ -27,7 +27,8 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   // Cash on delivery (task 2.7): OFF by default. Switch on at /admin/cod.
   // Sample ₹30 fee, ₹2,000 order cap, one sample blocked pincode.
   // Each mock-courier pincode triggers at most one COD rule:
-  //   204101 COD offered · 400001 courier can't collect cash · 110001 on this block list.
+  //   204101 and 560001 COD offered · 400001 courier can't collect cash ·
+  //   110001 on this block list.
   codEnabled: "SAMPLE-false",
   codFeePaise: "SAMPLE-3000",
   codMaxOrderPaise: "SAMPLE-200000",

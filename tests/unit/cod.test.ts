@@ -148,8 +148,8 @@ describe("COD rules apply in a fixed order, first match only", () => {
   });
 
   it("each seeded mock-courier pincode triggers exactly one rule", async () => {
-    const { MockCourier } = await import("@/lib/courier/mock");
-    const courier = new MockCourier();
+    const { InMemoryShipmentStore, MockCourier } = await import("@/lib/courier/mock");
+    const courier = new MockCourier({ store: new InMemoryShipmentStore(), siteUrl: "http://localhost:3000", stepMinutes: 2 });
     const seeded = parseCodSettings({
       codEnabled: "true", // as if admin switched COD on
       codFeePaise: "SAMPLE-3000",
@@ -163,6 +163,7 @@ describe("COD rules apply in a fixed order, first match only", () => {
     expect(await result("204101")).toEqual({ offered: true, feePaise: 3000, capPaise: 200000 });
     expect(await result("400001")).toEqual({ offered: false, reason: "courier" });
     expect(await result("110001")).toEqual({ offered: false, reason: "blocked_pincode" });
+    expect(await result("560001")).toEqual({ offered: true, feePaise: 3000, capPaise: 200000 });
     // And 400001 is NOT on the block list, so it can't hit two rules.
     expect(seeded.blockedPincodes.has("400001")).toBe(false);
   });

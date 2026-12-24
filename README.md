@@ -121,6 +121,7 @@ All settings live in `.env`, which is **never committed** (this repo is public).
 | `DATABASE_URL` | Local Postgres from Docker Compose |
 | `QR_BASE_URL` | Base of the links printed in batch QR codes. To scan from a phone on the same Wi-Fi, set it to your laptop's local address, such as `http://192.168.1.20:3000` (see below) |
 | `SITE_URL` | Base address of the shop, used for links in emails (such as the cart link in the failed-payment reminder) and in the mock courier's tracking and label links |
+| `FAILED_PAYMENT_REMINDER_DELAY_MINUTES` | Minutes to wait after a failed payment before the reminder email (default `0`, straight away). The order is checked again first, and nothing is sent if it has been paid. A restart drops a waiting reminder in the dummy build |
 | `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mailpit, the local mail catcher. The app refuses any SMTP host that isn't on this laptop |
 | `PAYMENT_PROVIDER` | `mock` (default: a local stand-in, no keys needed) or `razorpay` (Razorpay test mode, needs the two keys below) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |

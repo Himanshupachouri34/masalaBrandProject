@@ -18,9 +18,6 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   whatsappNumber: "SAMPLE-919000000000",
   // Default amount for "Create a test order" in /admin/orders (₹149.00).
   "SAMPLE-testOrderAmountPaise": "14900",
-  // Named in the checkout privacy notice (task 4.3).
-  privacyContactName: "SAMPLE-Privacy Officer",
-  privacyContactEmail: "SAMPLE-privacy@sample.invalid",
 
   // Task 4.2: shown in every footer and on the contact page, next to
   // supportEmail and whatsappNumber above. Key names and values match F4.
@@ -32,6 +29,8 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   fssaiLicence: "SAMPLE-FSSAI-000",
   supportPhone: "SAMPLE-+91 00000 00000",
   supportHours: "SAMPLE-Mon to Sat, 10 am to 6 pm",
+  // The grievance officer is also the contact named in the checkout privacy
+  // notice (task 4.3).
   grievanceOfficerName: "SAMPLE-Sample Officer",
   grievanceOfficerDesignation: "SAMPLE-Grievance Officer",
   grievanceOfficerEmail: "SAMPLE-grievance@sample.invalid",

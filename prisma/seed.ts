@@ -18,6 +18,139 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   whatsappNumber: "SAMPLE-919000000000",
 };
 
+// --- Batches and lab reports (tasks 3.1 to 3.4) ----------------------------
+// Made-up batches for sample products. The report PDFs are generated below and
+// stamped "SAMPLE, NOT A REAL TEST". SAMPLE-MIRCH-2612-01 is a draft with no
+// report, to show that a batch can't be ready to sell without one.
+
+type SampleBatch = {
+  code: string;
+  productSlug: string;
+  productNameEn: string;
+  productNameHi: string;
+  rawLot: string;
+  supplier: string;
+  originEn: string;
+  originHi: string;
+  grindDate: string;
+  packDate: string;
+  bestBefore: string;
+  pesticideResult: "NOT_TESTED" | "WITHIN_LIMITS" | "ABOVE_LIMITS";
+  ethyleneOxideResult: "NOT_TESTED" | "NOT_DETECTED" | "DETECTED";
+  withReport: boolean;
+};
+
+const SAMPLE_ORIGIN_EN = "SAMPLE-Hathras, Uttar Pradesh";
+const SAMPLE_ORIGIN_HI = "SAMPLE-हाथरस, उत्तर प्रदेश";
+
+const SAMPLE_BATCHES: SampleBatch[] = [
+  {
+    code: "SAMPLE-HALDI-2612-01",
+    productSlug: "sample-haldi",
+    productNameEn: "SAMPLE-Haldi (Turmeric)",
+    productNameHi: "SAMPLE-हल्दी",
+    rawLot: "SAMPLE-LOT-H-0112",
+    supplier: "SAMPLE-Supplier A",
+    originEn: SAMPLE_ORIGIN_EN,
+    originHi: SAMPLE_ORIGIN_HI,
+    grindDate: "2026-12-02",
+    packDate: "2026-12-04",
+    bestBefore: "2027-12-03",
+    pesticideResult: "WITHIN_LIMITS",
+    ethyleneOxideResult: "NOT_DETECTED",
+    withReport: true,
+  },
+  {
+    code: "SAMPLE-HALDI-2611-01",
+    productSlug: "sample-haldi",
+    productNameEn: "SAMPLE-Haldi (Turmeric)",
+    productNameHi: "SAMPLE-हल्दी",
+    rawLot: "SAMPLE-LOT-H-0098",
+    supplier: "SAMPLE-Supplier A",
+    originEn: SAMPLE_ORIGIN_EN,
+    originHi: SAMPLE_ORIGIN_HI,
+    grindDate: "2026-11-05",
+    packDate: "2026-11-06",
+    bestBefore: "2027-11-05",
+    pesticideResult: "WITHIN_LIMITS",
+    ethyleneOxideResult: "NOT_DETECTED",
+    withReport: true,
+  },
+  {
+    code: "SAMPLE-HING-2612-01",
+    productSlug: "sample-hing",
+    productNameEn: "SAMPLE-Hing (Asafoetida)",
+    productNameHi: "SAMPLE-हींग",
+    rawLot: "SAMPLE-LOT-G-0007",
+    supplier: "SAMPLE-Supplier B",
+    originEn: SAMPLE_ORIGIN_EN,
+    originHi: SAMPLE_ORIGIN_HI,
+    grindDate: "2026-12-08",
+    packDate: "2026-12-09",
+    bestBefore: "2028-06-08",
+    pesticideResult: "WITHIN_LIMITS",
+    ethyleneOxideResult: "NOT_DETECTED",
+    withReport: true,
+  },
+  {
+    code: "SAMPLE-MIRCH-2612-01",
+    productSlug: "sample-mirch",
+    productNameEn: "SAMPLE-Lal Mirch (Red Chilli)",
+    productNameHi: "SAMPLE-लाल मिर्च",
+    rawLot: "SAMPLE-LOT-M-0031",
+    supplier: "SAMPLE-Supplier C",
+    originEn: SAMPLE_ORIGIN_EN,
+    originHi: SAMPLE_ORIGIN_HI,
+    grindDate: "2026-12-15",
+    packDate: "2026-12-16",
+    bestBefore: "2027-12-15",
+    pesticideResult: "NOT_TESTED",
+    ethyleneOxideResult: "NOT_TESTED",
+    withReport: false,
+  },
+];
+
+/** A one-page PDF with a few lines of Helvetica text, built by hand (no PDF library needed). */
+function samplePdf(lines: string[]): Uint8Array<ArrayBuffer> {
+  const escape = (line: string) => line.replace(/[\\()]/g, (c) => `\\${c}`);
+  const text = lines
+    .map((line, i) => `BT /F1 ${i === 0 ? 20 : 12} Tf 56 ${780 - i * 28} Td (${escape(line)}) Tj ET`)
+    .join("\n");
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  objects.forEach((body, i) => {
+    offsets.push(pdf.length);
+    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  pdf += offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(pdf) as Uint8Array<ArrayBuffer>;
+}
+
+function sampleReport(batch: SampleBatch): Uint8Array<ArrayBuffer> {
+  const result = (value: string) => value.replaceAll("_", " ").toLowerCase();
+  return samplePdf([
+    "SAMPLE, NOT A REAL TEST",
+    "SAMPLE-NABL Test Laboratory (made up for the dummy build)",
+    `Batch: ${batch.code}`,
+    `Product: ${batch.productNameEn}`,
+    `Pesticide residues: ${result(batch.pesticideResult)}`,
+    `Ethylene oxide: ${result(batch.ethyleneOxideResult)}`,
+    "This document is sample data. It is not a lab report.",
+  ]);
+}
+
+const sampleDate = (value: string) => new Date(`${value}T00:00:00.000Z`);
+
 async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
@@ -34,6 +167,27 @@ async function main() {
       });
     }
     console.log(`Seeded ${Object.keys(SAMPLE_SETTINGS).length} sample settings.`);
+
+    for (const sample of SAMPLE_BATCHES) {
+      const { withReport, grindDate, packDate, bestBefore, ...fields } = sample;
+      const report = withReport
+        ? {
+            reportPdf: sampleReport(sample),
+            reportFileName: `${sample.code}-lab-report.pdf`,
+            reportUploadedAt: sampleDate(packDate),
+          }
+        : { reportPdf: null, reportFileName: null, reportUploadedAt: null };
+      const data = {
+        ...fields,
+        grindDate: sampleDate(grindDate),
+        packDate: sampleDate(packDate),
+        bestBefore: sampleDate(bestBefore),
+        ...report,
+        status: withReport ? ("READY_TO_SELL" as const) : ("DRAFT" as const),
+      };
+      await prisma.batch.upsert({ where: { code: sample.code }, update: data, create: data });
+    }
+    console.log(`Seeded ${SAMPLE_BATCHES.length} sample batches.`);
   } finally {
     await prisma.$disconnect();
   }

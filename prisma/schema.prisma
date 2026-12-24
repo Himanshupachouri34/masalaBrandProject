@@ -18,3 +18,63 @@ model SiteSetting {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------------------
+// Batches and lab reports (tasks 3.1 to 3.4).
+//
+// One row per production batch. The batch code is printed on the pack and in
+// its QR code, so it never changes once the batch exists.
+//
+// productSlug/productNameEn/productNameHi stand in for a relation to the
+// Product model, which task F3 adds. When F3 lands, swap them for a
+// productId foreign key.
+//
+// Rule from the plan: a batch without a report PDF can't be marked ready to
+// sell. The app checks it, and the migration adds a database CHECK
+// constraint (Batch_ready_needs_report) so nothing can get round it.
+// ---------------------------------------------------------------------------
+
+enum BatchStatus {
+  DRAFT
+  READY_TO_SELL
+}
+
+enum PesticideResult {
+  NOT_TESTED
+  WITHIN_LIMITS
+  ABOVE_LIMITS
+}
+
+enum EthyleneOxideResult {
+  NOT_TESTED
+  NOT_DETECTED
+  DETECTED
+}
+
+model Batch {
+  id                  String              @id @default(cuid())
+  code                String              @unique
+  productSlug         String
+  productNameEn       String
+  productNameHi       String
+  rawLot              String
+  supplier            String
+  originEn            String
+  originHi            String
+  grindDate           DateTime            @db.Date
+  packDate            DateTime            @db.Date
+  bestBefore          DateTime            @db.Date
+  pesticideResult     PesticideResult     @default(NOT_TESTED)
+  ethyleneOxideResult EthyleneOxideResult @default(NOT_TESTED)
+  // The NABL lab report. Stored in the database for the dummy build so the
+  // site runs with nothing but Docker Compose; production can move it to
+  // file storage.
+  reportPdf           Bytes?
+  reportFileName      String?
+  reportUploadedAt    DateTime?
+  status              BatchStatus         @default(DRAFT)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([productSlug, packDate])
+}

@@ -3,10 +3,8 @@ import type { Paise } from "@/lib/money/gst";
 /**
  * What the cart needs to know about one pack size it can sell.
  *
- * Task F3 (developer-2) owns the catalogue and fills this in from the
- * database by calling setCartCatalog() with a real implementation. Until
- * then the cart uses the pending catalogue below, which knows no products,
- * so every cart line shows as no longer available.
+ * The app plugs in db-catalog.ts (F3's tables) from lib/cart/server.ts.
+ * Tests pass their own items.
  */
 export interface SellableItem {
   skuId: string;

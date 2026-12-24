@@ -22,6 +22,22 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   freeShippingThresholdPaise: "SAMPLE-49900",
   shippingFeePaise: "SAMPLE-4900",
 
+  // Cash on delivery (task 2.7): OFF by default. Switch on at /admin/cod.
+  // Sample ₹30 fee, ₹2,000 order cap, one sample blocked pincode.
+  // Each mock-courier pincode triggers at most one COD rule:
+  //   204101 and 560001 COD offered · 400001 courier can't collect cash ·
+  //   110001 on this block list.
+  codEnabled: "SAMPLE-false",
+  codFeePaise: "SAMPLE-3000",
+  codMaxOrderPaise: "SAMPLE-200000",
+  codBlockedPincodes: "SAMPLE-110001",
+
+  // Starter combo (task 2.2): one 300 g combo pack made of one 100 g pack
+  // each of haldi, mirch and dhaniya. Combo stock is the lowest stock of its
+  // parts; buying one takes one of each. SKUs follow F4's sample catalogue.
+  starterComboSku: "SAMPLE-COMBO-300",
+  starterComboParts: "SAMPLE-HALDI-100:1,SAMPLE-MIRCH-100:1,SAMPLE-DHANIYA-100:1",
+
   // Default amount for "Create a test order" in /admin/orders (₹149.00).
   "SAMPLE-testOrderAmountPaise": "14900",
 

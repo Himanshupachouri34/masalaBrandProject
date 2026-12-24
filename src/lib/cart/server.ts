@@ -1,8 +1,14 @@
-import { getCartCatalog } from "@/lib/catalog/port";
+import { createDbCartCatalog } from "@/lib/catalog/db-catalog";
+import { getCartCatalog, setCartCatalog } from "@/lib/catalog/port";
 import { getPrisma } from "@/lib/db/prisma";
+import { getStockStore } from "@/lib/stock/server";
 import { createPrismaSavedCartStore, type SavedCartStore } from "./saved-cart";
 import { type CartFee, type CartLine, type CartTotals, priceCart } from "./pricing";
 import { parseShippingSettings, SHIPPING_SETTING_KEYS, type ShippingSettings } from "./settings";
+
+// The cart reads F3's catalogue (published pack sizes), with stock from the
+// same store checkout takes it from, so the cart and checkout always agree.
+setCartCatalog(createDbCartCatalog(getPrisma(), getStockStore));
 
 /** Server only: reads the shipping settings admin has set. */
 export async function getShippingSettings(): Promise<ShippingSettings> {

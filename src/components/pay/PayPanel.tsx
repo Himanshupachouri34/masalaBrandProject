@@ -68,8 +68,9 @@ export function PayPanel({ orderId, amountLabel, reference, provider }: Props) {
       body: JSON.stringify({ orderId }),
     }).catch(() => null);
     if (!response?.ok) {
+      const body = (await response?.json().catch(() => null)) as { error?: string } | null;
       setStage("idle");
-      setError(t("startError"));
+      setError(body?.error === "sold_out" ? t("soldOut") : t("startError"));
       return;
     }
     const payment = (await response.json()) as StartedPayment;

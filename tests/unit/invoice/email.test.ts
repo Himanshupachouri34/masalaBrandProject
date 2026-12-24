@@ -32,6 +32,12 @@ describe("buildInvoiceEmail", () => {
     ]);
   });
 
+  it("tells a COD buyer what to keep ready", () => {
+    const order = sampleOrder({ payment: { mode: "cod" }, codFeeInclusive: 3900 });
+    const mail = buildInvoiceEmail(buildInvoice(order, seller, identity), pdf);
+    expect(mail.text).toContain("Payment: cash on delivery. Please keep Rs. 485.00 ready for the courier.");
+  });
+
   it("sends to the seller's copy address when the guest gave no email", () => {
     const order = sampleOrder();
     order.buyer = { ...order.buyer, email: undefined };

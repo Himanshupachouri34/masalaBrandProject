@@ -15,6 +15,7 @@ describe("parseSellerDetails", () => {
   it("reads the sample settings", () => {
     const seller = parseSellerDetails(SAMPLE_SETTINGS);
     expect(seller.gstin).toBe("SAMPLE-09AAAAA0000A1Z5");
+    expect(seller.chargesGstRate).toBe(5);
     expect(seller.addressLines).toEqual([
       "SAMPLE-1 Sample Road",
       "SAMPLE-Industrial Area, Hathras",
@@ -40,6 +41,7 @@ describe("parseSellerDetails", () => {
     expect(() => parseSellerDetails({ ...real, invoiceSellerFssai: "1234" })).toThrow(/14 digits/);
     expect(() => parseSellerDetails({ ...real, invoiceDefaultHsn: "91" })).toThrow(/HSN/);
     expect(() => parseSellerDetails({ ...real, invoiceSellerStateCode: "99" })).toThrow(/state/);
+    expect(() => parseSellerDetails({ ...real, invoiceChargesGstRate: "7" })).toThrow(/not a GST rate/);
   });
 });
 

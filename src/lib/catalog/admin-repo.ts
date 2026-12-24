@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { getPrisma } from "@/lib/db/prisma";
+import { missingLabelFields, publishBlockedMessage } from "./label-rules";
 import type { ContentPageInput, PackSizeInput, ProductInput } from "./validation";
 
 /**
@@ -34,6 +35,10 @@ export function getProductForAdmin(id: string) {
 }
 
 export async function createProduct(input: ProductInput): Promise<WriteResult> {
+  // A new product has no pack sizes yet, so it can't be published (1.2).
+  if (input.status === "PUBLISHED") {
+    return { ok: false, error: publishBlockedMessage(missingLabelFields(input, 0)) };
+  }
   try {
     const product = await getPrisma().product.create({ data: input });
     return { ok: true, id: product.id };
@@ -43,6 +48,11 @@ export async function createProduct(input: ProductInput): Promise<WriteResult> {
 }
 
 export async function updateProduct(id: string, input: ProductInput): Promise<WriteResult> {
+  if (input.status === "PUBLISHED") {
+    const packSizeCount = await getPrisma().packSize.count({ where: { productId: id } });
+    const missing = missingLabelFields(input, packSizeCount);
+    if (missing.length > 0) return { ok: false, error: publishBlockedMessage(missing) };
+  }
   try {
     await getPrisma().product.update({ where: { id }, data: input });
     return { ok: true, id };
@@ -93,8 +103,18 @@ export async function updatePackSize(
 }
 
 export async function deletePackSize(productId: string, packId: string): Promise<WriteResult> {
-  const { count } = await getPrisma().packSize.deleteMany({ where: { id: packId, productId } });
-  return count === 1 ? { ok: true, id: packId } : { ok: false, error: "That pack size no longer exists" };
+  return getPrisma().$transaction(async (tx): Promise<WriteResult> => {
+    const product = await tx.product.findUnique({
+      where: { id: productId },
+      select: { status: true, _count: { select: { packSizes: true } } },
+    });
+    // A published product must keep a pack size, for its net quantity and MRP (1.2).
+    if (product?.status === "PUBLISHED" && product._count.packSizes <= 1) {
+      return { ok: false, error: "A published product needs at least one pack size. Make it a draft first." };
+    }
+    const { count } = await tx.packSize.deleteMany({ where: { id: packId, productId } });
+    return count === 1 ? { ok: true, id: packId } : { ok: false, error: "That pack size no longer exists" };
+  });
 }
 
 export function listContentPagesForAdmin() {

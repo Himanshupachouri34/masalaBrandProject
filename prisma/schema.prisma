@@ -50,6 +50,10 @@ enum OrderStatus {
 enum PaymentStatus {
   created // sent to the gateway, no result yet
   captured
+  // The admin pressed Refund and the gateway call is under way. Only one
+  // request can move a payment from captured to refunding, so a double click
+  // or a second tab can't refund twice.
+  refunding
   failed
   refunded
 }

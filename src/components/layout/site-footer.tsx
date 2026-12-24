@@ -8,9 +8,8 @@ import { cn } from "@/components/ui/cn";
 
 export interface SiteFooterProps {
   /**
-   * Footer sections, usually FooterSection blocks. Task 4.2 adds the legal
-   * name, addresses, FSSAI licence, contact and grievance officer here;
-   * task 4.1 adds the policy links.
+   * Footer sections, usually FooterSection blocks. Task 4.2's business
+   * details (FooterBusinessDetails) go here; task 4.1 adds the policy links.
    */
   children?: ReactNode;
 }

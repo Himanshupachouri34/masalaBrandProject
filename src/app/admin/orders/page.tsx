@@ -4,7 +4,7 @@ import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { formatInr } from "@/lib/money/gst";
 import { canRefund, canStartPayment, orderReference, type OrderStatus } from "@/lib/payments/status";
-import { CreateTestOrderForm, RefundButton } from "./forms";
+import { CreateTestOrderForm, DispatchButton, RefundButton } from "./forms";
 
 // /admin/orders: every order with its payment state (task 2.3).
 export default function AdminOrdersPage() {
@@ -57,6 +57,15 @@ async function OrdersContent() {
     }),
     prisma.siteSetting.findUnique({ where: { key: "SAMPLE-testOrderAmountPaise" } }),
   ]);
+  // Which orders already had their dispatch email (task 5.4).
+  const dispatched = new Set(
+    (
+      await prisma.orderEmail.findMany({
+        where: { kind: "dispatch", orderId: { in: orders.map((o) => o.id) } },
+        select: { orderId: true },
+      })
+    ).map((row) => row.orderId),
+  );
   const defaultRupees = Number(testAmount?.value ?? 14900) / 100;
 
   return (
@@ -118,6 +127,12 @@ async function OrdersContent() {
                     >
                       Open pay page
                     </a>
+                  ) : null}
+                  {order.status === "paid" && !dispatched.has(order.id) ? (
+                    <DispatchButton orderId={order.id} />
+                  ) : null}
+                  {dispatched.has(order.id) ? (
+                    <span className="inline-flex min-h-12 items-center text-sm font-medium">Dispatched</span>
                   ) : null}
                   {canRefund(order.status) ? (
                     <RefundButton orderId={order.id} reference={reference} />

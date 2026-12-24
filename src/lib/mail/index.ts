@@ -3,7 +3,7 @@ import { getEnv } from "@/lib/env";
 import { assertLocalSmtpHost, guardMailer } from "./guard";
 import type { Mailer } from "./types";
 
-export type { MailMessage, Mailer, SentMail } from "./types";
+export type { MailAttachment, MailMessage, Mailer, SentMail } from "./types";
 export { isSampleAddress, UnsafeEmailError } from "./guard";
 
 /**

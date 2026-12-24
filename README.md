@@ -65,6 +65,7 @@ Open:
 
 - **Shop:** http://localhost:3000 (goes to `/en`; Hindi is at http://localhost:3000/hi)
 - **Admin:** http://localhost:3000/admin (placeholder until task F3)
+- **Cart:** http://localhost:3000/en/cart (items show once the catalogue from F3 lands). Shipping amounts: http://localhost:3000/admin/shipping
 - **Health check:** http://localhost:3000/api/health (shows whether the database is reachable)
 - **Email inbox (Mailpit):** http://localhost:8025
 

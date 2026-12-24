@@ -16,6 +16,11 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   brandName: "SAMPLE-Masala Co.",
   supportEmail: "SAMPLE-support@sample.invalid",
   whatsappNumber: "SAMPLE-919000000000",
+
+  // Cart (task 2.1). Amounts in paise, GST included: ₹499 free-shipping
+  // threshold and a ₹49 shipping fee below it. Edit them at /admin/shipping.
+  freeShippingThresholdPaise: "SAMPLE-49900",
+  shippingFeePaise: "SAMPLE-4900",
 };
 
 async function main() {

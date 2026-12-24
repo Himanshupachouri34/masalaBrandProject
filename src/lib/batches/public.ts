@@ -38,3 +38,19 @@ export async function getPublicReport(code: string) {
   });
   return batch?.reportPdf ?? null;
 }
+
+/** Ready batches for the lab reports list, optionally for one product. */
+export async function listPublicReports(productSlug?: string) {
+  return getPrisma().batch.findMany({
+    where: { status: "READY_TO_SELL", ...(productSlug ? { productSlug } : {}) },
+    orderBy: [{ packDate: "desc" }, { code: "asc" }],
+    select: {
+      code: true,
+      productSlug: true,
+      productNameEn: true,
+      productNameHi: true,
+      packDate: true,
+      bestBefore: true,
+    },
+  });
+}

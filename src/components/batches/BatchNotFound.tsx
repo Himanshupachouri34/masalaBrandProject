@@ -1,11 +1,14 @@
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getSiteSetting } from "@/lib/settings/site-settings";
 import { chatHref } from "@/lib/whatsapp";
+import { BatchLookupForm } from "./BatchLookupForm";
 
 /** Shown for a batch code that isn't known or isn't public (3.3 acceptance). */
 export async function BatchNotFound({ code, locale }: { code: string; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "Batch" });
+  const tReports = await getTranslations({ locale, namespace: "LabReports" });
   const href = chatHref((await getSiteSetting("whatsappNumber")) ?? "", t("whatsappText", { code }), locale);
 
   return (
@@ -23,6 +26,10 @@ export async function BatchNotFound({ code, locale }: { code: string; locale: Lo
           {t("whatsapp")}
         </a>
       )}
+      <BatchLookupForm locale={locale} />
+      <Link className="underline" href="/lab-reports" locale={locale}>
+        {tReports("browseAll")}
+      </Link>
     </section>
   );
 }

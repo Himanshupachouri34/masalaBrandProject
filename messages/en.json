@@ -184,5 +184,18 @@
     "notOnSaleHeading": "Batch {code} is not on sale",
     "notOnSaleBody": "We don't sell packs from this batch. If you have a pack with this code, please message us on WhatsApp and we'll help.",
     "notOnSaleWhatsappText": "Hi, I have a pack from batch {code}, which your site says is not on sale."
+  },
+  "LabReports": {
+    "heading": "Lab reports",
+    "intro": "Every batch is tested by a NABL-accredited lab before we sell it. Find your batch below, or type the batch code from your pack.",
+    "lookupLabel": "Batch code",
+    "lookupHint": "Printed on your pack, next to the best-before date, such as SAMPLE-HALDI-2612-01",
+    "lookupButton": "Open report",
+    "invalidCode": "“{code}” isn't a batch code. Batch codes use letters, numbers and hyphens, such as SAMPLE-HALDI-2612-01.",
+    "allProducts": "See reports for all products",
+    "empty": "No lab reports yet.",
+    "packedOn": "Packed on {date}",
+    "productLink": "See this product's lab reports",
+    "browseAll": "Browse all lab reports"
   }
 }

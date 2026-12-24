@@ -38,3 +38,14 @@ shows as sold out as soon as any one of them is.
 - Which three masalas it holds comes from the catalogue (F3), as a `ComboDefinition`.
   Run `assertValidCombo` before saving one in admin.
 - The sample combo's contents and price go in `prisma/seed.ts`, prefixed `SAMPLE-`.
+
+## Giving stock back (releaseStock, retakeStock)
+
+Checkout takes stock before payment. The payment flow (2.3, developer-4, #37)
+decides when to give it back: after a failed payment, or an abandoned one
+(still unpaid after the failed-payment reminder delay). It claims
+`Order.stockReleasedAt` so each order is released at most once, then calls
+`releaseStock({ id, reference })` exported from `@/lib/stock`, which puts the
+order's stored cart lines back. Before a retried payment on a released order
+it calls `retakeStock({ id, reference })`, which answers `{ ok: false }` (and
+takes nothing) if part of the order sold meanwhile.

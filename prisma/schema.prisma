@@ -159,6 +159,15 @@ model Order {
   // Set when this order's stock was put back after a failed or abandoned
   // payment, so it is put back only once (2.3 with 2.6).
   stockReleasedAt DateTime?
+  // Delivery address from guest checkout (2.4).
+  shippingAddress String?
+  shippingCity    String?
+  shippingState   String?
+  shippingPincode String?
+  // Item ids and quantities as JSON text, until F3 adds order line items.
+  cartLines       String?
+  // True only if the customer ticked the marketing box themselves (4.3).
+  marketingOptIn  Boolean     @default(false)
   note          String?
   payments      Payment[]
   createdAt     DateTime    @default(now())

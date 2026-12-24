@@ -48,6 +48,10 @@ const schema = z.object({
   // goes from booked to delivered in about four steps. 0 jumps straight
   // to the last status.
   MOCK_COURIER_STEP_MINUTES: z.coerce.number().min(0).default(2),
+
+  // Test hooks for QA's automated tests, such as POST /api/test/checkout.
+  // "1" turns them on; anything else, or a production build, keeps them off.
+  E2E_TEST_HOOKS: z.enum(["0", "1"]).default("0"),
 })
   .superRefine((env, ctx) => {
     if (env.PAYMENT_PROVIDER === "razorpay" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {
@@ -79,4 +83,15 @@ let cached: Env | undefined;
 export function getEnv(): Env {
   cached ??= parseEnv(process.env);
   return cached;
+}
+
+/**
+ * Whether QA test hooks are on: only when E2E_TEST_HOOKS is "1", and never in
+ * a production build (NODE_ENV "production"), whatever the setting says.
+ */
+export function testHooksEnabled(
+  env: Pick<Env, "E2E_TEST_HOOKS">,
+  nodeEnv: string | undefined = process.env.NODE_ENV,
+): boolean {
+  return nodeEnv !== "production" && env.E2E_TEST_HOOKS === "1";
 }

@@ -1,3 +1,4 @@
+import { GST_RATES, type GstRate } from "@/lib/money/gst";
 import { assertInvoicePrefix } from "./number";
 import { GST_STATES } from "./states";
 import type { SellerDetails } from "./types";
@@ -16,6 +17,7 @@ export const INVOICE_SETTING_KEYS = {
   invoicePrefix: "invoiceNumberPrefix",
   defaultHsn: "invoiceDefaultHsn",
   copyEmail: "invoiceCopyEmail",
+  chargesGstRate: "invoiceChargesGstRate",
 } as const;
 
 const GSTIN_PATTERN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
@@ -59,6 +61,10 @@ export function parseSellerDetails(settings: Record<string, string | undefined>)
   }
   const invoicePrefix = get("invoicePrefix");
   assertInvoicePrefix(invoicePrefix);
+  const chargesGstRate = Number(get("chargesGstRate"));
+  if (!(GST_RATES as readonly number[]).includes(chargesGstRate)) {
+    throw new RangeError(`GST rate on charges "${get("chargesGstRate")}" is not a GST rate`);
+  }
 
   return {
     legalName: get("legalName"),
@@ -72,6 +78,7 @@ export function parseSellerDetails(settings: Record<string, string | undefined>)
     invoicePrefix,
     defaultHsn,
     copyEmail: get("copyEmail"),
+    chargesGstRate: chargesGstRate as GstRate,
   };
 }
 

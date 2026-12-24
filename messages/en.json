@@ -53,8 +53,12 @@
       "pendingBody": "If you finished paying, refresh this page in a moment.",
       "refresh": "Refresh",
       "refundedTitle": "Order refunded",
-      "refundedBody": "Order {reference} has been refunded."
-    }
+      "refundedBody": "Order {reference} has been refunded.",
+      "codTitle": "Order confirmed",
+      "codBody": "Order {reference} is cash on delivery. You pay when it arrives."
+    },
+    "codPending": "This order is cash on delivery. You pay when it arrives.",
+    "soldOut": "Part of this order has sold out since your last try, so we can't take payment for it."
   },
   "PrivacyNotice": {
     "draftLabel": "Draft text: needs legal review before launch",
@@ -258,7 +262,27 @@
       "cannot_checkout": "Something in your cart can't be bought now. Please go back to your cart.",
       "payment_not_ready": "Your details are fine. Payment isn't switched on in this dummy build yet, so nothing has been charged.",
       "error": "Something went wrong. Nothing has been charged. Please try again.",
+      "cod_unavailable": "Cash on delivery isn't available for this order, so we've switched to online payment. Nothing has been charged.",
       "out_of_stock": "Sorry, something in your cart has just sold out. Nothing has been charged. Please check your cart."
-    }
+    },
+    "method": {
+      "legend": "How would you like to pay?",
+      "online": "UPI, card or net banking",
+      "cod": "Cash on delivery (adds a {fee} fee, orders up to {cap})",
+      "codOverCap": "Cash on delivery is available on orders up to {cap} (adds a {fee} fee)"
+    },
+    "placeCod": "Place order, pay {total} on delivery"
+  },
+  "Cod": {
+    "title": "Confirm your cash on delivery order",
+    "placed": "Order {order} is placed. You pay {total} in cash when it arrives.",
+    "codeLabel": "Enter the 6-digit code we emailed you",
+    "confirm": "Confirm order",
+    "confirmed": "Thank you, your order is confirmed. We'll pack and send it now.",
+    "wrongCode": "That code isn't right. {count, plural, one {# try left} other {# tries left}}.",
+    "locked": "Too many wrong codes. Please contact us to confirm this order.",
+    "notFound": "We couldn't find this cash on delivery order.",
+    "resend": "Send me a new code",
+    "resent": "A new code is on its way to your email."
   }
 }

@@ -7,9 +7,14 @@ vi.mock("@/lib/db/prisma", () => ({
   getPrisma: () => ({ siteSetting: { findUnique, findMany } }),
 }));
 
-const { classifyDbError, dbReadHint, reportDbReadFailure, resetDbReadReports } = await import(
-  "@/lib/db/read-failure"
-);
+const {
+  MAX_REPORTED,
+  classifyDbError,
+  dbReadHint,
+  reportDbReadFailure,
+  reportedDbReadCount,
+  resetDbReadReports,
+} = await import("@/lib/db/read-failure");
 const { getSiteSetting } = await import("@/lib/settings/site-settings");
 const { getBusinessDetails } = await import("@/lib/legal/business-details");
 
@@ -33,6 +38,7 @@ describe("database read failures (issue #39)", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it("sorts Prisma errors into setup problems", () => {
@@ -78,5 +84,43 @@ describe("database read failures (issue #39)", () => {
     reportDbReadFailure("y", bug);
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0][1]).toBe(bug);
+  });
+
+  it("logs a second, different unknown failure too", () => {
+    reportDbReadFailure("x", new Error("boom"));
+    reportDbReadFailure("y", new Error("bang"));
+    expect(error).toHaveBeenCalledTimes(2);
+  });
+
+  it("never remembers more than the cap, so a long dev session can't grow it forever", () => {
+    reportDbReadFailure("x", new Error("error 0"));
+    for (let i = 1; i < MAX_REPORTED; i += 1) reportDbReadFailure("x", new Error(`error ${i}`));
+    expect(reportedDbReadCount()).toBe(MAX_REPORTED);
+    expect(error).toHaveBeenCalledTimes(MAX_REPORTED);
+
+    // One more distinct error clears the set at the cap, so it never grows past it,
+    reportDbReadFailure("x", new Error(`error ${MAX_REPORTED}`));
+    expect(reportedDbReadCount()).toBe(1);
+    // and an error seen before the clear is logged again.
+    reportDbReadFailure("x", new Error("error 0"));
+    expect(error).toHaveBeenCalledTimes(MAX_REPORTED + 2);
+    expect(reportedDbReadCount()).toBe(2);
+  });
+
+  it("keeps each remembered message short", () => {
+    reportDbReadFailure("x", new Error(`${"a".repeat(500)}1`));
+    reportDbReadFailure("x", new Error(`${"a".repeat(500)}2`));
+    // Both cut to the same first 200 characters, so the second counts as seen.
+    expect(error).toHaveBeenCalledTimes(1);
+  });
+
+  it("in production logs every failure in full, with no laptop hint", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    reportDbReadFailure("x", unreachable);
+    reportDbReadFailure("y", unreachable);
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(error.mock.calls[0][1]).toBe(unreachable);
+    expect(String(error.mock.calls[0][0])).not.toContain("Docker");
   });
 });

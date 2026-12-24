@@ -53,8 +53,12 @@
       "pendingBody": "If you finished paying, refresh this page in a moment.",
       "refresh": "Refresh",
       "refundedTitle": "Order refunded",
-      "refundedBody": "Order {reference} has been refunded."
-    }
+      "refundedBody": "Order {reference} has been refunded.",
+      "codTitle": "Order confirmed",
+      "codBody": "Order {reference} is cash on delivery. You pay when it arrives."
+    },
+    "codPending": "This order is cash on delivery. You pay when it arrives.",
+    "soldOut": "Part of this order has sold out since your last try, so we can't take payment for it."
   },
   "PrivacyNotice": {
     "draftLabel": "Draft text: needs legal review before launch",

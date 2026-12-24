@@ -7,7 +7,7 @@ import {
   isValidPincode,
   normaliseIndianMobile,
 } from "@/lib/checkout/guest";
-import { MockCourier } from "@/lib/courier/mock";
+import { InMemoryShipmentStore, MockCourier } from "@/lib/courier/mock";
 
 const details = {
   name: "Test Shopper",
@@ -54,7 +54,7 @@ describe("guest checkout by phone, no sign-up", () => {
 });
 
 describe("pincode check before payment", () => {
-  const courier = new MockCourier();
+  const courier = new MockCourier({ store: new InMemoryShipmentStore(), siteUrl: "http://localhost:3000", stepMinutes: 2 });
   const now = new Date("2026-12-24T10:00:00+05:30");
 
   it("gives a delivery date range for a serviceable pincode", async () => {

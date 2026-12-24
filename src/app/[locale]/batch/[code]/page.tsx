@@ -1,8 +1,9 @@
 import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { BatchNotFound } from "@/components/batches/BatchNotFound";
 import { BatchNotOnSale } from "@/components/batches/BatchNotOnSale";
+import { SampleTag } from "@/components/ui/sample-tag";
 import { type Locale, routing } from "@/i18n/routing";
 import { isValidBatchCode, normalizeBatchCode } from "@/lib/batches/code";
 import { formatBatchDate, origin, productName } from "@/lib/batches/format";
@@ -12,7 +13,7 @@ import { getPublicBatch, type PublicBatch } from "@/lib/batches/public";
 // /batch/<code> goes to /en/batch/<code> or /hi/batch/<code>.
 export default function BatchPage({ params }: PageProps<"/[locale]/batch/[code]">) {
   return (
-    <main className="mx-auto flex w-full max-w-screen-md flex-1 flex-col gap-6 px-4 py-8">
+    <main id="main" className="mx-auto flex w-full max-w-screen-md flex-1 flex-col gap-6 px-4 py-8">
       <Suspense fallback={<BatchLoading />}>
         <BatchDetails params={params} />
       </Suspense>
@@ -38,6 +39,7 @@ function BatchLoading() {
 
 async function BatchDetails({ params }: { params: Params }) {
   const { locale, code } = await readParams(params);
+  setRequestLocale(locale);
   const batch = isValidBatchCode(code) ? await getPublicBatch(code) : null;
   if (!batch) {
     return <BatchNotFound code={code} locale={locale} />;
@@ -58,7 +60,11 @@ async function BatchDetails({ params }: { params: Params }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold break-words sm:text-3xl">{t("heading", { code: batch.code })}</h1>
+      <div className="flex flex-col items-start gap-2">
+        {/* Every value on this page is sample data in the dummy build (plan: "Marked on screen"). */}
+        <SampleTag />
+        <h1 className="text-2xl font-bold break-words sm:text-3xl">{t("heading", { code: batch.code })}</h1>
+      </div>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
         {facts.map(([label, value]) => (

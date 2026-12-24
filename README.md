@@ -164,6 +164,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 ```
 .
 ├── docker-compose.yml       Postgres and Mailpit
+├── docs/design-system.md    Design tokens, components and how to use them
 ├── .env.example             Every setting, with local defaults
 ├── messages/                Text for each language (en.json, hi.json)
 ├── prisma/
@@ -173,9 +174,13 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 ├── scripts/setup.sh         npm run setup
 ├── src/
 │   ├── app/
-│   │   ├── [locale]/        Shop pages, under /en and /hi
+│   │   ├── [locale]/        Shop pages, under /en and /hi (design preview at /en/design-system)
 │   │   ├── admin/           Admin screens (English only)
 │   │   └── api/             API routes
+│   ├── components/
+│   │   ├── layout/          Site header, language switch, footer
+│   │   ├── product/         Product card
+│   │   └── ui/              Button, Sample tag, container, logo
 │   ├── i18n/                Language routing and message loading
 │   ├── lib/
 │   │   ├── courier/         Courier interface and the mock courier
@@ -188,7 +193,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 │   │   ├── env.ts           Reads and checks settings
 │   │   └── qr.ts            Batch QR links
 │   ├── proxy.ts             Sends visitors to /en or /hi
-│   └── styles/globals.css   Tailwind and brand colours
+│   └── styles/              Design tokens (globals.css) and the brand font (fonts.ts)
 └── tests/
     ├── unit/                Vitest
     └── e2e/                 Playwright
@@ -197,6 +202,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 ## Conventions
 
 - **Mobile first:** write base styles for a 360 px screen, then add `sm:`, `md:`, `lg:` for bigger ones.
+- **Design system:** build pages from the components in `src/components` and the tokens in `src/styles/globals.css`, with 48 px tap targets (`min-h-tap`). See [docs/design-system.md](docs/design-system.md) and the live preview at http://localhost:3000/en/design-system.
 - **Money in paise:** store and calculate prices as whole paise (`14900` is ₹149.00). Use `src/lib/money/gst.ts` for GST.
 - **Text through messages:** shop text goes in `messages/en.json` and `messages/hi.json`, not in components. Use `Link` from `@/i18n/navigation` so links keep the language.
 - **Sample data in one place:** placeholders go in `prisma/seed.ts`, prefixed `SAMPLE-`. No real prices, supplier names or lab reports in this repo.

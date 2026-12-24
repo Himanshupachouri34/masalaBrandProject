@@ -9,6 +9,12 @@ import type {
 } from "./types";
 
 export const SHIPPING_DESCRIPTION = "Shipping and handling";
+export const COD_FEE_DESCRIPTION = "Cash on delivery fee";
+
+export function paymentLabel(payment: InvoiceOrderInput["payment"]): string {
+  if (payment.mode === "cod") return "Cash on delivery";
+  return payment.method ? `Paid online (${payment.method})` : "Paid online";
+}
 
 export interface InvoiceIdentity {
   number: string;
@@ -96,29 +102,31 @@ export function buildInvoice(
     );
   });
 
-  const shipping = order.shippingInclusive ?? 0;
-  if (shipping > 0) {
-    // Shipping bundled with goods is a composite supply: it is taxed at the
-    // rate of the main item, so it takes the HSN and rate of the line with
-    // the highest value.
-    const main = lines.reduce((a, b) => (b.total > a.total ? b : a));
-    lines.push(
-      lineFromAmount(
-        lines.length + 1,
-        SHIPPING_DESCRIPTION,
-        main.hsn,
-        1,
-        shipping,
-        main.gstRate,
-        intraState,
-      ),
-    );
+  const codFee = order.codFeeInclusive ?? 0;
+  if (codFee > 0 && order.payment.mode !== "cod") {
+    throw new RangeError(`Order ${order.orderRef} has a COD fee but is not a COD order`);
+  }
+
+  // Shipping and the COD fee come bundled with the goods (a composite
+  // supply), so each is taxed at the main item's rate and takes its HSN:
+  // the line with the highest value.
+  const main = lines.reduce((a, b) => (b.total > a.total ? b : a));
+  const charges: Array<[string, number]> = [
+    [SHIPPING_DESCRIPTION, order.shippingInclusive ?? 0],
+    [COD_FEE_DESCRIPTION, codFee],
+  ];
+  for (const [description, amount] of charges) {
+    if (amount > 0) {
+      lines.push(
+        lineFromAmount(lines.length + 1, description, main.hsn, 1, amount, main.gstRate, intraState),
+      );
+    }
   }
 
   const totals = sumTotals(lines);
   if (order.amountPaid !== undefined && order.amountPaid !== totals.total) {
     throw new RangeError(
-      `Invoice total ${totals.total} paise does not match the ${order.amountPaid} paise paid for order ${order.orderRef}`,
+      `Invoice total ${totals.total} paise does not match the ${order.amountPaid} paise charged for order ${order.orderRef}`,
     );
   }
 
@@ -133,6 +141,7 @@ export function buildInvoice(
     buyer: order.buyer,
     placeOfSupply,
     intraState,
+    payment: { mode: order.payment.mode, label: paymentLabel(order.payment) },
     lines,
     totals,
   };

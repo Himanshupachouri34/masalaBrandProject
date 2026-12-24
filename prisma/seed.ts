@@ -26,9 +26,7 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   // SAMPLE- values the invoice and its email are marked SAMPLE.
   invoiceSellerLegalName: "SAMPLE-Masala Co. Private Limited",
   invoiceSellerAddress: "SAMPLE-1 Sample Road\nSAMPLE-Industrial Area, Hathras\nUttar Pradesh 204101",
-  // Not a placeholder: GST state code of Uttar Pradesh, where the brand is.
-  // It decides CGST + SGST (same state) or IGST (other states).
-  invoiceSellerStateCode: "09",
+  // The seller's GST state comes from INVOICE_SELLER_STATE_CODE in .env.
   invoiceSellerGstin: "SAMPLE-09AAAAA0000A1Z5",
   invoiceSellerFssai: "SAMPLE-10000000000000",
   // Invoice numbers look like SAMPLE/2627/0001 (16 characters at most).

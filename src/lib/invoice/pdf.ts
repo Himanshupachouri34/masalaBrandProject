@@ -175,6 +175,7 @@ export async function renderInvoicePdf(doc: InvoiceDocument): Promise<Uint8Array
     ["Invoice date", formatDate(doc.issuedAt)],
     ["Order", doc.orderRef],
     ["Place of supply", `${doc.placeOfSupply.name} (${doc.placeOfSupply.code})`],
+    ["Payment", doc.payment.label],
   ];
   let dy = w.y - 4;
   for (const [label, value] of details) {
@@ -260,7 +261,7 @@ export async function renderInvoicePdf(doc: InvoiceDocument): Promise<Uint8Array
         ] as Array<[string, Paise, boolean]>)
       : ([["IGST", t.igst, false]] as Array<[string, Paise, boolean]>)),
     ["Total GST", t.gst, false],
-    ["Invoice total (incl. GST)", t.total, true],
+    [doc.payment.mode === "cod" ? "To collect on delivery (incl. GST)" : "Invoice total (incl. GST)", t.total, true],
   ];
   w.ensure(totalRows.length * LINE + 40, () => undefined);
   for (const [label, amount, strong] of totalRows) {

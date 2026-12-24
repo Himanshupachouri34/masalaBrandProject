@@ -10,7 +10,6 @@ import type { SellerDetails } from "./types";
 export const INVOICE_SETTING_KEYS = {
   legalName: "invoiceSellerLegalName",
   address: "invoiceSellerAddress",
-  stateCode: "invoiceSellerStateCode",
   gstin: "invoiceSellerGstin",
   fssai: "invoiceSellerFssai",
   invoicePrefix: "invoiceNumberPrefix",
@@ -25,11 +24,15 @@ const HSN_PATTERN = /^\d{4}(\d{2}){0,2}$/;
 const isSample = (value: string) => value.startsWith("SAMPLE-");
 
 /**
- * Turns SiteSetting rows into seller details, and refuses anything that
- * would print a wrong invoice. SAMPLE- placeholders skip the format checks
- * for GSTIN, FSSAI and HSN; real values must be well formed.
+ * Turns SiteSetting rows, plus the seller's state code from .env
+ * (INVOICE_SELLER_STATE_CODE), into seller details, and refuses anything
+ * that would print a wrong invoice. SAMPLE- placeholders skip the format
+ * checks for GSTIN, FSSAI and HSN; real values must be well formed.
  */
-export function parseSellerDetails(settings: Record<string, string | undefined>): SellerDetails {
+export function parseSellerDetails(
+  settings: Record<string, string | undefined>,
+  stateCode: string,
+): SellerDetails {
   const missing = Object.values(INVOICE_SETTING_KEYS).filter((key) => !settings[key]?.trim());
   if (missing.length > 0) {
     throw new Error(
@@ -38,7 +41,6 @@ export function parseSellerDetails(settings: Record<string, string | undefined>)
   }
   const get = (key: keyof typeof INVOICE_SETTING_KEYS) => settings[INVOICE_SETTING_KEYS[key]]!.trim();
 
-  const stateCode = get("stateCode");
   if (!GST_STATES[stateCode]) {
     throw new RangeError(`Seller state code "${stateCode}" is not a GST state code`);
   }
@@ -84,9 +86,15 @@ export interface SiteSettingReader {
   };
 }
 
-export async function loadSellerDetails(db: SiteSettingReader): Promise<SellerDetails> {
+export async function loadSellerDetails(
+  db: SiteSettingReader,
+  stateCode: string,
+): Promise<SellerDetails> {
   const rows = await db.siteSetting.findMany({
     where: { key: { in: Object.values(INVOICE_SETTING_KEYS) } },
   });
-  return parseSellerDetails(Object.fromEntries(rows.map((row) => [row.key, row.value])));
+  return parseSellerDetails(
+    Object.fromEntries(rows.map((row) => [row.key, row.value])),
+    stateCode,
+  );
 }

@@ -16,6 +16,14 @@ const schema = z.object({
   // in the failed-payment reminder).
   SITE_URL: z.url().default("http://localhost:3000"),
 
+  // GST state code of the seller's registered address (task 2.5). It decides
+  // CGST + SGST (buyer in the same state) or IGST. Sample default: "09",
+  // Uttar Pradesh, where the brand is.
+  INVOICE_SELLER_STATE_CODE: z
+    .string()
+    .regex(/^\d{2}$/, { message: "Must be a two-digit GST state code, e.g. 09" })
+    .default("09"),
+
   // Mailpit (local mail catcher) from docker compose.
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),

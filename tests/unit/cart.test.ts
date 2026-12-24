@@ -21,7 +21,12 @@ function item(skuId: string, unitPricePaise: number, available = 10): SellableIt
 const HALDI = item("TEST-HALDI-100G", 14900);
 const HING = item("TEST-HING-10G", 19900, 1);
 const items = new Map([HALDI, HING].map((i) => [i.skuId, i]));
-const shipping: ShippingSettings = { freeShippingThresholdPaise: 49900, shippingFeePaise: 4900, sample: false };
+const shipping: ShippingSettings = {
+  freeShippingThresholdPaise: 49900,
+  shippingFeePaise: 4900,
+  gstRatePercent: 5,
+  sample: false,
+};
 
 describe("free-shipping progress bar", () => {
   it('shows "add ₹X more" with the amount still needed', () => {
@@ -121,11 +126,12 @@ describe("cart lines that can't be bought", () => {
 describe("threshold editable in admin", () => {
   it("reads seeded sample values and admin-saved values", () => {
     expect(parseShippingSettings({ freeShippingThresholdPaise: "SAMPLE-49900", shippingFeePaise: "SAMPLE-4900" })).toEqual(
-      { freeShippingThresholdPaise: 49900, shippingFeePaise: 4900, sample: true },
+      { freeShippingThresholdPaise: 49900, shippingFeePaise: 4900, gstRatePercent: 5, sample: true },
     );
     expect(parseShippingSettings({ freeShippingThresholdPaise: "59900", shippingFeePaise: "0" })).toEqual({
       freeShippingThresholdPaise: 59900,
       shippingFeePaise: 0,
+      gstRatePercent: 5,
       sample: false,
     });
   });
@@ -134,6 +140,7 @@ describe("threshold editable in admin", () => {
     expect(parseShippingSettings({ freeShippingThresholdPaise: "abc" })).toEqual({
       freeShippingThresholdPaise: null,
       shippingFeePaise: 0,
+      gstRatePercent: 5,
       sample: false,
     });
     expect(parseShippingSettings({ freeShippingThresholdPaise: "0" }).freeShippingThresholdPaise).toBeNull();
@@ -194,5 +201,28 @@ describe("cart token for links back to the cart", () => {
     for (const bad of ["SAMPLE-ORDER-1", "42", "", "a".repeat(44), "../../etc", null, 7]) {
       expect(looksLikeCartToken(bad)).toBe(false);
     }
+  });
+});
+
+describe("GST on items, shipping and fees, shown before Pay", () => {
+  it("uses the one GST rate for items, shipping and the COD fee", () => {
+    const totals = priceCart([{ skuId: HALDI.skuId, quantity: 1 }], items, shipping, [
+      { code: "cod", amountPaise: 3000 },
+    ]);
+    // All GST-inclusive: ₹149 items, ₹49 shipping, ₹30 COD fee, at 5%.
+    expect(totals.gst).toEqual({
+      ratePercent: 5,
+      onItemsPaise: 710, // 14900 × 5/105
+      onShippingPaise: 233, // 4900 × 5/105
+      onFeesPaise: 143, // 3000 × 5/105
+      totalPaise: 1086,
+    });
+    expect(totals.totalPaise).toBe(14900 + 4900 + 3000); // the total itself doesn't change
+  });
+
+  it("reads the rate from its setting, and only accepts real GST slabs", () => {
+    expect(parseShippingSettings({ gstRatePercent: "SAMPLE-5" })).toMatchObject({ gstRatePercent: 5, sample: true });
+    expect(parseShippingSettings({ gstRatePercent: "18" }).gstRatePercent).toBe(18);
+    expect(parseShippingSettings({ gstRatePercent: "7" }).gstRatePercent).toBe(5);
   });
 });

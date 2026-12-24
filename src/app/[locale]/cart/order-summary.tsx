@@ -26,6 +26,9 @@ export function OrderSummary({ totals }: { totals: CartTotals }) {
       <dd className="mt-2 border-t border-foreground/20 pt-2 text-right text-lg font-bold" data-testid="order-total">
         {inr(totals.totalPaise)}
       </dd>
+      <dd className="col-span-2 text-sm" data-testid="gst-included">
+        {t("gstIncluded", { rate: totals.gst.ratePercent, amount: inr(totals.gst.totalPaise) })}
+      </dd>
       <dd className="col-span-2 text-sm opacity-80">{t("totalNote")}</dd>
     </dl>
   );

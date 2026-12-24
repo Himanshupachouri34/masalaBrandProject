@@ -62,9 +62,11 @@ export interface StockReleaseDeps {
   isConfirmed(orderId: string): Promise<boolean>;
   /**
    * Marks the order's stock as released, in ONE conditional update that
-   * also checks the order is still unpaid: stockReleasedAt is null AND
-   * status is pending or failed. True for exactly one caller per order, and
-   * never once the order is paid or cash on delivery.
+   * also checks the order is still unpaid and not being paid: stockReleasedAt
+   * is null AND status is pending or failed AND no payment attempt started
+   * after the one that failed or was abandoned. True for exactly one caller
+   * per order, and never once the order is paid, cash on delivery, or the
+   * shopper has started a retry.
    */
   claim(orderId: string): Promise<boolean>;
   /** Undoes claim() when releaseStock throws, so a later try can release. */

@@ -80,6 +80,28 @@ describe("scheduleStockRelease", () => {
     expect(releaseStock).not.toHaveBeenCalled();
   });
 
+  it("puts nothing back when the shopper started a retry before the delay ran out", async () => {
+    // Failed at 10:00, retry started at 10:05 (still on the gateway page),
+    // timer fires at 10:30: the claim sees the newer payment and refuses.
+    const payments = [{ createdAt: new Date("2026-12-24T10:00:00Z") }];
+    const trigger = payments[0].createdAt;
+    let fire: () => void = () => {};
+    const releaseStock = vi.fn(async () => {});
+    const deps: StockReleaseDeps = {
+      delayMs: 30 * 60_000,
+      releaseStock,
+      isConfirmed: async () => false,
+      claim: async () => !payments.some((p) => p.createdAt > trigger),
+      unclaim: async () => {},
+      setTimer: (run) => (fire = run),
+    };
+    await scheduleStockRelease(order, deps);
+    payments.push({ createdAt: new Date("2026-12-24T10:05:00Z") }); // the retry
+    fire();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(releaseStock).not.toHaveBeenCalled();
+  });
+
   it("gives the claim back when releaseStock fails, so a later try can release", async () => {
     const { deps, released } = fakeDeps({
       releaseStock: vi.fn(async () => {

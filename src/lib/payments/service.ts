@@ -215,7 +215,7 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
   let stock: ConfirmResult["stock"] = null;
   const unconfirmed = !isOrderConfirmed(change.order) && change.order !== "refunded";
   if (unconfirmed && (change.payment === "failed" || result.status === "pending")) {
-    stock = await releaseStockLater(payment.order);
+    stock = await releaseStockLater(payment.order, payment.createdAt);
   } else if (change.becamePaid) {
     // Always try: the stock may have been put back while we were asking the
     // gateway (a slow UPI payment, say). A no-op when nothing was put back.
@@ -271,7 +271,11 @@ function stockOrder(order: { id: string; number: number }): StockOrder {
 }
 
 /** Puts the order's stock back now, or after the reminder delay (prisma-backed). */
-async function releaseStockLater(order: { id: string; number: number }): Promise<ConfirmResult["stock"]> {
+async function releaseStockLater(
+  order: { id: string; number: number },
+  /** When the failed or abandoned payment attempt started. */
+  triggerCreatedAt: Date,
+): Promise<ConfirmResult["stock"]> {
   const prisma = getPrisma();
   try {
     return await scheduleStockRelease(stockOrder(order), {
@@ -282,9 +286,15 @@ async function releaseStockLater(order: { id: string; number: number }): Promise
         return !!current && isOrderConfirmed(current.status);
       },
       async claim(orderId) {
-        // One conditional update: not released yet AND still unpaid.
+        // One conditional update: not released yet, still unpaid, AND no
+        // newer payment attempt (a retry the shopper is still on).
         const { count } = await prisma.order.updateMany({
-          where: { id: orderId, stockReleasedAt: null, status: { in: ["pending", "failed"] } },
+          where: {
+            id: orderId,
+            stockReleasedAt: null,
+            status: { in: ["pending", "failed"] },
+            payments: { none: { createdAt: { gt: triggerCreatedAt } } },
+          },
           data: { stockReleasedAt: new Date() },
         });
         return count === 1;

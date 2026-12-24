@@ -56,7 +56,14 @@ export function dbReadHint(problem: DbReadProblem): string {
   return HINTS[problem];
 }
 
+/**
+ * Problems already logged in development. Bounded, so a long `npm run dev`
+ * session whose unknown errors carry ids or values can't grow it forever:
+ * at the cap it is cleared, and an old problem may be logged once more.
+ */
 const reported = new Set<string>();
+export const MAX_REPORTED = 100;
+const MAX_KEY_LENGTH = 200;
 
 /**
  * Logs a failed read. In development a known setup problem is logged once,
@@ -70,8 +77,10 @@ export function reportDbReadFailure(what: string, error: unknown): void {
     return;
   }
   const problem = classifyDbError(error);
-  const key = problem === "other" ? `other:${String((error as Error)?.message ?? error)}` : problem;
+  const message = String((error as Error)?.message ?? error).slice(0, MAX_KEY_LENGTH);
+  const key = problem === "other" ? `other:${message}` : problem;
   if (reported.has(key)) return;
+  if (reported.size >= MAX_REPORTED) reported.clear();
   reported.add(key);
   if (problem === "other") {
     console.error(`[database] Could not read ${what}. ${HINTS.other}`, error);
@@ -81,6 +90,11 @@ export function reportDbReadFailure(what: string, error: unknown): void {
 }
 
 /** For tests: forget which problems were already logged. */
+/** For tests: how many problems are remembered as already logged. */
+export function reportedDbReadCount(): number {
+  return reported.size;
+}
+
 export function resetDbReadReports(): void {
   reported.clear();
 }

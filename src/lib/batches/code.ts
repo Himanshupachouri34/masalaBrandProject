@@ -14,6 +14,28 @@ export function normalizeBatchCode(input: string): string {
   return input.trim().toUpperCase();
 }
 
+/**
+ * Reads a batch code from a URL path segment. Next.js hands dynamic
+ * segments over still percent-encoded, so " SAMPLE-B001" arrives as
+ * "%20SAMPLE-B001": decode first, then trim and upper-case. A malformed
+ * escape (such as "%E0%A4%A") is kept as typed, so the lookup simply finds
+ * nothing instead of throwing.
+ */
+export function batchCodeFromPath(segment: string): string {
+  let decoded = segment;
+  try {
+    decoded = decodeURIComponent(segment);
+  } catch {
+    // keep the raw segment
+  }
+  return normalizeBatchCode(decoded);
+}
+
+/** A code shortened for showing back to the visitor (the not-found message). */
+export function batchCodeForDisplay(code: string): string {
+  return code.length > 60 ? `${code.slice(0, 60)}…` : code;
+}
+
 export function isValidBatchCode(code: string): boolean {
   return (
     code.length >= BATCH_CODE_MIN_LENGTH &&

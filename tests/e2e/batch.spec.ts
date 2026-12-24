@@ -42,6 +42,14 @@ test("a failed batch says it isn't on sale and shows no report", async ({ page }
   expect(report.status()).toBe(404);
 });
 
+test("a code with spaces in the address is decoded, not shown as %20", async ({ page }) => {
+  await page.goto("/en/batch/%20sample-haldi-2612-01%20");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("SAMPLE-HALDI-2612-01");
+  await page.goto("/en/batch/sample%20haldi");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("couldn't find batch SAMPLE HALDI");
+  await expect(page.getByRole("heading", { level: 1 })).not.toContainText("%20");
+});
+
 test("codes that break the format are rejected", async ({ page }) => {
   await page.goto("/en/batch/SAMPLE--HALDI");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("couldn't find batch");

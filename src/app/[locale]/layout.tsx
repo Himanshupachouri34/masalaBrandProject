@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
+import { WhatsAppButton } from "@/components/whatsapp/WhatsAppButton";
 import { routing } from "@/i18n/routing";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -31,6 +33,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <SiteHeader />
           {children}
           <SiteFooter />
+          <Suspense fallback={null}>
+            <WhatsAppButton />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -17,6 +17,11 @@ const schema = z.object({
   // label links.
   SITE_URL: z.url().default("http://localhost:3000"),
 
+  // Minutes to wait after a failed payment before sending the one reminder
+  // email (task 2.8). 0 sends it straight away. Before it sends, the order
+  // is checked again, and no reminder goes out if it has been paid.
+  FAILED_PAYMENT_REMINDER_DELAY_MINUTES: z.coerce.number().int().min(0).max(1440).default(0),
+
   // Mailpit (local mail catcher) from docker compose.
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),

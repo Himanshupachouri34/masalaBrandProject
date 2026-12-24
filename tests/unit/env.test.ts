@@ -9,6 +9,7 @@ describe("parseEnv", () => {
     expect(env.QR_BASE_URL).toBe("http://localhost:3000");
     expect(env.COURIER_PROVIDER).toBe("mock");
     expect(env.SITE_URL).toBe("http://localhost:3000");
+    expect(env.FAILED_PAYMENT_REMINDER_DELAY_MINUTES).toBe(0);
     expect(env.MOCK_COURIER_STEP_MINUTES).toBe(2);
   });
 
@@ -41,6 +42,22 @@ describe("parseEnv", () => {
         RAZORPAY_KEY_SECRET: "secret",
       }).PAYMENT_PROVIDER,
     ).toBe("razorpay");
+  });
+
+  it("reads the failed-payment reminder delay in minutes", () => {
+    expect(
+      parseEnv({ ...base, FAILED_PAYMENT_REMINDER_DELAY_MINUTES: "30" })
+        .FAILED_PAYMENT_REMINDER_DELAY_MINUTES,
+    ).toBe(30);
+  });
+
+  it("refuses a negative or fractional reminder delay", () => {
+    expect(() => parseEnv({ ...base, FAILED_PAYMENT_REMINDER_DELAY_MINUTES: "-1" })).toThrow(
+      /FAILED_PAYMENT_REMINDER_DELAY_MINUTES/,
+    );
+    expect(() => parseEnv({ ...base, FAILED_PAYMENT_REMINDER_DELAY_MINUTES: "1.5" })).toThrow(
+      /FAILED_PAYMENT_REMINDER_DELAY_MINUTES/,
+    );
   });
 
   it("explains a missing database URL", () => {

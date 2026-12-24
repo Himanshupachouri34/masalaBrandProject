@@ -208,6 +208,7 @@
     "remove": "Remove",
     "unavailable": "This item is no longer available. Remove it to continue.",
     "soldOut": "Sold out. Remove it to continue.",
+    "comingSoon": "Coming soon: this batch is still waiting for its lab report. Remove it to continue.",
     "notEnough": "Only {count} left. Lower the quantity to continue.",
     "fixProblems": "Fix the items marked above to go to checkout.",
     "subtotal": "Items",

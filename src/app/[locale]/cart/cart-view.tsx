@@ -164,7 +164,9 @@ function ProblemNote({ problem }: { problem: CartProblem | undefined }) {
       ? t("notEnough", { count: problem.available })
       : problem.kind === "sold_out"
         ? t("soldOut")
-        : t("unavailable");
+        : problem.kind === "coming_soon"
+          ? t("comingSoon")
+          : t("unavailable");
   return (
     <p role="alert" className="text-sm font-medium text-accent">
       {text}

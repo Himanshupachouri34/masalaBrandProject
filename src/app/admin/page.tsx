@@ -12,6 +12,11 @@ export default function AdminHomePage() {
           </Link>{" "}
           (test mode)
         </li>
+        <li>
+          <Link href="/admin/batches" className="underline">
+            Batches and lab reports
+          </Link>
+        </li>
       </ul>
     </main>
   );

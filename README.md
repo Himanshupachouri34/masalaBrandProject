@@ -72,14 +72,40 @@ Open:
 
 ### Day to day
 
-After the first setup you only need:
+Open **Docker Desktop** first and wait until it says it is running. Then, each
+time you start work, and **always after `git pull`** (other tasks add new
+tables and sample data):
 
 ```bash
-npm run services:up   # start Postgres and Mailpit (if they are not running)
-npm run dev           # start the site at http://localhost:3000
+npm ci                    # 1. packages, exactly as in package-lock.json
+npm run services:up       # 2. start Postgres and Mailpit
+npx prisma migrate deploy # 3. apply new database migrations
+npm run db:seed           # 4. load the sample data (safe to repeat)
+npm run dev               # 5. start the site at http://localhost:3000
 ```
 
+Run them in this order: migrations need Postgres running, and the sample data
+needs the tables the migrations create.
+
 Stop the services with `npm run services:down`. Your data stays in a Docker volume until you run `docker compose down -v`.
+
+### If the database isn't ready
+
+The shop still opens when the database is down or out of date, with contact
+details shown as "Not set yet", and the terminal prints **one** warning that
+starts with `[database]` and names the fix. (Before issue #39 it printed long
+`Invalid getPrisma().siteSetting...` errors on every page.)
+
+| Warning says | Fix |
+| --- | --- |
+| Can't reach Postgres | Start Docker Desktop, then `npm run services:up` and `npx prisma migrate deploy` |
+| No tables yet, or missing new ones | `npx prisma migrate deploy`, then `npm run db:seed` |
+| Postgres refused the login | Another Postgres (Homebrew or Postgres.app on a Mac) is using port 5432. Stop it (`brew services stop postgresql`, or quit Postgres.app), then `npm run services:up` |
+| The database doesn't exist | `npm run services:up`, then `npx prisma migrate deploy` and `npm run db:seed` |
+
+Check the database with http://localhost:3000/api/health. To start the local
+database again from nothing: `npm run db:reset` (wipes local data, reapplies
+migrations and reseeds).
 
 ### Windows
 

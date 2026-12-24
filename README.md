@@ -132,6 +132,7 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Browser tests on a phone-sized screen (Playwright). Run `npm run build` first, and `npx playwright install chromium` once |
+| `npm run test:e2e:hooks` | Browser tests that use the test hooks, against a development server it starts with `E2E_TEST_HOOKS=1` (see "Test hooks") |
 | `npm run speed` | Speed check: Lighthouse on the key pages, phone profile with simulated 4G. Run `npm run build` first; needs the seeded database and Playwright's Chromium (`npx playwright install chromium`, used through `CHROME_PATH`). Reports go to `.lighthouseci/` |
 | `npm run services:up` / `services:down` | Starts or stops Postgres and Mailpit |
 | `npm run db:migrate -- --name <change>` | Creates and applies a migration after you edit `prisma/schema.prisma` |
@@ -198,6 +199,18 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 - **Examples:** `tests/e2e/payments.spec.ts` pays by each method, fails and retries, refunds, and opens the Hindi pay page.
 
 Razorpay test keys are only for a manual check of Razorpay's own checkout. They go in your local `.env` (copied from `.env.example`), never in a committed file.
+
+### Test hooks (browser tests only)
+
+Two hooks help QA's tests. Both are off unless `E2E_TEST_HOOKS="1"`, and both are always refused when `NODE_ENV` is `production`. That includes `npm run start` and `npm run build`, so they only work with the development server.
+
+There are two browser test runs:
+
+- `npm run test:e2e` is the smoke test: a production build (run `npm run build` first), with no hooks. Its tests are in `tests/e2e`.
+- `npm run test:e2e:hooks` starts its own development server on port 3100 (`HOOKS_PORT` changes it) with `E2E_TEST_HOOKS=1` and the mock gateway, and runs `tests/e2e-hooks`. To run it at a date, start it with `APP_NOW` set, for example `APP_NOW=2027-04-01T00:00:00+05:30 npm run test:e2e:hooks`.
+
+- **`POST /api/test/pay`** with `{"orderId": "...", "outcome": "success" | "fail" | "abandon"}` (and optionally `"method"`, as for `/api/payments/mock`). It runs the same steps as a shopper's payment: `startPayment`, the mock gateway records the outcome, then `confirmPayment` sets the status and sends the reminder, invoice and stock steps. `abandon` means the checkout closed with no result. It needs `PAYMENT_PROVIDER="mock"`. With the hooks off it answers 404.
+- **`APP_NOW`**, an ISO date such as `2027-04-01T00:00:00+05:30`, sets the time the app treats as now. Every date check and invoice number goes through `now()` in `src/lib/clock`, so a test can check that invoice numbers restart on 1 April. Restart the site to change it. Code should call `now()`, never `new Date()`, for the current time.
 
 ### From checkout to payment
 

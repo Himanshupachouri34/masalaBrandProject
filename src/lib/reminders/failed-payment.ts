@@ -1,4 +1,5 @@
 import { createTranslator } from "next-intl";
+import { now as clockNow } from "@/lib/clock";
 import type { Locale } from "@/i18n/routing";
 import type { Mailer, MailMessage } from "@/lib/mail/types";
 import { formatInr, type Paise } from "@/lib/money/gst";
@@ -213,6 +214,6 @@ export async function scheduleFailedPaymentReminder(
   setTimer(() => {
     sendIfUnpaid().catch(onError);
   }, deps.delayMs);
-  const now = deps.now?.() ?? new Date();
+  const now = deps.now?.() ?? clockNow();
   return { status: "scheduled", sendAt: new Date(now.getTime() + deps.delayMs) };
 }

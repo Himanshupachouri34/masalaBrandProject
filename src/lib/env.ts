@@ -48,6 +48,22 @@ const schema = z.object({
   // goes from booked to delivered in about four steps. 0 jumps straight
   // to the last status.
   MOCK_COURIER_STEP_MINUTES: z.coerce.number().min(0).default(2),
+
+  // Test-only hooks for browser tests (QA). "1" turns on POST /api/test/pay
+  // and lets APP_NOW set the clock. Both are refused when NODE_ENV is
+  // "production", whatever this says. Leave at "0".
+  E2E_TEST_HOOKS: z.enum(["0", "1"]).default("0"),
+  // With E2E_TEST_HOOKS="1" only: the time the app treats as now, as an ISO
+  // date such as 2027-04-01T00:00:00+05:30. Empty uses the real clock.
+  APP_NOW: z
+    .string()
+    .refine((v) => v === "" || !Number.isNaN(Date.parse(v)), {
+      message: "APP_NOW must be an ISO date such as 2027-04-01T00:00:00+05:30, or empty",
+    })
+    .default(""),
+
+  // Set by Node.js and Next.js ("production" under next start and next build).
+  NODE_ENV: z.string().default("development"),
 })
   .superRefine((env, ctx) => {
     if (env.PAYMENT_PROVIDER === "razorpay" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {

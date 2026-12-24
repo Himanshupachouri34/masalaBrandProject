@@ -29,10 +29,46 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   codMaxOrderPaise: "SAMPLE-200000",
   codBlockedPincodes: "SAMPLE-400001",
 
+  // Default amount for "Create a test order" in /admin/orders (₹149.00).
+  "SAMPLE-testOrderAmountPaise": "14900",
+
   // Named in the checkout privacy notice (task 4.3).
   privacyContactName: "SAMPLE-Privacy Officer",
   privacyContactEmail: "SAMPLE-privacy@sample.invalid",
 };
+
+// Three sample orders, so /admin/orders shows a paid, a failed and a
+// refunded order straight away (task 2.3). Amounts are sample paise.
+const SAMPLE_ORDERS = [
+  {
+    providerOrderId: "SAMPLE-order_paid",
+    amountPaise: 14900,
+    orderStatus: "paid",
+    payment: { status: "captured", method: "upi_intent", providerPaymentId: "SAMPLE-pay_paid" },
+  },
+  {
+    providerOrderId: "SAMPLE-order_failed",
+    amountPaise: 29800,
+    orderStatus: "failed",
+    payment: {
+      status: "failed",
+      method: "card",
+      providerPaymentId: "SAMPLE-pay_failed",
+      failureReason: "SAMPLE-Card declined by the bank",
+    },
+  },
+  {
+    providerOrderId: "SAMPLE-order_refunded",
+    amountPaise: 19900,
+    orderStatus: "refunded",
+    payment: {
+      status: "refunded",
+      method: "netbanking",
+      providerPaymentId: "SAMPLE-pay_refunded",
+      providerRefundId: "SAMPLE-rfnd_refunded",
+    },
+  },
+] as const;
 
 async function main() {
   const connectionString = process.env.DATABASE_URL;
@@ -50,6 +86,38 @@ async function main() {
       });
     }
     console.log(`Seeded ${Object.keys(SAMPLE_SETTINGS).length} sample settings.`);
+
+    let created = 0;
+    for (const sample of SAMPLE_ORDERS) {
+      const exists = await prisma.payment.findUnique({
+        where: { providerOrderId: sample.providerOrderId },
+      });
+      if (exists) continue;
+      const { status, method, providerPaymentId, ...rest } = sample.payment;
+      await prisma.order.create({
+        data: {
+          amountPaise: sample.amountPaise,
+          status: sample.orderStatus,
+          customerPhone: "SAMPLE-9000000001",
+          note: "SAMPLE-seeded order",
+          payments: {
+            create: {
+              provider: "mock",
+              providerOrderId: sample.providerOrderId,
+              providerPaymentId,
+              status,
+              method,
+              amountPaise: sample.amountPaise,
+              failureReason: "failureReason" in rest ? rest.failureReason : null,
+              providerRefundId: "providerRefundId" in rest ? rest.providerRefundId : null,
+              refundedAt: status === "refunded" ? new Date() : null,
+            },
+          },
+        },
+      });
+      created += 1;
+    }
+    console.log(`Seeded ${created} sample orders (${SAMPLE_ORDERS.length - created} already there).`);
   } finally {
     await prisma.$disconnect();
   }

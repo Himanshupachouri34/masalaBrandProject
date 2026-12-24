@@ -14,7 +14,7 @@ import {
 } from "@/lib/checkout/guest";
 import { codOption, type CodOption } from "@/lib/checkout/cod";
 import { getCodSettings } from "@/lib/checkout/cod-server";
-import { getPaymentStarter } from "@/lib/checkout/payment-port";
+import { orderStarter } from "@/lib/checkout/order-starter";
 import type { CartFee, CartLine } from "@/lib/cart/pricing";
 
 /** Runs as soon as six digits are typed, before the pay button. */
@@ -101,7 +101,7 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
   }
 
   const cartToken = await getSavedCartStore().save(lines);
-  const started = await getPaymentStarter().start({
+  const started = await orderStarter.start({
     lines,
     details,
     amountPaise: lock.chargePaise,

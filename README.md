@@ -67,6 +67,7 @@ Open:
 - **Admin:** http://localhost:3000/admin (placeholder until task F3)
 - **Health check:** http://localhost:3000/api/health (shows whether the database is reachable)
 - **Email inbox (Mailpit):** http://localhost:8025
+- **Checkout privacy notice preview:** http://localhost:3000/en/preview/privacy-notice (until checkout, task 2.4, shows the notice)
 
 ### Day to day
 

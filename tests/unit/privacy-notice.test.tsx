@@ -1,4 +1,4 @@
-import { createElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
@@ -9,24 +9,22 @@ import { PrivacyNotice } from "@/components/checkout/PrivacyNotice";
 // The real Link needs the Next.js router. A plain anchor with the language
 // prefix is enough to check where the notice links; the e2e test covers the
 // real Link on a running site.
-vi.mock("@/i18n/navigation", async () => {
-  const react = await import("react");
-  return {
-    Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) =>
-      react.createElement("a", { href: `/test-locale${href}`, ...rest }, children),
-  };
-});
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+    <a href={`/test-locale${href}`} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 
 const contact = { name: "SAMPLE-Privacy Officer", email: "SAMPLE-privacy@sample.invalid" };
 
 function render(locale: "en" | "hi") {
   const messages = locale === "en" ? en : hi;
   return renderToStaticMarkup(
-    createElement(NextIntlClientProvider, {
-      locale,
-      messages,
-      children: createElement(PrivacyNotice, { contact }),
-    }),
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      <PrivacyNotice contact={contact} />
+    </NextIntlClientProvider>,
   );
 }
 

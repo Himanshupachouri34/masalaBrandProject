@@ -12,7 +12,7 @@ import {
   type GuestField,
   type PincodeAnswer,
 } from "@/lib/checkout/guest";
-import { getPaymentStarter } from "@/lib/checkout/payment-port";
+import { orderStarter } from "@/lib/checkout/order-starter";
 
 /** Runs as soon as six digits are typed, before the pay button. */
 export async function checkPincodeAction(pincode: unknown): Promise<PincodeAnswer> {
@@ -60,7 +60,7 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
   }
 
   const cartToken = await getSavedCartStore().save(lines);
-  const started = await getPaymentStarter().start({
+  const started = await orderStarter.start({
     lines,
     details,
     amountPaise: lock.chargePaise,

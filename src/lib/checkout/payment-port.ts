@@ -3,9 +3,8 @@ import type { CartLine } from "@/lib/cart/pricing";
 import type { GuestDetails } from "./guest";
 
 /**
- * Where checkout hands over to payment. Task 2.3 (developer-4) implements
- * this with the gateway in test mode and calls setPaymentStarter(). Until
- * then checkout stops at a clear "not ready" step and charges nothing.
+ * Where checkout hands over to payment. order-starter.ts implements it with
+ * the order and pay page from task 2.3.
  *
  * `amountPaise` is the locked total from lockTotal(): the payment must
  * charge exactly this, never a re-calculated amount.
@@ -27,20 +26,4 @@ export type PaymentStart =
 
 export interface PaymentStarter {
   start(order: CheckoutOrder): Promise<PaymentStart>;
-}
-
-const pending: PaymentStarter = {
-  async start() {
-    return { status: "not_ready" };
-  },
-};
-
-let current: PaymentStarter = pending;
-
-export function getPaymentStarter(): PaymentStarter {
-  return current;
-}
-
-export function setPaymentStarter(starter: PaymentStarter): void {
-  current = starter;
 }

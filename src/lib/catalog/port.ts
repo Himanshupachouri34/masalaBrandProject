@@ -17,6 +17,18 @@ export interface SellableItem {
   unitPricePaise: Paise;
   /** Packs that can still be bought (combos: limited by their masalas, see lib/stock). */
   available: number;
+  /**
+   * Products (Batch.productSlug) whose current batch must pass its lab tests
+   * before this pack can be sold (3.1, canSellBatch). A combo lists each of
+   * its masalas. Left out when the catalogue can't tell; then no batch check.
+   */
+  batchProducts?: readonly string[];
+  /**
+   * True when one of batchProducts has no lab-tested batch yet: the pack
+   * can't be sold and shows as "Coming soon" (not "Sold out"), because every
+   * pack sold must have a lab report. Set by the cart's batch check.
+   */
+  comingSoon?: boolean;
 }
 
 export interface CartCatalog {

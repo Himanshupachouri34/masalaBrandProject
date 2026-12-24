@@ -17,6 +17,8 @@ export interface CartFee {
 export type CartProblem =
   | { kind: "unavailable"; skuId: string }
   | { kind: "sold_out"; skuId: string }
+  /** No lab-tested batch yet (3.1): can't be bought, shown as "Coming soon". */
+  | { kind: "coming_soon"; skuId: string }
   | { kind: "not_enough"; skuId: string; available: number };
 
 export interface PricedLine {
@@ -107,6 +109,10 @@ export function priceCart(
     const item = items.get(skuId);
     if (!item) {
       problems.push({ kind: "unavailable", skuId });
+      continue;
+    }
+    if (item.comingSoon) {
+      problems.push({ kind: "coming_soon", skuId });
       continue;
     }
     if (item.available <= 0) {

@@ -1,4 +1,6 @@
 import { getCartCatalog } from "@/lib/catalog/port";
+import { withBatchCheck } from "./batch-check";
+import { prismaCurrentBatchLookup } from "./batch-check-server";
 import { getPrisma } from "@/lib/db/prisma";
 import { createPrismaSavedCartStore, type SavedCartStore } from "./saved-cart";
 import { type CartFee, type CartLine, type CartTotals, priceCart } from "./pricing";
@@ -18,7 +20,7 @@ export async function getShippingSettings(): Promise<ShippingSettings> {
  */
 export async function priceCartNow(lines: CartLine[], fees: CartFee[] = []): Promise<CartTotals> {
   const [items, shipping] = await Promise.all([
-    getCartCatalog().findSellable(lines.map((line) => line.skuId)),
+    withBatchCheck(getCartCatalog(), prismaCurrentBatchLookup).findSellable(lines.map((line) => line.skuId)),
     getShippingSettings(),
   ]);
   return priceCart(lines, items, shipping, fees);

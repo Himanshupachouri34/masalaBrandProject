@@ -124,5 +124,36 @@
     "privacy": "गोपनीयता नीति",
     "shipping": "शिपिंग नीति",
     "help": "मदद"
+  },
+  "BusinessDetails": {
+    "headings": {
+      "contact": "संपर्क करें",
+      "business": "व्यवसाय का विवरण",
+      "grievance": "शिकायत अधिकारी"
+    },
+    "labels": {
+      "phone": "फ़ोन",
+      "whatsapp": "WhatsApp",
+      "email": "ईमेल",
+      "hours": "समय",
+      "legalName": "कानूनी नाम",
+      "registeredAddress": "पंजीकृत कार्यालय",
+      "dispatchAddress": "डिस्पैच पता",
+      "fssaiLicence": "FSSAI लाइसेंस नंबर",
+      "grievanceOfficerName": "नाम",
+      "grievanceOfficerDesignation": "पद",
+      "grievanceOfficerEmail": "ईमेल",
+      "grievanceOfficerPhone": "फ़ोन"
+    },
+    "notSet": "अभी तय नहीं",
+    "whatsappLink": "WhatsApp पर बात करें",
+    "fssaiLogoPlaceholder": "FSSAI लोगो की जगह",
+    "allContactDetails": "संपर्क की पूरी जानकारी"
+  },
+  "Contact": {
+    "title": "संपर्क करें",
+    "intro": "ऑर्डर, उत्पाद या शिकायत के बारे में हमें लिखें, कॉल करें या चैट करें।",
+    "grievanceIntro": "अगर आपकी शिकायत हल नहीं हुई है, तो आप हमारे शिकायत अधिकारी को लिख सकते हैं।",
+    "loading": "जानकारी लोड हो रही है…"
   }
 }

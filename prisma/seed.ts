@@ -21,6 +21,8 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   // threshold and a ₹49 shipping fee below it. Edit them at /admin/shipping.
   freeShippingThresholdPaise: "SAMPLE-49900",
   shippingFeePaise: "SAMPLE-4900",
+  // One GST rate for goods, shipping and the COD fee (dummy default 5%).
+  gstRatePercent: "SAMPLE-5",
 
   // Default amount for "Create a test order" in /admin/orders (₹149.00).
   "SAMPLE-testOrderAmountPaise": "14900",

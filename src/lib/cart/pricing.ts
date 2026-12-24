@@ -1,5 +1,5 @@
 import type { SellableItem } from "@/lib/catalog/port";
-import type { Paise } from "@/lib/money/gst";
+import { type GstRate, type Paise, splitInclusivePrice } from "@/lib/money/gst";
 import type { ShippingSettings } from "./settings";
 
 /** What the shopper's cart holds: only what they added, nothing else. */
@@ -35,6 +35,15 @@ export interface FreeShippingProgress {
   percent: number;
 }
 
+/** GST inside the total, shown before the pay button. All prices are GST-inclusive. */
+export interface GstIncluded {
+  ratePercent: GstRate;
+  onItemsPaise: Paise;
+  onShippingPaise: Paise;
+  onFeesPaise: Paise;
+  totalPaise: Paise;
+}
+
 export interface CartTotals {
   lines: PricedLine[];
   problems: CartProblem[];
@@ -43,6 +52,8 @@ export interface CartTotals {
   fees: CartFee[];
   /** Everything the shopper pays: items, shipping and every fee. */
   totalPaise: Paise;
+  /** The GST inside totalPaise: same rate on items, shipping and fees. */
+  gst: GstIncluded;
   freeShipping: FreeShippingProgress | null;
   /** True when the values come from seeded samples, so the page shows a Sample tag. */
   sample: boolean;
@@ -112,6 +123,11 @@ export function priceCart(
   const freeShipping = freeShippingProgress(subtotalPaise, shipping.freeShippingThresholdPaise);
   const shippingPaise = lines.length === 0 || freeShipping?.reached ? 0 : shipping.shippingFeePaise;
   const feeTotal = fees.reduce((sum, fee) => sum + fee.amountPaise, 0);
+  const rate = shipping.gstRatePercent;
+  const gstOf = (paise: Paise) => splitInclusivePrice(paise, rate).gst;
+  const onItemsPaise = gstOf(subtotalPaise);
+  const onShippingPaise = gstOf(shippingPaise);
+  const onFeesPaise = fees.reduce((sum, fee) => sum + gstOf(fee.amountPaise), 0);
 
   return {
     lines,
@@ -120,6 +136,13 @@ export function priceCart(
     shippingPaise,
     fees: [...fees],
     totalPaise: subtotalPaise + shippingPaise + feeTotal,
+    gst: {
+      ratePercent: rate,
+      onItemsPaise,
+      onShippingPaise,
+      onFeesPaise,
+      totalPaise: onItemsPaise + onShippingPaise + onFeesPaise,
+    },
     freeShipping,
     sample: shipping.sample,
     canCheckout: lines.length > 0 && problems.length === 0,

@@ -13,8 +13,14 @@ const schema = z.object({
   QR_BASE_URL: z.url().default("http://localhost:3000"),
 
   // Base address of the shop, used for links in emails (e.g. the cart link
-  // in the failed-payment reminder).
+  // in the failed-payment reminder) and the mock courier's tracking and
+  // label links.
   SITE_URL: z.url().default("http://localhost:3000"),
+
+  // Minutes to wait after a failed payment before sending the one reminder
+  // email (task 2.8). 0 sends it straight away. Before it sends, the order
+  // is checked again, and no reminder goes out if it has been paid.
+  FAILED_PAYMENT_REMINDER_DELAY_MINUTES: z.coerce.number().int().min(0).max(1440).default(0),
 
   // Mailpit (local mail catcher) from docker compose.
   SMTP_HOST: z.string().default("localhost"),
@@ -37,6 +43,11 @@ const schema = z.object({
 
   // Courier provider. Only "mock" exists for now.
   COURIER_PROVIDER: z.enum(["mock"]).default("mock"),
+
+  // Mock courier only: minutes between tracking events, so a test parcel
+  // goes from booked to delivered in about four steps. 0 jumps straight
+  // to the last status.
+  MOCK_COURIER_STEP_MINUTES: z.coerce.number().min(0).default(2),
 })
   .superRefine((env, ctx) => {
     if (env.PAYMENT_PROVIDER === "razorpay" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {

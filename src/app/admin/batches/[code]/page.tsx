@@ -5,6 +5,7 @@ import { getBatchForAdmin } from "@/lib/batches/admin";
 import { normalizeBatchCode } from "@/lib/batches/code";
 import { updateBatchAction } from "../actions";
 import { BatchForm } from "../BatchForm";
+import { BatchQr } from "../BatchQr";
 
 export default function EditBatchPage(props: PageProps<"/admin/batches/[code]">) {
   return (
@@ -73,6 +74,7 @@ async function EditBatch({ params, searchParams }: PageProps<"/admin/batches/[co
         currentReportName={batch.reportFileName}
         reportPreviewHref={batch.hasReportPdf ? `/admin/batches/${encoded}/report` : undefined}
       />
+      <BatchQr code={batch.code} />
     </>
   );
 }

@@ -2,6 +2,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BatchNotFound } from "@/components/batches/BatchNotFound";
+import { BatchNotOnSale } from "@/components/batches/BatchNotOnSale";
 import { type Locale, routing } from "@/i18n/routing";
 import { isValidBatchCode, normalizeBatchCode } from "@/lib/batches/code";
 import { formatBatchDate, origin, productName } from "@/lib/batches/format";
@@ -12,7 +13,7 @@ import { getPublicBatch, type PublicBatch } from "@/lib/batches/public";
 export default function BatchPage({ params }: PageProps<"/[locale]/batch/[code]">) {
   return (
     <main className="mx-auto flex w-full max-w-screen-md flex-1 flex-col gap-6 px-4 py-8">
-      <Suspense fallback={<BatchLoading params={params} />}>
+      <Suspense fallback={<BatchLoading />}>
         <BatchDetails params={params} />
       </Suspense>
     </main>
@@ -29,10 +30,10 @@ async function readParams(params: Params): Promise<{ locale: Locale; code: strin
   };
 }
 
-async function BatchLoading({ params }: { params: Params }) {
-  const { locale } = await readParams(params);
-  const t = await getTranslations({ locale, namespace: "Batch" });
-  return <p>{t("loading")}</p>;
+// The fallback is static (it is prerendered before the code is known), so it
+// shows a placeholder rather than text in one language.
+function BatchLoading() {
+  return <div aria-busy="true" className="h-40 animate-pulse rounded-md bg-foreground/10" />;
 }
 
 async function BatchDetails({ params }: { params: Params }) {
@@ -40,6 +41,9 @@ async function BatchDetails({ params }: { params: Params }) {
   const batch = isValidBatchCode(code) ? await getPublicBatch(code) : null;
   if (!batch) {
     return <BatchNotFound code={code} locale={locale} />;
+  }
+  if (batch.status === "FAILED") {
+    return <BatchNotOnSale code={batch.code} locale={locale} />;
   }
 
   const t = await getTranslations({ locale, namespace: "Batch" });

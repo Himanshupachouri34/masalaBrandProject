@@ -24,13 +24,27 @@ test("unknown and draft batches show help and the WhatsApp link", async ({ page 
   for (const code of ["SAMPLE-NOPE-0000", "SAMPLE-MIRCH-2612-01"]) {
     await page.goto(`/en/batch/${code}`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(`couldn't find batch ${code}`);
+    // The seed number is a sample, so the link goes to the local sample chat page (5.1), never wa.me.
     await expect(page.getByRole("link", { name: "Ask us on WhatsApp" })).toHaveAttribute(
       "href",
-      /^https:\/\/wa\.me\/\d+\?text=/,
+      /^\/en\/sample-whatsapp\?text=/,
     );
   }
   const draftReport = await page.request.get("/api/batches/SAMPLE-MIRCH-2612-01/report");
   expect(draftReport.status()).toBe(404);
+});
+
+test("a failed batch says it isn't on sale and shows no report", async ({ page }) => {
+  await page.goto("/en/batch/SAMPLE-DHANIYA-2612-01");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("SAMPLE-DHANIYA-2612-01 is not on sale");
+  await expect(page.getByRole("link", { name: "View the lab report (PDF)" })).toHaveCount(0);
+  const report = await page.request.get("/api/batches/SAMPLE-DHANIYA-2612-01/report");
+  expect(report.status()).toBe(404);
+});
+
+test("codes that break the format are rejected", async ({ page }) => {
+  await page.goto("/en/batch/SAMPLE--HALDI");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("couldn't find batch");
 });
 
 test("Hindi batch page", async ({ page }) => {

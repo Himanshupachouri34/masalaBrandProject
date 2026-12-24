@@ -1,8 +1,10 @@
 import { getPrisma } from "@/lib/db/prisma";
 
 /**
- * Public reads for batch pages and lab reports. Only batches marked ready to
- * sell are public, and the supplier and raw lot never leave the admin.
+ * Public reads for batch pages and lab reports. Ready-to-sell batches are
+ * public; a FAILED batch's page only says it isn't on sale. Drafts are not
+ * public, and the supplier, raw lot and failure reason never leave the
+ * admin.
  */
 const PUBLIC_FIELDS = {
   code: true,
@@ -16,11 +18,12 @@ const PUBLIC_FIELDS = {
   bestBefore: true,
   pesticideResult: true,
   ethyleneOxideResult: true,
+  status: true,
 } as const;
 
 export async function getPublicBatch(code: string) {
   return getPrisma().batch.findFirst({
-    where: { code, status: "READY_TO_SELL" },
+    where: { code, status: { in: ["READY_TO_SELL", "FAILED"] } },
     select: PUBLIC_FIELDS,
   });
 }

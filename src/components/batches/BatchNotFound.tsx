@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { getWhatsappNumber } from "@/lib/batches/public";
-import { whatsappHref } from "@/lib/whatsapp";
+import { batchHelpHref } from "@/lib/batches/help-link";
 
 /** Shown for a batch code that isn't known or isn't public (3.3 acceptance). */
 export async function BatchNotFound({ code, locale }: { code: string; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "Batch" });
-  const href = whatsappHref(await getWhatsappNumber(), t("whatsappText", { code }));
+  const href = batchHelpHref(await getWhatsappNumber(), t("whatsappText", { code }), locale);
 
   return (
     <section aria-labelledby="batch-not-found" className="flex flex-col gap-3">

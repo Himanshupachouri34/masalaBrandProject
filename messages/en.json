@@ -6,7 +6,6 @@
   },
   "Batch": {
     "heading": "Lab report for batch {code}",
-    "loading": "Loading the lab report…",
     "product": "Product",
     "origin": "Origin",
     "grindDate": "Ground on",
@@ -29,6 +28,9 @@
     "notFoundHeading": "We couldn't find batch {code}",
     "notFoundBody": "Check the batch code printed on your pack, next to the best-before date, and try again. If it still doesn't open, message us on WhatsApp and we'll send you the report.",
     "whatsapp": "Ask us on WhatsApp",
-    "whatsappText": "Hi, I couldn't open the lab report for batch {code}."
+    "whatsappText": "Hi, I couldn't open the lab report for batch {code}.",
+    "notOnSaleHeading": "Batch {code} is not on sale",
+    "notOnSaleBody": "We don't sell packs from this batch. If you have a pack with this code, please message us on WhatsApp and we'll help.",
+    "notOnSaleWhatsappText": "Hi, I have a pack from batch {code}, which your site says is not on sale."
   }
 }

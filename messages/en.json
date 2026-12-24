@@ -3,5 +3,48 @@
     "title": "SAMPLE-Masala Co.",
     "tagline": "Organic masalas from Hathras, Uttar Pradesh.",
     "dummyNotice": "This is a local dummy build. All products, prices and text are sample data."
+  },
+  "Brand": {
+    "name": "SAMPLE-Masala Co.",
+    "tagline": "Organic masalas from Hathras, Uttar Pradesh."
+  },
+  "Common": {
+    "sample": "Sample"
+  },
+  "Header": {
+    "skipToContent": "Skip to content",
+    "homeLabel": "{brand}, home"
+  },
+  "LanguageSwitch": {
+    "label": "View this page in {language}"
+  },
+  "Footer": {
+    "sampleNotice": "Local dummy build. Products, prices and contact details are sample data."
+  },
+  "ProductCard": {
+    "from": "From",
+    "taxNote": "Incl. of all taxes"
+  },
+  "DesignSystem": {
+    "title": "Design system",
+    "intro": "Building blocks for every shop page. Check them at 360 px wide.",
+    "colours": "Colours",
+    "type": "Text",
+    "buttons": "Buttons",
+    "cards": "Product cards",
+    "footer": "Footer sections",
+    "primary": "Add to cart",
+    "secondary": "See lab report",
+    "ghost": "Cancel",
+    "disabled": "Out of stock",
+    "large": "Buy now",
+    "fullWidth": "Continue to checkout",
+    "headingSample": "Organic haldi from Hathras",
+    "bodySample": "Ground in small batches and tested in a lab for every batch.",
+    "policies": "Policies",
+    "contact": "Contact us",
+    "privacy": "Privacy policy",
+    "shipping": "Shipping policy",
+    "help": "Help"
   }
 }

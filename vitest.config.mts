@@ -6,7 +6,10 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    include: ["tests/unit/**/*.test.ts"],
+    include: ["tests/unit/**/*.test.{ts,tsx}"],
     environment: "node",
+    // next-intl imports "next/navigation" without an extension, which plain
+    // Node can't resolve; let Vite bundle it so component tests can render.
+    server: { deps: { inline: ["next-intl"] } },
   },
 });

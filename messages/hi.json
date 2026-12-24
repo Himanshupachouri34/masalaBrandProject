@@ -68,6 +68,20 @@
     "title": "SAMPLE-निजता सूचना का प्रीव्यू",
     "note": "SAMPLE-चेकआउट पर दिखने वाली सूचना का प्रीव्यू। केवल नमूना संपर्क और ड्राफ़्ट टेक्स्ट।"
   },
+  "WhatsApp": {
+    "label": "WhatsApp पर बात करें",
+    "ariaLabel": "WhatsApp पर हमसे बात करें (WhatsApp खुलेगा)",
+    "messageGeneric": "नमस्ते! मेरा आपके मसालों के बारे में एक सवाल है।",
+    "messageAboutPage": "नमस्ते! मेरा {page} के बारे में एक सवाल है: {url}",
+    "ariaLabelSample": "WhatsApp पर बात करें (नमूना नंबर: WhatsApp खोलने के बजाय संदेश दिखेगा)",
+    "sampleTag": "नमूना"
+  },
+  "WhatsAppSample": {
+    "title": "नमूना WhatsApp संदेश",
+    "note": "इस डमी बिल्ड में WhatsApp का नमूना नंबर है, इसलिए बटन WhatsApp खोलने के बजाय संदेश यहाँ दिखाता है। असली नंबर के साथ, WhatsApp यही संदेश लिखा हुआ खुलेगा।",
+    "messageLabel": "ग्राहक यह संदेश भेजेगा",
+    "noMessage": "(कोई संदेश नहीं)"
+  },
   "Batch": {
     "heading": "बैच {code} की लैब रिपोर्ट",
     "product": "उत्पाद",

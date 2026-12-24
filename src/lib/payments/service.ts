@@ -1,6 +1,8 @@
 import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { routing, type Locale } from "@/i18n/routing";
+import { invoicePaidOrder } from "@/lib/invoice";
+import { invoiceIfPaid, type InvoiceStep } from "@/lib/invoice/from-order";
 import {
   remindAboutFailedPayment,
   type FailedPaymentEvent,
@@ -95,6 +97,8 @@ export interface ConfirmResult extends StatusChange {
   failureReason: string | null;
   /** What the failed-payment reminder (2.8) did, or null when nothing failed. */
   reminder: ReminderResult | { status: "error" } | null;
+  /** What the GST invoice (2.5) did, or null when the order didn't just become paid. */
+  invoice: InvoiceStep | null;
 }
 
 /** Reminder links fall back to this until the cart (2.1) issues real tokens. */
@@ -199,11 +203,25 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
     }
   }
 
+  // Task 2.5: the GST invoice, issued and emailed once the order is paid.
+  const invoice = await invoiceIfPaid(
+    change,
+    {
+      reference: orderReference(payment.order.number),
+      amountPaise: payment.order.amountPaise,
+      customerName: payment.order.customerName,
+      customerEmail: payment.order.customerEmail,
+      customerPhone: payment.order.customerPhone,
+    },
+    invoicePaidOrder,
+  );
+
   return {
     ...change,
     reference: orderReference(payment.order.number),
     failureReason: change.payment === "failed" ? result.failureReason : null,
     reminder,
+    invoice,
   };
 }
 

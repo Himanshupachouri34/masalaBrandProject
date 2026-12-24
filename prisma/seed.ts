@@ -21,6 +21,8 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   // threshold and a ₹49 shipping fee below it. Edit them at /admin/shipping.
   freeShippingThresholdPaise: "SAMPLE-49900",
   shippingFeePaise: "SAMPLE-4900",
+  // One GST rate for goods, shipping and the COD fee (dummy default 5%).
+  gstRatePercent: "SAMPLE-5",
 
   // Cash on delivery (task 2.7): OFF by default. Switch on at /admin/cod.
   // Sample ₹30 fee, ₹2,000 order cap, one sample blocked pincode.
@@ -43,6 +45,23 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   // Named in the checkout privacy notice (task 4.3).
   privacyContactName: "SAMPLE-Privacy Officer",
   privacyContactEmail: "SAMPLE-privacy@sample.invalid",
+
+  // Task 2.5: seller details printed on every GST invoice. While these are
+  // SAMPLE- values the invoice and its email are marked SAMPLE.
+  invoiceSellerLegalName: "SAMPLE-Masala Co. Private Limited",
+  invoiceSellerAddress: "SAMPLE-1 Sample Road\nSAMPLE-Industrial Area, Hathras\nUttar Pradesh 204101",
+  // Not a placeholder: GST state code of Uttar Pradesh, where the brand is.
+  // It decides CGST + SGST (same state) or IGST (other states).
+  invoiceSellerStateCode: "09",
+  invoiceSellerGstin: "SAMPLE-09AAAAA0000A1Z5",
+  invoiceSellerFssai: "SAMPLE-10000000000000",
+  // Invoice numbers look like SAMPLE/2627/0001 (16 characters at most).
+  invoiceNumberPrefix: "SAMPLE",
+  // Used when a line has no HSN of its own (products and their HSN codes
+  // arrive with F3).
+  invoiceDefaultHsn: "SAMPLE-0910",
+  // Every invoice email is copied here; Mailpit catches it.
+  invoiceCopyEmail: "SAMPLE-invoices@sample.invalid",
 };
 
 // Three sample orders, so /admin/orders shows a paid, a failed and a

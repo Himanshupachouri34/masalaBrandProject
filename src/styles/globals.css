@@ -1,24 +1,84 @@
 @import "tailwindcss";
 
 /*
- * Brand tokens live here. F2 (mobile design system) fills these in.
+ * Brand design tokens (task F2). See docs/design-system.md.
+ *
  * Write styles mobile first: base classes target a 360 px screen,
  * then add sm:, md:, lg: for larger screens.
+ *
+ * Every token below becomes a Tailwind utility, for example
+ * --color-accent -> bg-accent / text-accent, --spacing-tap -> min-h-tap.
+ * Use these tokens instead of raw hex values in components.
  */
 :root {
-  --background: #fffaf3;
-  --foreground: #2b1d14;
-  --accent: #b5481f;
+  /* Surfaces */
+  --background: #fffaf3; /* warm cream page background */
+  --surface: #ffffff; /* cards, header, footer */
+  --surface-muted: #f6ecdf; /* image placeholders, subtle panels */
+  --border: #e6d5c1;
+
+  /* Text */
+  --foreground: #2b1d14; /* body text, 15.7:1 on background */
+  --muted: #6b5547; /* secondary text, 6.7:1 on background */
+
+  /* Brand */
+  --accent: #b5481f; /* chilli: primary buttons and links, white text passes AA */
+  --accent-strong: #8f3816; /* hover and pressed */
+  --accent-soft: #fdf0e9; /* tinted backgrounds; accent text on it passes AA */
+  --turmeric: #e8a317; /* decoration only, never for text */
+  --leaf: #2f6b3a; /* success, veg mark */
+
+  /* Status */
+  --danger: #b42318;
+  --sample-bg: #fff1c2;
+  --sample-fg: #6b4400;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-turmeric: var(--turmeric);
+  --color-leaf: var(--leaf);
+  --color-danger: var(--danger);
+  --color-sample-bg: var(--sample-bg);
+  --color-sample-fg: var(--sample-fg);
+
+  /* One font for Hindi and English (Noto Sans Devanagari has Latin too),
+     so switching language never changes line heights. Set in src/styles/fonts.ts. */
+  --font-sans: var(--font-brand), system-ui, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+@theme {
+  /* Minimum tap target: 48 px. Use min-h-tap and min-w-tap on anything tappable. */
+  --spacing-tap: 3rem;
+  /* Header height, so sticky offsets and scroll margins can match it. */
+  --spacing-header: 4rem;
+}
+
+@layer base {
+  html {
+    /* Devanagari matras need more room than Latin text. One line height for
+       both languages keeps the layout the same when the language changes. */
+    line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: var(--spacing-header);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
 }

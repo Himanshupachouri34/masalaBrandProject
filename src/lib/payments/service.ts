@@ -1,7 +1,13 @@
 import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { routing, type Locale } from "@/i18n/routing";
-import { remindAboutFailedPayment, type ReminderResult } from "@/lib/reminders";
+import { invoicePaidOrder } from "@/lib/invoice";
+import { invoiceIfPaid, type InvoiceStep } from "@/lib/invoice/from-order";
+import {
+  remindAboutFailedPayment,
+  type FailedPaymentEvent,
+  type ReminderResult,
+} from "@/lib/reminders";
 import { getPaymentGateway } from "./index";
 import { verifyCheckoutSignature } from "./razorpay";
 import {
@@ -91,6 +97,8 @@ export interface ConfirmResult extends StatusChange {
   failureReason: string | null;
   /** What the failed-payment reminder (2.8) did, or null when nothing failed. */
   reminder: ReminderResult | { status: "error" } | null;
+  /** What the GST invoice (2.5) did, or null when the order didn't just become paid. */
+  invoice: InvoiceStep | null;
 }
 
 /** Reminder links fall back to this until the cart (2.1) issues real tokens. */
@@ -98,6 +106,27 @@ const SAMPLE_CART_TOKEN = "SAMPLE-no-cart-yet";
 
 function orderLocale(value: string): Locale {
   return (routing.locales as readonly string[]).includes(value) ? (value as Locale) : routing.defaultLocale;
+}
+
+/** What the failed-payment reminder (2.8) needs to know about an order. */
+export function failedPaymentReminderEvent(order: {
+  id: string;
+  number: number;
+  customerEmail: string | null;
+  customerName: string | null;
+  cartToken: string | null;
+  amountPaise: number;
+  locale: string;
+}): FailedPaymentEvent {
+  return {
+    orderId: order.id,
+    orderNumber: orderReference(order.number),
+    customerEmail: order.customerEmail,
+    customerName: order.customerName,
+    cartToken: order.cartToken ?? SAMPLE_CART_TOKEN,
+    amountPaise: order.amountPaise,
+    locale: orderLocale(order.locale),
+  };
 }
 
 /**
@@ -166,14 +195,7 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
   if (change.payment === "failed" && change.order === "failed") {
     const order = payment.order;
     try {
-      reminder = await remindAboutFailedPayment({
-        orderId: order.id,
-        customerEmail: order.customerEmail,
-        customerName: order.customerName,
-        cartToken: order.cartToken ?? SAMPLE_CART_TOKEN,
-        amountPaise: order.amountPaise,
-        locale: orderLocale(order.locale),
-      });
+      reminder = await remindAboutFailedPayment(failedPaymentReminderEvent(order));
     } catch (error) {
       // A reminder that can't be sent must not break checkout.
       console.error(`Failed-payment reminder for order ${order.id} could not be sent`, error);
@@ -181,11 +203,25 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
     }
   }
 
+  // Task 2.5: the GST invoice, issued and emailed once the order is paid.
+  const invoice = await invoiceIfPaid(
+    change,
+    {
+      reference: orderReference(payment.order.number),
+      amountPaise: payment.order.amountPaise,
+      customerName: payment.order.customerName,
+      customerEmail: payment.order.customerEmail,
+      customerPhone: payment.order.customerPhone,
+    },
+    invoicePaidOrder,
+  );
+
   return {
     ...change,
     reference: orderReference(payment.order.number),
     failureReason: change.payment === "failed" ? result.failureReason : null,
     reminder,
+    invoice,
   };
 }
 

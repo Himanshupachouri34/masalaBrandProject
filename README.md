@@ -111,6 +111,7 @@ npm run dev
 | `npm run db:seed` | Reloads the sample data |
 | `npm run db:reset` | Wipes the local database, reapplies migrations and reseeds |
 | `npm run db:studio` | Opens Prisma Studio to browse the local database |
+| `npm run invoice:sample` | Issues a GST invoice for a SAMPLE test order and emails it to Mailpit. Add `-- --other-state` for an IGST invoice |
 
 ## Settings (`.env`)
 
@@ -163,6 +164,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 ```
 .
 ├── docker-compose.yml       Postgres and Mailpit
+├── docs/design-system.md    Design tokens, components and how to use them
 ├── .env.example             Every setting, with local defaults
 ├── messages/                Text for each language (en.json, hi.json)
 ├── prisma/
@@ -172,13 +174,18 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 ├── scripts/setup.sh         npm run setup
 ├── src/
 │   ├── app/
-│   │   ├── [locale]/        Shop pages, under /en and /hi
+│   │   ├── [locale]/        Shop pages, under /en and /hi (design preview at /en/design-system)
 │   │   ├── admin/           Admin screens (English only)
 │   │   └── api/             API routes
+│   ├── components/
+│   │   ├── layout/          Site header, language switch, footer
+│   │   ├── product/         Product card
+│   │   └── ui/              Button, Sample tag, container, logo
 │   ├── i18n/                Language routing and message loading
 │   ├── lib/
 │   │   ├── courier/         Courier interface and the mock courier
 │   │   ├── db/              Prisma client
+│   │   ├── invoice/         GST invoices: numbering, tax split, PDF, email
 │   │   ├── mail/            Mailer (Mailpit only) and its sample-address guard
 │   │   ├── money/           Paise maths and GST
 │   │   ├── payments/        Payment gateways (mock, Razorpay test mode) and checkout steps
@@ -186,7 +193,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 │   │   ├── env.ts           Reads and checks settings
 │   │   └── qr.ts            Batch QR links
 │   ├── proxy.ts             Sends visitors to /en or /hi
-│   └── styles/globals.css   Tailwind and brand colours
+│   └── styles/              Design tokens (globals.css) and the brand font (fonts.ts)
 └── tests/
     ├── unit/                Vitest
     └── e2e/                 Playwright
@@ -195,6 +202,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 ## Conventions
 
 - **Mobile first:** write base styles for a 360 px screen, then add `sm:`, `md:`, `lg:` for bigger ones.
+- **Design system:** build pages from the components in `src/components` and the tokens in `src/styles/globals.css`, with 48 px tap targets (`min-h-tap`). See [docs/design-system.md](docs/design-system.md) and the live preview at http://localhost:3000/en/design-system.
 - **Money in paise:** store and calculate prices as whole paise (`14900` is ₹149.00). Use `src/lib/money/gst.ts` for GST.
 - **Text through messages:** shop text goes in `messages/en.json` and `messages/hi.json`, not in components. Use `Link` from `@/i18n/navigation` so links keep the language.
 - **Sample data in one place:** placeholders go in `prisma/seed.ts`, prefixed `SAMPLE-`. No real prices, supplier names or lab reports in this repo.
@@ -202,6 +210,17 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
 - **Payments behind the interface:** code talks to `getPaymentGateway()` and `src/lib/payments/service.ts`, never to Razorpay directly. The server always asks the gateway how a payment went; it never trusts the browser's word alone.
 - **Email through `getMailer()`:** never create a mail transport directly. It only sends to Mailpit, and only to sample addresses: the part before the @ starts with `SAMPLE-` and the domain ends in `.invalid` (for example `SAMPLE-asha@sample.invalid`). Use addresses like that when you test checkout.
+
+## GST invoices
+
+Every paid order gets a GST tax invoice, emailed as a PDF (task 2.5).
+
+- **When:** `confirmPayment()` (2.3) issues it as soon as a payment turns the order paid. Calling `invoicePaidOrder()` again for the same order reuses the invoice and its number. Until the cart (2.1) and checkout (2.4) store line items and an address, the invoice shows one line for the order amount and a SAMPLE address.
+- **Numbers:** `<prefix>/<FY>/<sequence>`, such as `SAMPLE/2627/0001`. At most 16 characters, consecutive, restarting each financial year (April to March, Indian time).
+- **Tax:** prices include GST. A buyer in Uttar Pradesh pays CGST + SGST; other states pay IGST. Shipping is taxed at the main item's rate.
+- **Seller details:** GSTIN, FSSAI number, address, default HSN and number prefix are SiteSetting values loaded by `prisma/seed.ts`. While they are `SAMPLE-` values the PDF and email are marked SAMPLE.
+- **Email:** goes to the buyer, with a copy to `invoiceCopyEmail`, through `getMailer()`, so only to Mailpit and sample addresses.
+- **Try it:** `npm run invoice:sample`, then open http://localhost:8025.
 
 ## Team workflow
 

@@ -124,8 +124,18 @@ export function PackPicker({
         </p>
       </div>
 
-      {/* Sticky on phones so Add to cart is always in reach. */}
-      <div className="sticky bottom-0 z-10 -mx-4 border-t border-current/15 bg-background px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:px-0">
+      {/*
+        On phones the bar is fixed to the bottom of the screen, so Add to cart
+        stays in reach however far the page scrolls. (position: sticky only
+        held it while its place in the page was below the screen, so it
+        scrolled away.) globals.css leaves room for it, so it covers neither
+        the end of the page nor the WhatsApp button. From sm up it sits in
+        the page as usual.
+      */}
+      <div
+        data-sticky-cart=""
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-4 pt-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-[0_-2px_8px_rgb(0_0_0/0.08)] sm:static sm:z-auto sm:border-0 sm:p-0 sm:shadow-none"
+      >
         <button
           type="button"
           onClick={addToCart}

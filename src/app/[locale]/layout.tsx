@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { WhatsAppButton } from "@/components/whatsapp/WhatsAppButton";
 import { routing } from "@/i18n/routing";
+import { FooterBusinessDetails } from "@/components/layout/footer-business-details";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { brandFont } from "@/styles/fonts";
@@ -32,7 +33,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <NextIntlClientProvider>
           <SiteHeader />
           {children}
-          <SiteFooter />
+          <SiteFooter>
+            <Suspense fallback={null}>
+              <FooterBusinessDetails />
+            </Suspense>
+          </SiteFooter>
           <Suspense fallback={null}>
             <WhatsAppButton />
           </Suspense>

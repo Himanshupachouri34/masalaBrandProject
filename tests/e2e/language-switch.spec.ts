@@ -6,9 +6,9 @@ test("the switch at the top opens the same page in Hindi and remembers the choic
   page,
   context,
 }) => {
-  await page.goto("/en/shop/hing");
+  await page.goto("/en/contact");
   await page.getByRole("banner").locator('a[hreflang="hi"]').click();
-  await expect(page).toHaveURL(/\/hi\/shop\/hing$/);
+  await expect(page).toHaveURL(/\/hi\/contact$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
 
   const cookie = (await context.cookies()).find((c) => c.name === "NEXT_LOCALE");
@@ -28,9 +28,9 @@ test("the switch at the top opens the same page in Hindi and remembers the choic
 });
 
 test("pages are marked for search engines by language", async ({ page }) => {
-  await page.goto("/hi/shop");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/hi\/shop$/);
-  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/shop$/);
-  await expect(page.locator('link[rel="alternate"][hreflang="hi"]')).toHaveAttribute("href", /\/hi\/shop$/);
-  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/shop$/);
+  await page.goto("/hi/contact");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/hi\/contact$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/contact$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="hi"]')).toHaveAttribute("href", /\/hi\/contact$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/contact$/);
 });

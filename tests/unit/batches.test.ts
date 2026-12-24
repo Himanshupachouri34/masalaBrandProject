@@ -5,6 +5,7 @@ import {
   canSellBatch,
   decideStatus,
   FAILED_NEEDS_REASON_MESSAGE,
+  READY_NEEDS_PASSING_RESULTS_MESSAGE,
   READY_NEEDS_REPORT_MESSAGE,
 } from "@/lib/batches/rules";
 import { parseBatchCode, parseBatchFields } from "@/lib/batches/schema";
@@ -76,6 +77,32 @@ describe("ready to sell needs a report PDF (3.1 acceptance)", () => {
       ok: true,
       status: "DRAFT",
     });
+  });
+});
+
+describe("ready to sell needs passing results (Senior Developer's review)", () => {
+  it.each([
+    { pesticideResult: "NOT_TESTED", ethyleneOxideResult: "NOT_DETECTED" },
+    { pesticideResult: "WITHIN_LIMITS", ethyleneOxideResult: "NOT_TESTED" },
+    { pesticideResult: "NOT_TESTED", ethyleneOxideResult: "NOT_TESTED" },
+  ] as const)("refuses ready to sell with $pesticideResult / $ethyleneOxideResult", (results) => {
+    expect(decideStatus({ ...results, status: "READY_TO_SELL", failureReason: "", hasReportPdf: true })).toEqual({
+      ok: false,
+      field: "status",
+      message: READY_NEEDS_PASSING_RESULTS_MESSAGE,
+    });
+  });
+
+  it("still lets an untested batch be a draft", () => {
+    expect(
+      decideStatus({
+        pesticideResult: "NOT_TESTED",
+        ethyleneOxideResult: "NOT_TESTED",
+        status: "DRAFT",
+        failureReason: "",
+        hasReportPdf: true,
+      }),
+    ).toMatchObject({ ok: true, status: "DRAFT" });
   });
 });
 

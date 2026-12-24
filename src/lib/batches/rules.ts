@@ -3,6 +3,8 @@ import type { BatchStatusValue, EthyleneOxideResultValue, PesticideResultValue }
 export const READY_NEEDS_REPORT_MESSAGE =
   "Upload the NABL lab report PDF before marking this batch ready to sell.";
 export const FAILED_NEEDS_REASON_MESSAGE = "Say why this batch failed.";
+export const READY_NEEDS_PASSING_RESULTS_MESSAGE =
+  "Record passing results (pesticide residues within limits, ethylene oxide not detected) before marking this batch ready to sell.";
 
 type Results = { pesticideResult: PesticideResultValue; ethyleneOxideResult: EthyleneOxideResultValue };
 
@@ -36,7 +38,9 @@ export type StatusDecision =
  * - Failed results always make the batch FAILED, whatever status was picked,
  *   with the admin's reason or one written from the results.
  * - FAILED needs a reason.
- * - READY_TO_SELL needs the report PDF (task 3.1 acceptance).
+ * - READY_TO_SELL needs the report PDF (task 3.1 acceptance) and both
+ *   results recorded as passing (Senior Developer's review), so a batch
+ *   with a test still marked "not tested" can't go on sale.
  * The database enforces the same rules with CHECK constraints.
  */
 export function decideStatus(input: StatusInput): StatusDecision {
@@ -56,6 +60,12 @@ export function decideStatus(input: StatusInput): StatusDecision {
   }
   if (input.status === "READY_TO_SELL" && !input.hasReportPdf) {
     return { ok: false, field: "status", message: READY_NEEDS_REPORT_MESSAGE };
+  }
+  if (
+    input.status === "READY_TO_SELL" &&
+    (input.pesticideResult !== "WITHIN_LIMITS" || input.ethyleneOxideResult !== "NOT_DETECTED")
+  ) {
+    return { ok: false, field: "status", message: READY_NEEDS_PASSING_RESULTS_MESSAGE };
   }
   return { ok: true, status: input.status, failureReason: null, autoFailed: false };
 }

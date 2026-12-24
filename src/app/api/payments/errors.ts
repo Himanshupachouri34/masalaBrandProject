@@ -5,6 +5,7 @@ const STATUS_FOR_CODE: Record<PaymentFlowError["code"], number> = {
   not_payable: 409,
   not_refundable: 409,
   bad_signature: 400,
+  sold_out: 409,
 };
 
 /** Turns a payment error into a JSON response without leaking internals. */

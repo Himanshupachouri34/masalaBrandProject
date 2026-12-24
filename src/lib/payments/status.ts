@@ -1,7 +1,16 @@
 import type { GatewayPaymentResult } from "./types";
 
 /** Matches the enums in prisma/schema.prisma. */
-export type OrderStatus = "pending" | "paid" | "failed" | "refunded";
+export type OrderStatus = "pending" | "paid" | "failed" | "refunded" | "cod_pending";
+
+/**
+ * The one rule for "this order is going ahead": paid online, or cash on
+ * delivery (2.7). Stock (2.6), the invoice (2.5) and order emails (5.4)
+ * should all use this, so they agree on which orders count.
+ */
+export function isOrderConfirmed(status: OrderStatus): boolean {
+  return status === "paid" || status === "cod_pending";
+}
 export type PaymentStatus = "created" | "captured" | "failed" | "refunded";
 
 export interface StatusChange {
@@ -27,6 +36,11 @@ export function applyGatewayResult(
   result: Pick<GatewayPaymentResult, "status">,
 ): StatusChange {
   const unchanged = { ...current, becameFailed: false, becamePaid: false };
+
+  // A cash-on-delivery order has no online payment to update.
+  if (current.order === "cod_pending") {
+    return unchanged;
+  }
 
   switch (result.status) {
     case "pending":

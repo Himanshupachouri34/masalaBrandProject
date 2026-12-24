@@ -48,6 +48,13 @@ async function ResultContent({
           <p className="mt-2">{t("result.paidBody", { reference })}</p>
         </section>
       );
+    case "cod_pending":
+      return (
+        <section role="status" data-testid="pay-result" data-status="cod_pending">
+          <h1 className="text-2xl font-bold">{t("result.codTitle")}</h1>
+          <p className="mt-2">{t("result.codBody", { reference })}</p>
+        </section>
+      );
     case "refunded":
       return (
         <section role="status" data-testid="pay-result" data-status="refunded">

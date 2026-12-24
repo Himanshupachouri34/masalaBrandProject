@@ -18,7 +18,7 @@ export function CodConfirmForm({ orderId }: { orderId: string }) {
     setBusy(false);
   }
 
-  if (result?.status === "confirmed") {
+  if (result?.status === "confirmed" || result?.status === "already_confirmed") {
     return (
       <p role="status" className="text-lg font-medium">
         {t("confirmed")}

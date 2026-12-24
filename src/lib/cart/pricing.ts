@@ -125,7 +125,9 @@ export function priceCart(
   const feeTotal = fees.reduce((sum, fee) => sum + fee.amountPaise, 0);
   const rate = shipping.gstRatePercent;
   const gstOf = (paise: Paise) => splitInclusivePrice(paise, rate).gst;
-  const onItemsPaise = gstOf(subtotalPaise);
+  // GST is worked out per line and per charge, then added up, exactly as the
+  // GST invoice does (2.5), so "Includes GST" always matches the invoice.
+  const onItemsPaise = lines.reduce((sum, line) => sum + gstOf(line.lineTotalPaise), 0);
   const onShippingPaise = gstOf(shippingPaise);
   const onFeesPaise = fees.reduce((sum, fee) => sum + gstOf(fee.amountPaise), 0);
 

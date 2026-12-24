@@ -111,6 +111,8 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
       lines,
       details,
       amountPaise: lock.chargePaise,
+      shippingPaise: totals.shippingPaise,
+      codFeePaise: totals.fees.filter((fee) => fee.code === "cod").reduce((sum, fee) => sum + fee.amountPaise, 0),
       cartToken,
       locale,
       paymentMethod: method,

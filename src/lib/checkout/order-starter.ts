@@ -20,6 +20,8 @@ export function buildOrderData(order: CheckoutOrder) {
   const { details } = order;
   return {
     amountPaise: order.amountPaise,
+    shippingPaise: order.shippingPaise,
+    codFeePaise: order.codFeePaise,
     customerName: details.name,
     customerPhone: details.phone,
     customerEmail: details.email,
@@ -32,11 +34,14 @@ export function buildOrderData(order: CheckoutOrder) {
     locale: order.locale,
     marketingOptIn: order.marketingOptIn,
     paymentMethod: order.paymentMethod,
+    // A COD order is confirmed when placed ("cod_pending", 2.3's enum value);
+    // an online order stays "pending" until it is paid.
+    ...(order.paymentMethod === "cod" ? { status: COD_PENDING_STATUS } : {}),
   };
 }
 
-/** Order status for a placed COD order. Added to the OrderStatus enum by developer-4 (2.3). */
-export const COD_PENDING_STATUS = "cod_pending";
+/** Order status for a placed COD order (2.3's OrderStatus enum). */
+export const COD_PENDING_STATUS = "cod_pending" as const;
 
 async function placeCodOrder(order: CheckoutOrder): Promise<PaymentStart> {
   const prisma = getPrisma();
@@ -44,10 +49,9 @@ async function placeCodOrder(order: CheckoutOrder): Promise<PaymentStart> {
   const placed = await prisma.$transaction(async (tx) => {
     const created = await tx.order.create({ data: buildOrderData(order) });
     const confirmation = startCodConfirmation(created.id, code);
+    // The hash is salted with the order id, so it is written just after the
+    // order exists, in the same transaction.
     await tx.order.update({ where: { id: created.id }, data: { codCodeHash: confirmation.codeHash } });
-    // Written as SQL so this compiles before 2.3's enum has the value; it
-    // fails (and checkout puts the stock back) until that change is in.
-    await tx.$executeRaw`UPDATE "Order" SET status = ${COD_PENDING_STATUS}::"OrderStatus" WHERE id = ${created.id}`;
     return created;
   });
 

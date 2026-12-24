@@ -28,6 +28,9 @@ export function buildInvoiceEmail(doc: InvoiceDocument, pdf: Uint8Array): MailMe
     `Hello ${doc.buyer.name},`,
     `Thank you for your order ${doc.orderRef}. Your tax invoice ${doc.number} is attached.`,
     `Invoice total: ${formatRs(doc.totals.total)} (includes GST of ${formatRs(doc.totals.gst)}).`,
+    doc.payment.mode === "cod"
+      ? `Payment: cash on delivery. Please keep ${formatRs(doc.totals.total)} ready for the courier.`
+      : `Payment: ${doc.payment.label}.`,
     `${doc.seller.legalName}\nGSTIN: ${doc.seller.gstin}`,
   ];
 

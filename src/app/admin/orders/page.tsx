@@ -26,6 +26,7 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
   paid: "Paid",
   failed: "Payment failed",
   refunded: "Refunded",
+  cod_pending: "Cash on delivery",
 };
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
@@ -33,6 +34,7 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
   paid: "bg-green-100 text-green-900 border-green-300",
   failed: "bg-red-100 text-red-900 border-red-400",
   refunded: "bg-slate-200 text-slate-900 border-slate-400",
+  cod_pending: "bg-sky-100 text-sky-900 border-sky-300",
 };
 
 const METHOD_LABEL: Record<string, string> = {

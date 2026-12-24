@@ -11,9 +11,17 @@ import {
 import { getPaymentGateway } from "./index";
 import { verifyCheckoutSignature } from "./razorpay";
 import {
+  findReleaseStock,
+  findRetakeStock,
+  scheduleStockRelease,
+  type StockOrder,
+  type StockReleaseResult,
+} from "./stock-release";
+import {
   applyGatewayResult,
   canRefund,
   canStartPayment,
+  isOrderConfirmed,
   orderReference,
   type OrderStatus,
   type StatusChange,
@@ -29,7 +37,7 @@ import type { PaymentProvider } from "./types";
 export class PaymentFlowError extends Error {
   constructor(
     message: string,
-    readonly code: "not_found" | "not_payable" | "not_refundable" | "bad_signature",
+    readonly code: "not_found" | "not_payable" | "not_refundable" | "bad_signature" | "sold_out",
   ) {
     super(message);
     this.name = "PaymentFlowError";
@@ -55,6 +63,15 @@ export async function startPayment(orderId: string): Promise<StartedPayment> {
   }
   if (!canStartPayment(order.status)) {
     throw new PaymentFlowError(`Order is already ${order.status}`, "not_payable");
+  }
+
+  // Stock was put back after an earlier failed or abandoned try: take it
+  // again before charging, so nobody pays for a pack that has gone.
+  if (order.stockReleasedAt) {
+    const retaken = await retakeReleasedStock(order);
+    if (retaken === "sold_out") {
+      throw new PaymentFlowError("Part of this order has sold out since the last try", "sold_out");
+    }
   }
 
   const gateway = getPaymentGateway();
@@ -99,6 +116,8 @@ export interface ConfirmResult extends StatusChange {
   reminder: ReminderResult | { status: "error" } | null;
   /** What the GST invoice (2.5) did, or null when the order didn't just become paid. */
   invoice: InvoiceStep | null;
+  /** Whether the order's stock was put back (2.6), or null when nothing failed. */
+  stock: StockReleaseResult | { status: "error" } | null;
 }
 
 /** Reminder links fall back to this until the cart (2.1) issues real tokens. */
@@ -188,6 +207,23 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
     payment.order.locale = input.locale;
   }
 
+  // Task 2.6: put the stock back when the payment failed, or the checkout
+  // closed with no result (abandoned), and the order is still unconfirmed
+  // after the reminder delay. Taken again if the shopper pays on a retry.
+  let stock: ConfirmResult["stock"] = null;
+  const unconfirmed = !isOrderConfirmed(change.order) && change.order !== "refunded";
+  if (unconfirmed && (change.payment === "failed" || result.status === "pending")) {
+    stock = await releaseStockLater(payment.order);
+  } else if (change.becamePaid && payment.order.stockReleasedAt) {
+    // Paid after its stock was put back (a slow UPI payment, for example).
+    const retaken = await retakeReleasedStock(payment.order);
+    if (retaken === "sold_out") {
+      console.error(
+        `Order ${payment.order.id} was paid after its stock was put back, and the stock has since sold out. It needs a refund or a restock.`,
+      );
+    }
+  }
+
   // Task 2.8: one reminder email after a failed payment. It is called on
   // every failure; the reminder itself makes sure only one ever goes out per
   // order. Only sent while the order is still unpaid.
@@ -222,7 +258,69 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
     failureReason: change.payment === "failed" ? result.failureReason : null,
     reminder,
     invoice,
+    stock,
   };
+}
+
+function stockOrder(order: { id: string; number: number }): StockOrder {
+  return { id: order.id, reference: orderReference(order.number) };
+}
+
+/** Puts the order's stock back now, or after the reminder delay (prisma-backed). */
+async function releaseStockLater(order: { id: string; number: number }): Promise<ConfirmResult["stock"]> {
+  const prisma = getPrisma();
+  try {
+    return await scheduleStockRelease(stockOrder(order), {
+      delayMs: getEnv().FAILED_PAYMENT_REMINDER_DELAY_MINUTES * 60_000,
+      releaseStock: findReleaseStock(),
+      async isConfirmed(orderId) {
+        const current = await prisma.order.findUnique({ where: { id: orderId }, select: { status: true } });
+        return !!current && isOrderConfirmed(current.status);
+      },
+      async claim(orderId) {
+        const { count } = await prisma.order.updateMany({
+          where: { id: orderId, stockReleasedAt: null },
+          data: { stockReleasedAt: new Date() },
+        });
+        return count === 1;
+      },
+      async unclaim(orderId) {
+        await prisma.order.update({ where: { id: orderId }, data: { stockReleasedAt: null } });
+      },
+    });
+  } catch (error) {
+    // Putting stock back must not break checkout; the order can be fixed by hand.
+    console.error(`Stock for order ${order.id} could not be put back`, error);
+    return { status: "error" };
+  }
+}
+
+/**
+ * Takes stock again for an order whose stock was put back. "no-hook" until
+ * 2.6 exports retakeStock; then the order goes ahead as before.
+ */
+async function retakeReleasedStock(order: {
+  id: string;
+  number: number;
+}): Promise<"retaken" | "sold_out" | "no-hook" | "not-released"> {
+  const retake = findRetakeStock();
+  if (!retake) {
+    console.warn(`Order ${order.id} had its stock put back, and 2.6 has no retakeStock yet`);
+    return "no-hook";
+  }
+  const prisma = getPrisma();
+  // Only one caller gets to retake: clear the mark first, put it back if the retake fails.
+  const { count } = await prisma.order.updateMany({
+    where: { id: order.id, NOT: { stockReleasedAt: null } },
+    data: { stockReleasedAt: null },
+  });
+  if (count === 0) return "not-released";
+  const result = await retake(stockOrder(order));
+  if (!result.ok) {
+    await prisma.order.update({ where: { id: order.id }, data: { stockReleasedAt: new Date() } });
+    return "sold_out";
+  }
+  return "retaken";
 }
 
 /** Refunds a paid order's captured payment in full (test mode / mock only). */

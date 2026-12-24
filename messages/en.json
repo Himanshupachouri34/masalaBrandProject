@@ -136,6 +136,11 @@
       "cod": "Cash on delivery (adds a {fee} fee, orders up to {cap})",
       "codOverCap": "Cash on delivery is available on orders up to {cap} (adds a {fee} fee)"
     },
-    "placeCod": "Place order, pay {total} on delivery"
+    "placeCod": "Place order, pay {total} on delivery",
+    "codUnavailable": {
+      "courier": "Cash on delivery isn't available at this pincode.",
+      "blocked_pincode": "Cash on delivery isn't offered for this pincode.",
+      "over_cap": "Cash on delivery isn't available for orders this large."
+    }
   }
 }

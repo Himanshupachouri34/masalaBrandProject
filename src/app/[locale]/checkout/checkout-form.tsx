@@ -194,6 +194,11 @@ export function CheckoutForm({ privacyNotice }: { privacyNotice?: ReactNode }) {
             />
             {t("method.online")}
           </label>
+          {codOffer && !codOffer.offered && codOffer.reason !== "off" && (
+            <p className="text-sm opacity-80" data-testid="cod-unavailable-reason">
+              {t(`codUnavailable.${codOffer.reason}`)}
+            </p>
+          )}
           {codOffer?.offered && (
             <label className="flex min-h-12 items-center gap-3">
               <input

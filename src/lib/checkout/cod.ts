@@ -42,26 +42,40 @@ export function parseCodSettings(rows: Readonly<Record<string, string>>): CodSet
   };
 }
 
+export type CodRefusal = "off" | "courier" | "blocked_pincode" | "over_cap";
+
 export type CodOption =
   | { offered: true; feePaise: Paise; capPaise: Paise }
-  | { offered: false; reason: "off" | "blocked_pincode" | "courier" }
+  | { offered: false; reason: "off" | "courier" | "blocked_pincode" }
   /** Over the cap: shown, but not selectable, with the cap and fee up front. */
   | { offered: false; reason: "over_cap"; capPaise: Paise; feePaise: Paise };
 
 /**
- * Whether to offer COD for this order. Blocked pincodes and pincodes the
- * courier can't collect cash in never see the option at all.
+ * The COD rules, in the order they are checked. The first one that matches
+ * is the only reason given, so the shopper (and QA) always see one reason:
+ *
+ * 1. off: COD is switched off in admin.
+ * 2. courier: delivery first; the courier can't collect cash at this pincode.
+ * 3. blocked_pincode: then our own pincode block list.
+ * 4. over_cap: then the order value cap (order total before the COD fee).
  */
+export const COD_RULE_ORDER: readonly CodRefusal[] = ["off", "courier", "blocked_pincode", "over_cap"];
+
 export function codOption(
   settings: CodSettings,
   order: { pincode: string; courierCodAvailable: boolean; orderValuePaise: Paise },
 ): CodOption {
-  if (!settings.enabled) return { offered: false, reason: "off" };
-  if (settings.blockedPincodes.has(order.pincode.trim())) return { offered: false, reason: "blocked_pincode" };
-  if (!order.courierCodAvailable) return { offered: false, reason: "courier" };
-  if (order.orderValuePaise > settings.maxOrderPaise) {
-    return { offered: false, reason: "over_cap", capPaise: settings.maxOrderPaise, feePaise: settings.feePaise };
+  const fails: Record<CodRefusal, () => boolean> = {
+    off: () => !settings.enabled,
+    courier: () => !order.courierCodAvailable,
+    blocked_pincode: () => settings.blockedPincodes.has(order.pincode.trim()),
+    over_cap: () => order.orderValuePaise > settings.maxOrderPaise,
+  };
+  const reason = COD_RULE_ORDER.find((rule) => fails[rule]());
+  if (reason === "over_cap") {
+    return { offered: false, reason, capPaise: settings.maxOrderPaise, feePaise: settings.feePaise };
   }
+  if (reason) return { offered: false, reason };
   return { offered: true, feePaise: settings.feePaise, capPaise: settings.maxOrderPaise };
 }
 

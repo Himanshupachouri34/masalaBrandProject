@@ -34,11 +34,11 @@ describe("COD is off by default", () => {
       codEnabled: "SAMPLE-false",
       codFeePaise: "SAMPLE-3000",
       codMaxOrderPaise: "SAMPLE-200000",
-      codBlockedPincodes: "SAMPLE-400001",
+      codBlockedPincodes: "SAMPLE-110001",
     });
     expect(seeded.enabled).toBe(false);
     expect(seeded.sample).toBe(true);
-    expect([...seeded.blockedPincodes]).toEqual(["400001"]);
+    expect([...seeded.blockedPincodes]).toEqual(["110001"]);
   });
 
   it("turns on only when admin switches it on", () => {
@@ -125,5 +125,45 @@ describe("COD confirmation email", () => {
     expect(renderCodCodeEmail({ email: "a@example.test", name: "<b>", locale: "hi" }, "ORD-1", "111111").html).not.toContain(
       "<b>",
     );
+  });
+});
+
+describe("COD rules apply in a fixed order, first match only", () => {
+  it("checks delivery first, then the block list, then the value cap", async () => {
+    const { COD_RULE_ORDER } = await import("@/lib/checkout/cod");
+    expect(COD_RULE_ORDER).toEqual(["off", "courier", "blocked_pincode", "over_cap"]);
+    const everythingFails = { pincode: "110001", courierCodAvailable: false, orderValuePaise: 999999 };
+    expect(codOption({ ...on, enabled: false }, everythingFails)).toEqual({ offered: false, reason: "off" });
+    expect(codOption(on, everythingFails)).toEqual({ offered: false, reason: "courier" });
+    expect(codOption(on, { ...everythingFails, courierCodAvailable: true })).toEqual({
+      offered: false,
+      reason: "blocked_pincode",
+    });
+    expect(codOption(on, { ...everythingFails, courierCodAvailable: true, pincode: "204101" })).toEqual({
+      offered: false,
+      reason: "over_cap",
+      capPaise: 200000,
+      feePaise: 3000,
+    });
+  });
+
+  it("each seeded mock-courier pincode triggers exactly one rule", async () => {
+    const { MockCourier } = await import("@/lib/courier/mock");
+    const courier = new MockCourier();
+    const seeded = parseCodSettings({
+      codEnabled: "true", // as if admin switched COD on
+      codFeePaise: "SAMPLE-3000",
+      codMaxOrderPaise: "SAMPLE-200000",
+      codBlockedPincodes: "SAMPLE-110001",
+    });
+    const result = async (pincode: string) => {
+      const check = await courier.checkPincode(pincode);
+      return codOption(seeded, { pincode, courierCodAvailable: check.codAvailable, orderValuePaise: 50000 });
+    };
+    expect(await result("204101")).toEqual({ offered: true, feePaise: 3000, capPaise: 200000 });
+    expect(await result("400001")).toEqual({ offered: false, reason: "courier" });
+    expect(await result("110001")).toEqual({ offered: false, reason: "blocked_pincode" });
+    // And 400001 is NOT on the block list, so it can't hit two rules.
+    expect(seeded.blockedPincodes.has("400001")).toBe(false);
   });
 });

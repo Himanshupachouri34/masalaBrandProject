@@ -1,4 +1,5 @@
 import { getPrisma } from "@/lib/db/prisma";
+import { BUSINESS_DETAIL_KEYS } from "./business-details";
 
 /** Who customers write to about their data. Named in the checkout privacy notice. */
 export type PrivacyContact = {
@@ -6,10 +7,14 @@ export type PrivacyContact = {
   email: string;
 };
 
-/** SiteSetting keys. The sample values live in prisma/seed.ts. */
+/**
+ * SiteSetting keys. The privacy contact is the grievance officer from the
+ * footer and contact page (task 4.2), so customers see one person in both
+ * places. The sample values live in prisma/seed.ts.
+ */
 export const PRIVACY_CONTACT_KEYS = {
-  name: "privacyContactName",
-  email: "privacyContactEmail",
+  name: BUSINESS_DETAIL_KEYS.grievanceOfficerName,
+  email: BUSINESS_DETAIL_KEYS.grievanceOfficerEmail,
 } as const;
 
 /**

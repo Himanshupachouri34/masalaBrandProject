@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Link } from "@/i18n/navigation";
 import { MARKETING_OPT_IN_FIELD, MARKETING_OPT_IN_VALUE } from "@/lib/consent/marketing";
+import { emailHref } from "@/lib/legal/business-details";
 import { PRIVACY_PATH } from "@/lib/legal/paths";
 import type { PrivacyContact } from "@/lib/legal/privacy-contact";
 
@@ -24,6 +25,8 @@ export function PrivacyNotice({ contact }: Props) {
   const t = useTranslations("PrivacyNotice");
   const headingId = useId();
   const hintId = useId();
+  // A sample address is shown as text, never as a mailto: link.
+  const mailHref = emailHref(contact.email);
 
   return (
     <section
@@ -49,11 +52,14 @@ export function PrivacyNotice({ contact }: Props) {
         {t.rich("contact", {
           name: contact.name,
           email: contact.email,
-          mail: (chunks) => (
-            <a href={`mailto:${contact.email}`} className="break-all text-accent underline">
-              {chunks}
-            </a>
-          ),
+          mail: (chunks) =>
+            mailHref ? (
+              <a href={mailHref} className="break-all text-accent underline">
+                {chunks}
+              </a>
+            ) : (
+              <span className="break-all">{chunks}</span>
+            ),
         })}
       </p>
       <label className="flex cursor-pointer items-start gap-3 py-1">

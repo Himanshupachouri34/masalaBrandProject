@@ -12,8 +12,10 @@ for (const locale of ["en", "hi"] as const) {
     const notice = page.getByRole("region");
     await expect(notice).toBeVisible();
     await expect(notice.locator(`a[href="/${locale}/privacy"]`)).toBeVisible();
-    await expect(notice).toContainText("SAMPLE-Privacy Officer");
-    await expect(notice.locator('a[href="mailto:SAMPLE-privacy@sample.invalid"]')).toBeVisible();
+    // The privacy contact is the grievance officer from the footer (task 4.2).
+    await expect(notice).toContainText("SAMPLE-Sample Officer");
+    await expect(notice).toContainText("SAMPLE-grievance@sample.invalid");
+    await expect(notice.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
 }
 

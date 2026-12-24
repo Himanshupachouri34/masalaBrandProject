@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { batchCodeExists } from "@/lib/batches/admin";
-import { normalizeBatchCode } from "@/lib/batches/code";
+import { batchCodeFromPath } from "@/lib/batches/code";
 import { batchQrPng, batchQrSvg } from "@/lib/qr";
 
 // GET /admin/batches/:code/qr?format=svg|png[&download=1]
@@ -8,7 +8,7 @@ import { batchQrPng, batchQrSvg } from "@/lib/qr";
 // QR_BASE_URL + /batch/<code>, so only QR_BASE_URL changes for production.
 export async function GET(request: Request, ctx: RouteContext<"/admin/batches/[code]/qr">) {
   await connection();
-  const code = normalizeBatchCode((await ctx.params).code);
+  const code = batchCodeFromPath((await ctx.params).code);
   if (!(await batchCodeExists(code))) {
     return new Response("No batch with this code.", { status: 404 });
   }

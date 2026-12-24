@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getBatchForAdmin } from "@/lib/batches/admin";
-import { normalizeBatchCode } from "@/lib/batches/code";
+import { batchCodeFromPath } from "@/lib/batches/code";
 import { updateBatchAction } from "../actions";
 import { BatchForm } from "../BatchForm";
 import { BatchQr } from "../BatchQr";
@@ -27,7 +27,7 @@ const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 async function EditBatch({ params, searchParams }: PageProps<"/admin/batches/[code]">) {
   const { code: rawCode } = await params;
   const { saved } = await searchParams;
-  const code = normalizeBatchCode(rawCode);
+  const code = batchCodeFromPath(rawCode);
   const batch = await getBatchForAdmin(code);
   if (!batch) notFound();
 
@@ -74,7 +74,42 @@ async function EditBatch({ params, searchParams }: PageProps<"/admin/batches/[co
         currentReportName={batch.reportFileName}
         reportPreviewHref={batch.hasReportPdf ? `/admin/batches/${encoded}/report` : undefined}
       />
+      <PublicPageNote code={batch.code} status={batch.status} />
       <BatchQr code={batch.code} />
     </>
+  );
+}
+
+/**
+ * Task 7.2: where the admin's changes show. The public batch page reads the
+ * database on every request, so a save shows there straight away.
+ */
+function PublicPageNote({ code, status }: { code: string; status: "DRAFT" | "READY_TO_SELL" | "FAILED" }) {
+  const encoded = encodeURIComponent(code);
+  const links = (
+    <>
+      <a className="underline" href={`/en/batch/${encoded}`} target="_blank" rel="noopener">
+        English
+      </a>{" "}
+      ·{" "}
+      <a className="underline" href={`/hi/batch/${encoded}`} target="_blank" rel="noopener">
+        Hindi
+      </a>
+    </>
+  );
+  const text = {
+    READY_TO_SELL: "On sale. The public batch page shows this batch and its report:",
+    FAILED: "Not on sale. The public batch page says so, without the report:",
+    DRAFT: "Not public yet. Until you mark it ready to sell, the public batch page says it can't find this code:",
+  }[status];
+  return (
+    <section className="mt-8 border-t border-foreground/15 pt-6" aria-labelledby="public-page">
+      <h2 id="public-page" className="text-lg font-semibold">
+        Public batch page
+      </h2>
+      <p className="mt-1 text-sm">
+        {text} {links}
+      </p>
+    </section>
   );
 }

@@ -1,0 +1,234 @@
+import { describe, expect, it } from "vitest";
+import { guardMailer, isSampleAddress, UnsafeEmailError } from "@/lib/mail/guard";
+import { createSmtpMailer } from "@/lib/mail";
+import type { Mailer, MailMessage } from "@/lib/mail/types";
+import {
+  buildCartLink,
+  renderFailedPaymentEmail,
+  sendFailedPaymentReminder,
+  type FailedPaymentEvent,
+  type ReminderStore,
+} from "@/lib/reminders/failed-payment";
+
+const SITE = "http://localhost:3000";
+
+function event(overrides: Partial<FailedPaymentEvent> = {}): FailedPaymentEvent {
+  return {
+    orderId: "SAMPLE-ORDER-0001",
+    customerEmail: "SAMPLE-asha@sample.invalid",
+    customerName: "SAMPLE-Asha",
+    cartToken: "SAMPLE-cart-token-abc",
+    amountPaise: 34900,
+    locale: "en",
+    ...overrides,
+  };
+}
+
+/** In-memory stand-in for the database table, with the same "one row per order" rule. */
+function memoryStore(): ReminderStore & { rows: Map<string, { status: string; messageId?: string }> } {
+  const rows = new Map<string, { status: string; messageId?: string }>();
+  return {
+    rows,
+    async claim(orderId) {
+      if (rows.has(orderId)) return false;
+      rows.set(orderId, { status: "sending" });
+      return true;
+    },
+    async markSent(orderId, messageId) {
+      rows.set(orderId, { status: "sent", messageId });
+    },
+    async release(orderId) {
+      if (rows.get(orderId)?.status === "sending") rows.delete(orderId);
+    },
+  };
+}
+
+/** Collects sent mail instead of sending it, behind the real sample-address guard. */
+function catcher(options: { failTimes?: number } = {}): Mailer & { sent: MailMessage[] } {
+  const sent: MailMessage[] = [];
+  let failures = options.failTimes ?? 0;
+  const inner: Mailer = {
+    async send(message) {
+      // Let other racing calls run first, like a real network send would.
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      if (failures > 0) {
+        failures -= 1;
+        throw new Error("SMTP connection refused");
+      }
+      sent.push(message);
+      return { messageId: `<sample-${sent.length}@mailpit>` };
+    },
+  };
+  return Object.assign(guardMailer(inner), { sent });
+}
+
+describe("failed-payment reminder", () => {
+  it("emails the customer once, with a link back to the cart", async () => {
+    const store = memoryStore();
+    const mailer = catcher();
+
+    const result = await sendFailedPaymentReminder(event(), { store, mailer, siteUrl: SITE });
+
+    expect(result.status).toBe("sent");
+    expect(mailer.sent).toHaveLength(1);
+    const [mail] = mailer.sent;
+    expect(mail.to).toBe("SAMPLE-asha@sample.invalid");
+    const link = "http://localhost:3000/en/cart?cart=SAMPLE-cart-token-abc";
+    expect(mail.text).toContain(link);
+    expect(mail.html).toContain(`href="${link}"`);
+    expect(store.rows.get("SAMPLE-ORDER-0001")).toEqual({
+      status: "sent",
+      messageId: "<sample-1@mailpit>",
+    });
+  });
+
+  it("never sends a second reminder for the same order", async () => {
+    const store = memoryStore();
+    const mailer = catcher();
+    const deps = { store, mailer, siteUrl: SITE };
+
+    await sendFailedPaymentReminder(event(), deps);
+    const again = await sendFailedPaymentReminder(event(), deps);
+
+    expect(again).toEqual({ status: "already-sent" });
+    expect(mailer.sent).toHaveLength(1);
+  });
+
+  it("sends only one when several failures arrive at once", async () => {
+    const store = memoryStore();
+    const mailer = catcher();
+    const deps = { store, mailer, siteUrl: SITE };
+
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => sendFailedPaymentReminder(event(), deps)),
+    );
+
+    expect(results.filter((r) => r.status === "sent")).toHaveLength(1);
+    expect(mailer.sent).toHaveLength(1);
+  });
+
+  it("sends a separate reminder for a different order", async () => {
+    const store = memoryStore();
+    const mailer = catcher();
+    const deps = { store, mailer, siteUrl: SITE };
+
+    await sendFailedPaymentReminder(event(), deps);
+    await sendFailedPaymentReminder(event({ orderId: "SAMPLE-ORDER-0002" }), deps);
+
+    expect(mailer.sent).toHaveLength(2);
+  });
+
+  it("can retry after a send fails, and still sends only once", async () => {
+    const store = memoryStore();
+    const mailer = catcher({ failTimes: 1 });
+    const deps = { store, mailer, siteUrl: SITE };
+
+    await expect(sendFailedPaymentReminder(event(), deps)).rejects.toThrow(/SMTP/);
+    expect(store.rows.size).toBe(0);
+
+    expect((await sendFailedPaymentReminder(event(), deps)).status).toBe("sent");
+    expect((await sendFailedPaymentReminder(event(), deps)).status).toBe("already-sent");
+    expect(mailer.sent).toHaveLength(1);
+  });
+
+  it("skips orders without an email address", async () => {
+    const store = memoryStore();
+    const mailer = catcher();
+
+    for (const customerEmail of [null, "", "   "]) {
+      const result = await sendFailedPaymentReminder(event({ customerEmail }), {
+        store,
+        mailer,
+        siteUrl: SITE,
+      });
+      expect(result).toEqual({ status: "no-email" });
+    }
+    expect(mailer.sent).toHaveLength(0);
+    expect(store.rows.size).toBe(0);
+  });
+
+  it("refuses real-looking addresses, and leaves the order free to retry", async () => {
+    const store = memoryStore();
+    const mailer = catcher();
+
+    await expect(
+      sendFailedPaymentReminder(event({ customerEmail: "asha@gmail.com" }), {
+        store,
+        mailer,
+        siteUrl: SITE,
+      }),
+    ).rejects.toThrow(UnsafeEmailError);
+    expect(mailer.sent).toHaveLength(0);
+    expect(store.rows.size).toBe(0);
+  });
+});
+
+describe("reminder email", () => {
+  it("is marked as a sample and shows the amount and order", () => {
+    const mail = renderFailedPaymentEmail(event(), "http://localhost:3000/en/cart?cart=x");
+    expect(mail.subject).toMatch(/^\[SAMPLE\]/);
+    expect(mail.subject).toContain("SAMPLE-ORDER-0001");
+    expect(mail.text).toContain("Hi SAMPLE-Asha,");
+    expect(mail.text).toContain("₹349.00");
+    expect(mail.text).toContain("sample email");
+  });
+
+  it("greets without a name when there is none", () => {
+    const mail = renderFailedPaymentEmail(event({ customerName: null }), `${SITE}/en/cart?cart=x`);
+    expect(mail.text.startsWith("Hello,")).toBe(true);
+  });
+
+  it("is written in Hindi for Hindi shoppers, with a Hindi cart link", async () => {
+    const mailer = catcher();
+    await sendFailedPaymentReminder(event({ locale: "hi" }), {
+      store: memoryStore(),
+      mailer,
+      siteUrl: SITE,
+    });
+    const [mail] = mailer.sent;
+    expect(mail.subject).toContain("भुगतान");
+    expect(mail.text).toContain("नमस्ते SAMPLE-Asha,");
+    expect(mail.text).toContain("http://localhost:3000/hi/cart?cart=SAMPLE-cart-token-abc");
+  });
+
+  it("escapes the customer's name in the HTML", () => {
+    const mail = renderFailedPaymentEmail(
+      event({ customerName: '<script>alert("x")</script>' }),
+      `${SITE}/en/cart?cart=x`,
+    );
+    expect(mail.html).not.toContain("<script>");
+    expect(mail.html).toContain("&lt;script&gt;");
+  });
+});
+
+describe("buildCartLink", () => {
+  it("encodes the cart token", () => {
+    expect(buildCartLink(SITE, "en", "a b&c")).toBe("http://localhost:3000/en/cart?cart=a+b%26c");
+  });
+
+  it("works with a laptop's network address", () => {
+    expect(buildCartLink("http://192.168.1.20:3000", "hi", "t")).toBe(
+      "http://192.168.1.20:3000/hi/cart?cart=t",
+    );
+  });
+});
+
+describe("email safety rails", () => {
+  it("accepts only SAMPLE- addresses on a .invalid domain", () => {
+    expect(isSampleAddress("SAMPLE-asha@sample.invalid")).toBe(true);
+    expect(isSampleAddress("sample-qa@test.sample.invalid")).toBe(true);
+    expect(isSampleAddress("asha@sample.invalid")).toBe(false);
+    expect(isSampleAddress("SAMPLE-asha@gmail.com")).toBe(false);
+    expect(isSampleAddress("SAMPLE-asha@invalid.com")).toBe(false);
+    expect(isSampleAddress("not-an-email")).toBe(false);
+  });
+
+  it("refuses an SMTP server that isn't on this laptop", () => {
+    expect(() =>
+      createSmtpMailer({ host: "smtp.gmail.com", port: 587, from: "x@sample.invalid" }),
+    ).toThrow(UnsafeEmailError);
+    expect(() =>
+      createSmtpMailer({ host: "localhost", port: 1025, from: "x@sample.invalid" }),
+    ).not.toThrow();
+  });
+});

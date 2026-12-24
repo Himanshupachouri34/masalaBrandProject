@@ -13,7 +13,8 @@ const schema = z.object({
   QR_BASE_URL: z.url().default("http://localhost:3000"),
 
   // Base address of the shop, used for links in emails (e.g. the cart link
-  // in the failed-payment reminder).
+  // in the failed-payment reminder) and the mock courier's tracking and
+  // label links.
   SITE_URL: z.url().default("http://localhost:3000"),
 
   // Mailpit (local mail catcher) from docker compose.
@@ -37,6 +38,11 @@ const schema = z.object({
 
   // Courier provider. Only "mock" exists for now.
   COURIER_PROVIDER: z.enum(["mock"]).default("mock"),
+
+  // Mock courier only: minutes between tracking events, so a test parcel
+  // goes from booked to delivered in about four steps. 0 jumps straight
+  // to the last status.
+  MOCK_COURIER_STEP_MINUTES: z.coerce.number().min(0).default(2),
 })
   .superRefine((env, ctx) => {
     if (env.PAYMENT_PROVIDER === "razorpay" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {

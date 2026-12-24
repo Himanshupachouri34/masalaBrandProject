@@ -61,7 +61,7 @@ for (const locale of LOCALES) {
     });
 
     test("sample values carry the Sample tag", async ({ page }) => {
-      const tag = locale === "en" ? "Sample" : "नमूना";
+      const tag = locale === "en" ? "Sample" : "सैंपल";
       await expect(page.getByRole("contentinfo")).toContainText(tag);
       await expect(page.getByRole("article").first()).toContainText(tag);
     });

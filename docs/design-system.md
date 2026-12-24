@@ -89,7 +89,8 @@ pages). It is in the header on every shop page.
 
 - **Remembers the choice:** choosing a language stores it in the `NEXT_LOCALE` cookie for a year (`localeCookie` in `src/i18n/routing.ts`). A later visit to `/` opens in that language. English stays the default for a first visit with no cookie, unless the browser asks for Hindi.
 - **Marked for search engines:** every shop page sets `alternates: languageAlternates(locale, "/your/path")` from `@/i18n/alternates` in its metadata. That adds the canonical address and hreflang links for `en`, `hi` and `x-default`, made absolute from `SITE_URL`. **Add it to every new shop page** (product, combo, cart, checkout, lab reports, policies). Pages hidden from search engines (such as `/design-system`) don't need it. The middleware also sends the same links as an HTTP `Link` header.
-- **Both names:** `bothNames(locale, { nameEn, nameHi })` from `@/i18n/names` gives `{ name, altName }`, such as "हल्दी" and "Haldi" on Hindi pages. Pass them to `ProductCard`, or show `altName` beside the product page heading.
+- **Both names:** product names follow product-manager-2's Hindi text doc (draft for task 6.4): the everyday name with the English name in brackets, "Haldi (Turmeric)" on English pages and "हल्दी (Turmeric)" on Hindi pages. Garam Masala, Chaat Masala and Kitchen King have one name. In `ProductCard`, pass the first part as `name` and the bracketed part as `altName`.
+- **Hindi text:** draft Hindi for every key page is in product-manager-2's doc "Hindi text and review rules (draft)", with keys like `cart.empty`. Use it for the Hindi side of your page's messages. It avoids claims (no "organic", "pure" or health benefits); keep it that way.
 
 ### `SiteFooter`, `FooterSection`, `FooterLink` (`src/components/layout/site-footer.tsx`)
 

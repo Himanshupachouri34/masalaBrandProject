@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { languageAlternates } from "@/i18n/alternates";
-import { bothNames } from "@/i18n/names";
 import { routing } from "@/i18n/routing";
 
 describe("language choice is remembered (task 6.3)", () => {
@@ -32,19 +31,5 @@ describe("languageAlternates", () => {
 
   it("falls back to English for an unknown language", () => {
     expect(languageAlternates("fr", "/shop").canonical).toBe("/en/shop");
-  });
-});
-
-describe("bothNames", () => {
-  const haldi = { nameEn: "Haldi", nameHi: "हल्दी" };
-
-  it("puts the page's language first and the other in brackets", () => {
-    expect(bothNames("en", haldi)).toEqual({ name: "Haldi", altName: "हल्दी" });
-    expect(bothNames("hi", haldi)).toEqual({ name: "हल्दी", altName: "Haldi" });
-  });
-
-  it("shows one name when the other is missing or the same", () => {
-    expect(bothNames("hi", { nameEn: "Hing", nameHi: "" })).toEqual({ name: "Hing" });
-    expect(bothNames("en", { nameEn: "Combo", nameHi: "Combo" })).toEqual({ name: "Combo" });
   });
 });

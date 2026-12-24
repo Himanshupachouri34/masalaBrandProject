@@ -49,7 +49,7 @@ describe("Button", () => {
 describe("SampleTag", () => {
   it("says Sample in the page's language", () => {
     expect(render(<SampleTag />, "en")).toContain(">Sample<");
-    expect(render(<SampleTag />, "hi")).toContain(">नमूना<");
+    expect(render(<SampleTag />, "hi")).toContain(">सैंपल<");
   });
 });
 

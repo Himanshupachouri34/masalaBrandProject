@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   // Makes the language links (alternates) absolute, from SITE_URL.
   metadataBase: getSiteUrl(),
   title: "SAMPLE-Masala Co.",
-  description: "Organic masalas from Hathras (local dummy build, sample data only).",
+  description: "Masalas from Hathras (local dummy build, sample data only).",
 };
 
 export function generateStaticParams() {

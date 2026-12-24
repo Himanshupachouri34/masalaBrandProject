@@ -73,6 +73,14 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   return result.data;
 }
 
+/**
+ * Just SITE_URL, for page metadata (search-engine language links, task 6.3).
+ * Unlike getEnv() it needs no DATABASE_URL, so `next build` works without one.
+ */
+export function getSiteUrl(): URL {
+  return new URL(schema.shape.SITE_URL.parse(process.env.SITE_URL));
+}
+
 let cached: Env | undefined;
 
 /** Lazily parsed so `next build` does not need a database URL. */

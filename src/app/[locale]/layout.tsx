@@ -8,10 +8,13 @@ import { routing } from "@/i18n/routing";
 import { FooterBusinessDetails } from "@/components/layout/footer-business-details";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { getSiteUrl } from "@/lib/env";
 import { brandFont } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
+  // Makes the language links (alternates) absolute, from SITE_URL.
+  metadataBase: getSiteUrl(),
   title: "SAMPLE-Masala Co.",
   description: "Organic masalas from Hathras (local dummy build, sample data only).",
 };

@@ -1,16 +1,18 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { requireAdmin } from "@/lib/admin/session";
 import { createTestOrder, PaymentFlowError, refundOrder } from "@/lib/payments/service";
 
-// Admin has no sign-in yet; F3 adds it and these actions must sit behind it.
-// Until then the dummy build only runs on a laptop with test-mode payments.
+// Both actions check the admin session first: Server Actions can be called
+// by a direct POST, not only from the admin forms.
 
 export interface ActionState {
   error: string | null;
 }
 
 export async function refundOrderAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   const orderId = formData.get("orderId");
   if (typeof orderId !== "string" || !orderId) {
     return { error: "Missing order" };
@@ -27,6 +29,7 @@ export async function refundOrderAction(_prev: ActionState, formData: FormData):
 }
 
 export async function createTestOrderAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   const rupees = Number(formData.get("amountRupees"));
   const paise = Math.round(rupees * 100);
   try {

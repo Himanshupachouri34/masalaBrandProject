@@ -8,6 +8,8 @@ describe("parseEnv", () => {
     const env = parseEnv(base);
     expect(env.QR_BASE_URL).toBe("http://localhost:3000");
     expect(env.COURIER_PROVIDER).toBe("mock");
+    expect(env.UPLOAD_DIR).toBe("uploads");
+    expect(env.ADMIN_PASSWORD).toBeUndefined();
     expect(env.SITE_URL).toBe("http://localhost:3000");
     expect(env.FAILED_PAYMENT_REMINDER_DELAY_MINUTES).toBe(0);
     expect(env.MOCK_COURIER_STEP_MINUTES).toBe(2);
@@ -62,5 +64,11 @@ describe("parseEnv", () => {
 
   it("explains a missing database URL", () => {
     expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
+  });
+});
+
+describe("admin settings", () => {
+  it("refuses a short session secret", () => {
+    expect(() => parseEnv({ ...base, ADMIN_SESSION_SECRET: "short" })).toThrow(/32 characters/);
   });
 });

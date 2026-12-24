@@ -109,6 +109,7 @@ npm run dev
 | `npm run db:seed` | Reloads the sample data |
 | `npm run db:reset` | Wipes the local database, reapplies migrations and reseeds |
 | `npm run db:studio` | Opens Prisma Studio to browse the local database |
+| `npm run invoice:sample` | Issues a GST invoice for a SAMPLE test order and emails it to Mailpit. Add `-- --other-state` for an IGST invoice |
 
 ## Settings (`.env`)
 
@@ -150,6 +151,7 @@ Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 102
 │   ├── lib/
 │   │   ├── courier/         Courier interface and the mock courier
 │   │   ├── db/              Prisma client
+│   │   ├── invoice/         GST invoices: numbering, tax split, PDF, email
 │   │   ├── mail/            Mailer (Mailpit only) and its sample-address guard
 │   │   ├── money/           Paise maths and GST
 │   │   ├── reminders/       Failed-payment reminder email
@@ -171,6 +173,17 @@ Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 102
 - **Settings through `getEnv()`:** don't read `process.env` directly in app code.
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
 - **Email through `getMailer()`:** never create a mail transport directly. It only sends to Mailpit, and only to sample addresses: the part before the @ starts with `SAMPLE-` and the domain ends in `.invalid` (for example `SAMPLE-asha@sample.invalid`). Use addresses like that when you test checkout.
+
+## GST invoices
+
+Every paid order gets a GST tax invoice, emailed as a PDF (task 2.5).
+
+- **When:** payments (2.3) call `invoicePaidOrder()` from `@/lib/invoice` once a payment succeeds. Calling it again for the same order reuses the invoice and its number.
+- **Numbers:** `<prefix>/<FY>/<sequence>`, such as `SAMPLE/2627/0001`. At most 16 characters, consecutive, restarting each financial year (April to March, Indian time).
+- **Tax:** prices include GST. A buyer in Uttar Pradesh pays CGST + SGST; other states pay IGST. Shipping is taxed at the main item's rate.
+- **Seller details:** GSTIN, FSSAI number, address, default HSN and number prefix are SiteSetting values loaded by `prisma/seed.ts`. While they are `SAMPLE-` values the PDF and email are marked SAMPLE.
+- **Email:** goes to the buyer, with a copy to `invoiceCopyEmail`, through `getMailer()`, so only to Mailpit and sample addresses.
+- **Try it:** `npm run invoice:sample`, then open http://localhost:8025.
 
 ## Team workflow
 

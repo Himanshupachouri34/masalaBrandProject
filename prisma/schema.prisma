@@ -30,3 +30,33 @@ model FailedPaymentReminder {
   createdAt DateTime  @default(now())
   sentAt    DateTime?
 }
+
+// Task 2.5: GST invoices. One counter row per financial year ("2026-27")
+// holds the last number used; it is bumped in the same transaction that
+// saves the invoice, so numbers are consecutive with no gaps or repeats.
+model InvoiceCounter {
+  financialYear String   @id
+  lastNumber    Int
+  updatedAt     DateTime @updatedAt
+}
+
+// One invoice per order. `document` is a snapshot of everything printed,
+// so a resend shows exactly what was issued. orderRef becomes a relation
+// to Order once task 2.3 adds that model.
+model Invoice {
+  id            String    @id @default(cuid())
+  number        String    @unique
+  orderRef      String    @unique
+  financialYear String
+  sequence      Int
+  issuedAt      DateTime
+  buyerEmail    String?
+  taxablePaise  Int
+  gstPaise      Int
+  totalPaise    Int
+  document      Json
+  emailedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@unique([financialYear, sequence])
+}

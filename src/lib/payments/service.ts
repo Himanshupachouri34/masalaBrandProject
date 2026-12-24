@@ -1,8 +1,8 @@
 import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { routing, type Locale } from "@/i18n/routing";
-import { invoicePaidOrder } from "@/lib/invoice";
-import { invoiceIfPaid, type InvoiceStep } from "@/lib/invoice/from-order";
+import { invoiceConfirmedOrder } from "@/lib/invoice";
+import { invoiceIfPaid, prepaidPayment, type InvoiceStep } from "@/lib/invoice/from-order";
 import {
   remindAboutFailedPayment,
   type FailedPaymentEvent,
@@ -252,8 +252,9 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
       customerName: payment.order.customerName,
       customerEmail: payment.order.customerEmail,
       customerPhone: payment.order.customerPhone,
+      payment: prepaidPayment(result.method ?? payment.method),
     },
-    invoicePaidOrder,
+    invoiceConfirmedOrder,
   );
 
   return {

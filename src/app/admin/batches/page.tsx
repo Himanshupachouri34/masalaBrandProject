@@ -23,6 +23,8 @@ export default function AdminBatchesPage() {
   );
 }
 
+const STATUS_LABELS = { DRAFT: "Draft", READY_TO_SELL: "Ready to sell", FAILED: "Failed, not on sale" } as const;
+
 const dateFormat = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" });
 
 async function BatchList() {
@@ -40,7 +42,8 @@ async function BatchList() {
               {batch.productNameEn} · packed {dateFormat.format(batch.packDate)}
             </span>
             <span className="block text-sm">
-              {batch.status === "READY_TO_SELL" ? "Ready to sell" : "Draft"} ·{" "}
+              {STATUS_LABELS[batch.status]}
+              {batch.status === "FAILED" && batch.failureReason ? `: ${batch.failureReason}` : ""} ·{" "}
               {batch.reportFileName ? "report stored" : "no report yet"}
             </span>
           </Link>

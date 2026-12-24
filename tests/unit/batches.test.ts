@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { isValidBatchCode, normalizeBatchCode } from "@/lib/batches/code";
 import { looksLikePdf } from "@/lib/batches/pdf";
-import { READY_NEEDS_REPORT_MESSAGE, statusProblem } from "@/lib/batches/rules";
+import {
+  canSellBatch,
+  decideStatus,
+  FAILED_NEEDS_REASON_MESSAGE,
+  READY_NEEDS_REPORT_MESSAGE,
+} from "@/lib/batches/rules";
 import { parseBatchCode, parseBatchFields } from "@/lib/batches/schema";
 
 function form(values: Record<string, string>): FormData {
@@ -24,11 +29,12 @@ const validFields = {
   pesticideResult: "WITHIN_LIMITS",
   ethyleneOxideResult: "NOT_DETECTED",
   status: "DRAFT",
+  failureReason: "",
 };
 
 describe("batch codes", () => {
-  it("normalizes what people type", () => {
-    expect(normalizeBatchCode("  sample haldi 2612-01 ")).toBe("SAMPLE-HALDI-2612-01");
+  it("trims and upper-cases what people type", () => {
+    expect(normalizeBatchCode("  sample-haldi-2612-01 ")).toBe("SAMPLE-HALDI-2612-01");
   });
 
   it("accepts URL-safe codes only", () => {
@@ -37,24 +43,88 @@ describe("batch codes", () => {
     expect(isValidBatchCode("SAMPLE--B001")).toBe(false);
     expect(isValidBatchCode("SAMPLE/B001")).toBe(false);
     expect(isValidBatchCode("-SAMPLE")).toBe(false);
+    expect(isValidBatchCode("A".repeat(40))).toBe(true);
     expect(isValidBatchCode("A".repeat(41))).toBe(false);
+    expect(isValidBatchCode("SAMPLE HALDI")).toBe(false);
   });
 
   it("explains a bad code on the admin form", () => {
-    expect(parseBatchCode("sample b001")).toEqual({ ok: true, data: "SAMPLE-B001" });
-    const bad = parseBatchCode("??");
-    expect(bad.ok).toBe(false);
+    expect(parseBatchCode(" sample-b001 ")).toEqual({ ok: true, data: "SAMPLE-B001" });
+    expect(parseBatchCode("??").ok).toBe(false);
+    expect(parseBatchCode("sample b001").ok).toBe(false);
   });
 });
 
+const passing = { pesticideResult: "WITHIN_LIMITS", ethyleneOxideResult: "NOT_DETECTED" } as const;
+
 describe("ready to sell needs a report PDF (3.1 acceptance)", () => {
   it("refuses ready to sell without a report", () => {
-    expect(statusProblem("READY_TO_SELL", false)).toBe(READY_NEEDS_REPORT_MESSAGE);
+    expect(decideStatus({ ...passing, status: "READY_TO_SELL", failureReason: "", hasReportPdf: false })).toEqual({
+      ok: false,
+      field: "status",
+      message: READY_NEEDS_REPORT_MESSAGE,
+    });
   });
 
   it("allows ready to sell with a report, and drafts either way", () => {
-    expect(statusProblem("READY_TO_SELL", true)).toBeNull();
-    expect(statusProblem("DRAFT", false)).toBeNull();
+    expect(decideStatus({ ...passing, status: "READY_TO_SELL", failureReason: "", hasReportPdf: true })).toMatchObject({
+      ok: true,
+      status: "READY_TO_SELL",
+      failureReason: null,
+    });
+    expect(decideStatus({ ...passing, status: "DRAFT", failureReason: "", hasReportPdf: false })).toMatchObject({
+      ok: true,
+      status: "DRAFT",
+    });
+  });
+});
+
+describe("failed lab results (Tech Lead rule)", () => {
+  it("makes a batch with pesticides above limits FAILED, whatever was picked", () => {
+    expect(
+      decideStatus({
+        pesticideResult: "ABOVE_LIMITS",
+        ethyleneOxideResult: "NOT_DETECTED",
+        status: "READY_TO_SELL",
+        failureReason: "",
+        hasReportPdf: true,
+      }),
+    ).toEqual({ ok: true, status: "FAILED", failureReason: "Pesticide residues above FSSAI limits", autoFailed: true });
+  });
+
+  it("keeps the admin's reason, and covers ethylene oxide", () => {
+    expect(
+      decideStatus({
+        pesticideResult: "ABOVE_LIMITS",
+        ethyleneOxideResult: "DETECTED",
+        status: "DRAFT",
+        failureReason: "  Retest booked  ",
+        hasReportPdf: false,
+      }),
+    ).toMatchObject({ status: "FAILED", failureReason: "Retest booked" });
+    expect(
+      decideStatus({
+        pesticideResult: "WITHIN_LIMITS",
+        ethyleneOxideResult: "DETECTED",
+        status: "DRAFT",
+        failureReason: "",
+        hasReportPdf: false,
+      }),
+    ).toMatchObject({ status: "FAILED", failureReason: "Ethylene oxide detected" });
+  });
+
+  it("needs a reason when an admin marks a batch failed by hand", () => {
+    expect(decideStatus({ ...passing, status: "FAILED", failureReason: " ", hasReportPdf: true })).toEqual({
+      ok: false,
+      field: "failureReason",
+      message: FAILED_NEEDS_REASON_MESSAGE,
+    });
+  });
+
+  it("only ready batches can be sold", () => {
+    expect(canSellBatch("READY_TO_SELL")).toBe(true);
+    expect(canSellBatch("FAILED")).toBe(false);
+    expect(canSellBatch("DRAFT")).toBe(false);
   });
 });
 

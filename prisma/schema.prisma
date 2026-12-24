@@ -25,18 +25,22 @@ model SiteSetting {
 // One row per production batch. The batch code is printed on the pack and in
 // its QR code, so it never changes once the batch exists.
 //
-// productSlug/productNameEn/productNameHi stand in for a relation to the
-// Product model, which task F3 adds. When F3 lands, swap them for a
-// productId foreign key.
+// TODO(F3, developer-2): productSlug/productNameEn/productNameHi stand in
+// for a relation to the Product model, which task F3 adds. When F3 lands,
+// migrate them to a productId foreign key.
 //
-// Rule from the plan: a batch without a report PDF can't be marked ready to
-// sell. The app checks it, and the migration adds a database CHECK
-// constraint (Batch_ready_needs_report) so nothing can get round it.
+// Rules (plan and Tech Lead), checked in src/lib/batches/rules.ts and by
+// CHECK constraints in the migration so nothing can get round them:
+// - a batch without a report PDF can't be ready to sell;
+// - pesticide residues above limits or ethylene oxide detected make the
+//   batch FAILED: never on sale, with a reason the admin can see and edit;
+// - a FAILED batch always has a reason.
 // ---------------------------------------------------------------------------
 
 enum BatchStatus {
   DRAFT
   READY_TO_SELL
+  FAILED
 }
 
 enum PesticideResult {
@@ -73,6 +77,7 @@ model Batch {
   reportFileName      String?
   reportUploadedAt    DateTime?
   status              BatchStatus         @default(DRAFT)
+  failureReason       String?
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
 

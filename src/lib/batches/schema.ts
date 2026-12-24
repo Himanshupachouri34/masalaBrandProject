@@ -15,7 +15,7 @@ export const batchCodeField = z
   .string()
   .transform(normalizeBatchCode)
   .refine(isValidBatchCode, {
-    message: `Use ${BATCH_CODE_MIN_LENGTH} to ${BATCH_CODE_MAX_LENGTH} letters, digits and single hyphens, such as SAMPLE-HALDI-2612-01`,
+    message: `Use ${BATCH_CODE_MIN_LENGTH} to ${BATCH_CODE_MAX_LENGTH} letters, digits and single hyphens (no spaces), such as SAMPLE-HALDI-2612-01`,
   });
 
 /** Every editable batch field except the code (fixed once created) and the PDF. */
@@ -37,6 +37,7 @@ export const batchFieldsSchema = z
     pesticideResult: z.enum(PESTICIDE_RESULTS),
     ethyleneOxideResult: z.enum(ETHYLENE_OXIDE_RESULTS),
     status: z.enum(BATCH_STATUSES),
+    failureReason: z.string().trim().max(300, "At most 300 characters"),
   })
   .superRefine((batch, ctx) => {
     if (batch.packDate < batch.grindDate) {
@@ -63,6 +64,7 @@ export const BATCH_FIELD_NAMES = [
   "pesticideResult",
   "ethyleneOxideResult",
   "status",
+  "failureReason",
 ] as const;
 
 export type FieldErrors = Partial<Record<string, string>>;

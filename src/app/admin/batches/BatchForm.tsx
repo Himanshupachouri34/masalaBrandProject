@@ -136,7 +136,15 @@ export function BatchForm({ action, fixedCode, initial, currentReportName, repor
         options={[
           ["DRAFT", "Draft (not public)"],
           ["READY_TO_SELL", "Ready to sell (public, needs the report PDF)"],
+          ["FAILED", "Failed (never on sale)"],
         ]}
+      />
+      <Field
+        name="failureReason"
+        value={value("failureReason")}
+        error={error("failureReason")}
+        label="Reason it failed"
+        hint="Needed for a failed batch. Pesticide residues above limits or ethylene oxide detected always make the batch failed; leave this empty to have the reason written from the results."
       />
 
       <button

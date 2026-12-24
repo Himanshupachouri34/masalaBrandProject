@@ -44,6 +44,7 @@ async function EditBatch({ params, searchParams }: PageProps<"/admin/batches/[co
     pesticideResult: batch.pesticideResult,
     ethyleneOxideResult: batch.ethyleneOxideResult,
     status: batch.status,
+    failureReason: batch.failureReason ?? "",
   };
   const encoded = encodeURIComponent(batch.code);
 
@@ -53,6 +54,16 @@ async function EditBatch({ params, searchParams }: PageProps<"/admin/batches/[co
       {saved === "1" && (
         <p role="status" className="mb-4 rounded-md border border-green-700/40 bg-green-50 p-3 text-green-900">
           Saved.
+        </p>
+      )}
+      {saved === "failed" && (
+        <p role="status" className="mb-4 rounded-md border border-red-700/40 bg-red-50 p-3 text-red-900">
+          Saved as failed, because the lab results fail the batch. It is not on sale.
+        </p>
+      )}
+      {batch.status === "FAILED" && (
+        <p className="mb-4 rounded-md border border-red-700/40 bg-red-50 p-3 text-red-900">
+          <strong>Failed, not on sale:</strong> {batch.failureReason}
         </p>
       )}
       <BatchForm

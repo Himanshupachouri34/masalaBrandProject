@@ -22,6 +22,7 @@ const SAMPLE_SETTINGS: Record<string, string> = {
 // Made-up batches for sample products. The report PDFs are generated below and
 // stamped "SAMPLE, NOT A REAL TEST". SAMPLE-MIRCH-2612-01 is a draft with no
 // report, to show that a batch can't be ready to sell without one.
+// SAMPLE-DHANIYA-2612-01 has failed sample results, so it is FAILED.
 
 type SampleBatch = {
   code: string;
@@ -38,6 +39,7 @@ type SampleBatch = {
   pesticideResult: "NOT_TESTED" | "WITHIN_LIMITS" | "ABOVE_LIMITS";
   ethyleneOxideResult: "NOT_TESTED" | "NOT_DETECTED" | "DETECTED";
   withReport: boolean;
+  failureReason?: string;
 };
 
 const SAMPLE_ORIGIN_EN = "SAMPLE-Hathras, Uttar Pradesh";
@@ -108,6 +110,23 @@ const SAMPLE_BATCHES: SampleBatch[] = [
     ethyleneOxideResult: "NOT_TESTED",
     withReport: false,
   },
+  {
+    code: "SAMPLE-DHANIYA-2612-01",
+    productSlug: "sample-dhaniya",
+    productNameEn: "SAMPLE-Dhaniya (Coriander)",
+    productNameHi: "SAMPLE-धनिया",
+    rawLot: "SAMPLE-LOT-D-0044",
+    supplier: "SAMPLE-Supplier A",
+    originEn: SAMPLE_ORIGIN_EN,
+    originHi: SAMPLE_ORIGIN_HI,
+    grindDate: "2026-12-10",
+    packDate: "2026-12-11",
+    bestBefore: "2027-12-10",
+    pesticideResult: "ABOVE_LIMITS",
+    ethyleneOxideResult: "NOT_DETECTED",
+    withReport: true,
+    failureReason: "SAMPLE-Pesticide residues above FSSAI limits",
+  },
 ];
 
 /** A one-page PDF with a few lines of Helvetica text, built by hand (no PDF library needed). */
@@ -169,7 +188,7 @@ async function main() {
     console.log(`Seeded ${Object.keys(SAMPLE_SETTINGS).length} sample settings.`);
 
     for (const sample of SAMPLE_BATCHES) {
-      const { withReport, grindDate, packDate, bestBefore, ...fields } = sample;
+      const { withReport, failureReason, grindDate, packDate, bestBefore, ...fields } = sample;
       const report = withReport
         ? {
             reportPdf: sampleReport(sample),
@@ -183,7 +202,8 @@ async function main() {
         packDate: sampleDate(packDate),
         bestBefore: sampleDate(bestBefore),
         ...report,
-        status: withReport ? ("READY_TO_SELL" as const) : ("DRAFT" as const),
+        status: failureReason ? ("FAILED" as const) : withReport ? ("READY_TO_SELL" as const) : ("DRAFT" as const),
+        failureReason: failureReason ?? null,
       };
       await prisma.batch.upsert({ where: { code: sample.code }, update: data, create: data });
     }

@@ -6,11 +6,12 @@ import {
   batchHasReport,
   createBatch,
   updateBatch,
+  type BatchSave,
   type ReportUpload,
 } from "@/lib/batches/admin";
 import { looksLikePdf, MAX_REPORT_BYTES } from "@/lib/batches/pdf";
-import { statusProblem } from "@/lib/batches/rules";
-import { parseBatchCode, parseBatchFields, type FieldErrors } from "@/lib/batches/schema";
+import { decideStatus } from "@/lib/batches/rules";
+import { type BatchFields, parseBatchCode, parseBatchFields, type FieldErrors } from "@/lib/batches/schema";
 
 /** values: what was typed, so the form keeps it when React resets the form after an error. */
 export type BatchFormState = { message?: string; fieldErrors?: FieldErrors; values?: Record<string, string> };
@@ -37,12 +38,29 @@ async function readReport(form: FormData): Promise<ReportResult> {
 
 const FIX_BELOW = "Some fields need fixing. See the notes below.";
 
+type Checked = { ok: true; save: BatchSave; autoFailed: boolean } | { ok: false; fieldErrors: FieldErrors };
+
+/** Applies the status rules (src/lib/batches/rules.ts) to valid fields. */
+function checkStatus(fields: BatchFields, hasReportPdf: boolean): Checked {
+  const decision = decideStatus({ ...fields, hasReportPdf });
+  if (!decision.ok) return { ok: false, fieldErrors: { [decision.field]: decision.message } };
+  return {
+    ok: true,
+    save: { ...fields, status: decision.status, failureReason: decision.failureReason },
+    autoFailed: decision.autoFailed,
+  };
+}
+
+function savedUrl(code: string, autoFailed: boolean) {
+  return `/admin/batches/${encodeURIComponent(code)}?saved=${autoFailed ? "failed" : "1"}`;
+}
+
 export async function createBatchAction(_prev: BatchFormState, form: FormData): Promise<BatchFormState> {
   const code = parseBatchCode(form.get("code"));
   const fields = parseBatchFields(form);
   const report = await readReport(form);
 
-  const fieldErrors: FieldErrors = {
+  let fieldErrors: FieldErrors = {
     ...(code.ok ? {} : code.fieldErrors),
     ...(fields.ok ? {} : fields.fieldErrors),
     ...(report.ok ? {} : { reportPdf: report.error }),
@@ -50,16 +68,15 @@ export async function createBatchAction(_prev: BatchFormState, form: FormData): 
   if (code.ok && (await batchCodeExists(code.data))) {
     fieldErrors.code = "A batch with this code already exists";
   }
-  if (fields.ok && report.ok) {
-    const problem = statusProblem(fields.data.status, report.report !== null);
-    if (problem) fieldErrors.status = problem;
-  }
-  if (!code.ok || !fields.ok || !report.ok || Object.keys(fieldErrors).length > 0) {
+  const checked = fields.ok && report.ok ? checkStatus(fields.data, report.report !== null) : null;
+  if (checked && !checked.ok) fieldErrors = { ...fieldErrors, ...checked.fieldErrors };
+
+  if (!code.ok || !report.ok || !checked?.ok || Object.keys(fieldErrors).length > 0) {
     return { message: FIX_BELOW, fieldErrors, values: typedValues(form) };
   }
 
-  await createBatch(code.data, fields.data, report.report);
-  redirect(`/admin/batches/${encodeURIComponent(code.data)}?saved=1`);
+  await createBatch(code.data, checked.save, report.report);
+  redirect(savedUrl(code.data, checked.autoFailed));
 }
 
 export async function updateBatchAction(
@@ -70,19 +87,20 @@ export async function updateBatchAction(
   const fields = parseBatchFields(form);
   const report = await readReport(form);
 
-  const fieldErrors: FieldErrors = {
+  let fieldErrors: FieldErrors = {
     ...(fields.ok ? {} : fields.fieldErrors),
     ...(report.ok ? {} : { reportPdf: report.error }),
   };
-  if (fields.ok && report.ok) {
-    const hasReport = report.report !== null || (await batchHasReport(code));
-    const problem = statusProblem(fields.data.status, hasReport);
-    if (problem) fieldErrors.status = problem;
-  }
-  if (!fields.ok || !report.ok || Object.keys(fieldErrors).length > 0) {
+  const checked =
+    fields.ok && report.ok
+      ? checkStatus(fields.data, report.report !== null || (await batchHasReport(code)))
+      : null;
+  if (checked && !checked.ok) fieldErrors = { ...fieldErrors, ...checked.fieldErrors };
+
+  if (!report.ok || !checked?.ok || Object.keys(fieldErrors).length > 0) {
     return { message: FIX_BELOW, fieldErrors, values: typedValues(form) };
   }
 
-  await updateBatch(code, fields.data, report.report);
-  redirect(`/admin/batches/${encodeURIComponent(code)}?saved=1`);
+  await updateBatch(code, checked.save, report.report);
+  redirect(savedUrl(code, checked.autoFailed));
 }

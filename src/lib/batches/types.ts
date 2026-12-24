@@ -3,7 +3,7 @@
  * this folder run without a database. They match the enums in
  * prisma/schema.prisma.
  */
-export const BATCH_STATUSES = ["DRAFT", "READY_TO_SELL"] as const;
+export const BATCH_STATUSES = ["DRAFT", "READY_TO_SELL", "FAILED"] as const;
 export type BatchStatusValue = (typeof BATCH_STATUSES)[number];
 
 export const PESTICIDE_RESULTS = ["NOT_TESTED", "WITHIN_LIMITS", "ABOVE_LIMITS"] as const;

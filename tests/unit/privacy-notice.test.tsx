@@ -17,9 +17,10 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-const contact = { name: "SAMPLE-Privacy Officer", email: "SAMPLE-privacy@sample.invalid" };
+// The grievance officer from the seed file (task 4.2 decided they are the privacy contact).
+const sampleContact = { name: "SAMPLE-Sample Officer", email: "SAMPLE-grievance@sample.invalid" };
 
-function render(locale: "en" | "hi") {
+function render(locale: "en" | "hi", contact = sampleContact) {
   const messages = locale === "en" ? en : hi;
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={messages}>
@@ -35,8 +36,17 @@ describe("PrivacyNotice", () => {
 
   it.each(["en", "hi"] as const)("names the privacy contact (%s)", (locale) => {
     const html = render(locale);
-    expect(html).toContain("SAMPLE-Privacy Officer");
-    expect(html).toContain('href="mailto:SAMPLE-privacy@sample.invalid"');
+    expect(html).toContain("SAMPLE-Sample Officer");
+    expect(html).toContain("SAMPLE-grievance@sample.invalid");
+  });
+
+  it("shows a sample email as text, never as a mailto: link", () => {
+    expect(render("en")).not.toContain("mailto:");
+  });
+
+  it("links a real email", () => {
+    const html = render("en", { name: "Grievance Officer", email: "grievance@example.com" });
+    expect(html).toContain('href="mailto:grievance@example.com"');
   });
 
   it.each(["en", "hi"] as const)("leaves the marketing box unticked (%s)", (locale) => {

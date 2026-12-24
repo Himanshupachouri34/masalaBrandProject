@@ -17,6 +17,11 @@ export default function AdminHomePage() {
             Shipping and free-shipping threshold
           </Link>
         </li>
+        <li>
+          <Link href="/admin/batches" className="underline">
+            Batches and lab reports
+          </Link>
+        </li>
       </ul>
     </main>
   );

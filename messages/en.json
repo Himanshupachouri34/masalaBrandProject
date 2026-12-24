@@ -174,7 +174,10 @@
     "noLabelPhoto": "Label photo coming soon",
     "labReport": "See this batch's lab report",
     "notFound": "We couldn't find that product.",
-    "loading": "Loading product…"
+    "loading": "Loading product…",
+    "badgeVeg": "Vegetarian",
+    "badgeOrganic": "Certified organic",
+    "badgeGi": "Hathras Hing (GI)"
   },
   "Label": {
     "heading": "Label details",

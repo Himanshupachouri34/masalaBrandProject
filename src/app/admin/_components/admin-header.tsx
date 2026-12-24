@@ -20,6 +20,9 @@ export function AdminHeader() {
         <Link className="underline" href="/admin/batches">
           Batches
         </Link>
+        <Link className="underline" href="/admin/claims">
+          Certificates
+        </Link>
       </nav>
       <form action={signOut}>
         <button type="submit" className="min-h-12 px-3 underline">

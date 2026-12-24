@@ -8,6 +8,7 @@ import { LabelDetails } from "@/components/product/LabelDetails";
 import { PackPicker, type PickerPack } from "@/components/product/PackPicker";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import type { Badge } from "@/lib/catalog/claims";
 import { missingLabelFields } from "@/lib/catalog/label-rules";
 import { getPublishedProduct, type ShopProduct } from "@/lib/catalog/shop";
 import { pricePer100g, savingAgainstMrp } from "@/lib/catalog/pricing";
@@ -50,8 +51,11 @@ async function ProductView({ locale, slug }: { locale: Locale; slug: string }) {
     getTranslations({ locale, namespace: "Product" }),
     getTranslations({ locale, namespace: "Common" }),
   ]);
-  // Never show a product whose label details are incomplete (task 1.2).
-  if (!product || missingLabelFields(product, product.packSizes.length).length > 0) notFound();
+  // Never show a product whose label details are incomplete (task 1.2), or
+  // whose text makes a claim with no valid certificate behind it (1.3).
+  if (!product || product.hasUnbackedClaim || missingLabelFields(product, product.packSizes.length).length > 0) {
+    notFound();
+  }
 
   const hi = locale === "hi";
   const name = hi ? product.nameHi : product.nameEn;
@@ -70,6 +74,7 @@ async function ProductView({ locale, slug }: { locale: Locale; slug: string }) {
         <p className="text-base" lang={hi ? "en" : "hi"}>
           {withoutSamplePrefix(otherName)}
         </p>
+        <Badges badges={product.badges} labels={{ VEG: t("badgeVeg"), ORGANIC_CERTIFIED: t("badgeOrganic"), GI_HATHRAS_HING: t("badgeGi") }} />
         {description ? (
           <p className="mt-2">
             <SampleText value={description} />
@@ -138,6 +143,20 @@ async function ProductView({ locale, slug }: { locale: Locale; slug: string }) {
         </Link>
       </p>
     </>
+  );
+}
+
+/** Factual badges only: each comes from a recorded fact, never free text. */
+function Badges({ badges, labels }: { badges: Badge[]; labels: Record<Badge, string> }) {
+  if (badges.length === 0) return null;
+  return (
+    <ul className="mt-1 flex flex-wrap gap-2" aria-label="Badges">
+      {badges.map((badge) => (
+        <li key={badge} className="rounded-full border border-current/30 px-3 py-1 text-sm">
+          {labels[badge]}
+        </li>
+      ))}
+    </ul>
   );
 }
 

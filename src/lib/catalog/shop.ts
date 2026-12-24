@@ -1,5 +1,13 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getPrisma } from "@/lib/db/prisma";
+import {
+  claimProblems,
+  factualBadges,
+  isApprovalValid,
+  PRODUCT_CLAIM_FIELDS,
+  type Badge,
+  type GuardedClaim,
+} from "./claims";
 import { CATALOG_TAG } from "./tags";
 
 /**
@@ -9,19 +17,49 @@ import { CATALOG_TAG } from "./tags";
  * (or restart npm run dev).
  */
 
-/** A published product with its pack sizes, or null. Drafts never show. */
-export async function getPublishedProduct(slug: string) {
-  "use cache";
-  cacheTag(CATALOG_TAG);
-  cacheLife("minutes");
-
+async function findPublishedProduct(slug: string) {
   return getPrisma().product.findFirst({
     where: { slug, status: "PUBLISHED" },
     include: { packSizes: { orderBy: [{ sortOrder: "asc" }, { grams: "asc" }] } },
   });
 }
 
-export type ShopProduct = NonNullable<Awaited<ReturnType<typeof getPublishedProduct>>>;
+type ProductRow = NonNullable<Awaited<ReturnType<typeof findPublishedProduct>>>;
+
+export type ShopProduct = ProductRow & {
+  /** Badges backed by recorded facts only (task 1.3). */
+  badges: Badge[];
+  /** True when the text makes a claim with no valid record behind it. */
+  hasUnbackedClaim: boolean;
+};
+
+/** A published product with its pack sizes, or null. Drafts never show. */
+export async function getPublishedProduct(slug: string): Promise<ShopProduct | null> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+
+  const product = await findPublishedProduct(slug);
+  if (!product) return null;
+
+  // Worked out inside the cache, so an approval that expires stops counting
+  // within the cache lifetime.
+  const approvals = await getPrisma().claimApproval.findMany({
+    where: { OR: [{ productId: product.id }, { productId: null }] },
+    select: { kind: true, validUntil: true },
+  });
+  const today = new Date();
+  const approved = new Set<GuardedClaim>(
+    approvals.filter((a) => isApprovalValid(a.validUntil, today)).map((a) => a.kind),
+  );
+  const problems = claimProblems({
+    fields: PRODUCT_CLAIM_FIELDS,
+    values: product as unknown as Record<string, string>,
+    approved,
+  });
+
+  return { ...product, badges: factualBadges(product.isVeg, approved), hasUnbackedClaim: problems.length > 0 };
+}
 
 /** Web address names of every published product. */
 export async function listPublishedSlugs(): Promise<string[]> {

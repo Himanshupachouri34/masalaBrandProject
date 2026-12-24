@@ -145,8 +145,9 @@ model Product {
   // Main product photo.
   photoUrl      String @default("")
 
-  packSizes  PackSize[]
-  orderItems OrderItem[]
+  packSizes      PackSize[]
+  orderItems     OrderItem[]
+  claimApprovals ClaimApproval[]
   // For a COMBO product: the masalas it holds (task 2.2).
   comboItems ComboItem[] @relation("ComboItems")
   // For a masala: the combos it's part of.
@@ -200,6 +201,34 @@ model ComboItem {
 
   @@unique([comboId, packSizeId])
   @@index([productId])
+}
+
+// Claims that need proof before the shop may use them (task 1.3). An admin
+// records the certificate or authorised-user status here; until then the
+// claims guard refuses text that makes the claim. A row with no productId
+// covers the whole brand (for example on the Our story page).
+enum ClaimKind {
+  // "Organic", "Jaivik": needs an organic certificate (NPOP or PGS-India).
+  ORGANIC
+  // The "Hathras Hing" GI name: needs GI authorised-user registration.
+  GI_HATHRAS_HING
+}
+
+model ClaimApproval {
+  id         String    @id @default(cuid())
+  kind       ClaimKind
+  productId  String?
+  product    Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  // Certificate or registration number, and who issued it.
+  reference  String
+  issuedBy   String
+  // Empty means it doesn't expire. An expired approval no longer counts.
+  validUntil DateTime? @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId, kind])
 }
 
 // Editable site content: Our story, policy pages and similar.

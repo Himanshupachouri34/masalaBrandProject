@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:hooks": "playwright test --config playwright.hooks.config.ts",
     "speed": "node scripts/speed.mjs",
     "check": "npm run typecheck && npm run lint && npm run test",
     "services:up": "docker compose up -d --wait",

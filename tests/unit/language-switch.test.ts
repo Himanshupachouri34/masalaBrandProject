@@ -8,6 +8,11 @@ describe("language choice is remembered (task 6.3)", () => {
     expect(routing.localeCookie).toMatchObject({ maxAge: 60 * 60 * 24 * 365 });
   });
 
+  it("marks the cookie Secure in production only", () => {
+    const secure = (routing.localeCookie as { secure?: boolean }).secure;
+    expect(secure).toBe(process.env.NODE_ENV === "production");
+  });
+
   it("defaults to English", () => {
     expect(routing.defaultLocale).toBe("en");
   });

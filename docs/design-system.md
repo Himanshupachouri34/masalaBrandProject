@@ -100,8 +100,13 @@ Add content as `FooterSection` children: one column on phones, two from `sm`.
 </SiteFooter>
 ```
 
-**Task 4.2** adds the legal name, addresses, FSSAI licence, contact and
-grievance officer sections; **4.1** adds the policy links (privacy at `/privacy`).
+**Task 4.2** adds the contact, business details and grievance officer
+sections (`FooterBusinessDetails`, inside `<Suspense>` in the layout). They
+come from SiteSetting rows through `getBusinessDetails()` in
+`src/lib/legal/business-details.ts`, and `BusinessDetailList` shows the same
+fields on `/contact`. A sample value carries the Sample tag, and sample phone
+numbers and emails are never made tappable. **4.1** adds the policy links
+(privacy at `/privacy`).
 
 ### `ProductCard` (`src/components/product/product-card.tsx`)
 

@@ -22,6 +22,11 @@ export default function AdminHomePage() {
             Cash on delivery (off by default)
           </Link>
         </li>
+        <li>
+          <Link href="/admin/batches" className="underline">
+            Batches and lab reports
+          </Link>
+        </li>
       </ul>
     </main>
   );

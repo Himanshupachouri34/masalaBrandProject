@@ -29,6 +29,71 @@ model SavedCart {
   expiresAt DateTime
 }
 
+// ---------------------------------------------------------------------------
+// Batches and lab reports (tasks 3.1 to 3.4).
+//
+// One row per production batch. The batch code is printed on the pack and in
+// its QR code, so it never changes once the batch exists.
+//
+// TODO(F3, developer-2): productSlug/productNameEn/productNameHi stand in
+// for a relation to the Product model, which task F3 adds. When F3 lands,
+// migrate them to a productId foreign key.
+//
+// Rules (plan and Tech Lead), checked in src/lib/batches/rules.ts and by
+// CHECK constraints in the migration so nothing can get round them:
+// - a batch without a report PDF can't be ready to sell;
+// - pesticide residues above limits or ethylene oxide detected make the
+//   batch FAILED: never on sale, with a reason the admin can see and edit;
+// - a FAILED batch always has a reason.
+// ---------------------------------------------------------------------------
+
+enum BatchStatus {
+  DRAFT
+  READY_TO_SELL
+  FAILED
+}
+
+enum PesticideResult {
+  NOT_TESTED
+  WITHIN_LIMITS
+  ABOVE_LIMITS
+}
+
+enum EthyleneOxideResult {
+  NOT_TESTED
+  NOT_DETECTED
+  DETECTED
+}
+
+model Batch {
+  id                  String              @id @default(cuid())
+  code                String              @unique
+  productSlug         String
+  productNameEn       String
+  productNameHi       String
+  rawLot              String
+  supplier            String
+  originEn            String
+  originHi            String
+  grindDate           DateTime            @db.Date
+  packDate            DateTime            @db.Date
+  bestBefore          DateTime            @db.Date
+  pesticideResult     PesticideResult     @default(NOT_TESTED)
+  ethyleneOxideResult EthyleneOxideResult @default(NOT_TESTED)
+  // The NABL lab report. Stored in the database for the dummy build so the
+  // site runs with nothing but Docker Compose; production can move it to
+  // file storage.
+  reportPdf           Bytes?
+  reportFileName      String?
+  reportUploadedAt    DateTime?
+  status              BatchStatus         @default(DRAFT)
+  failureReason       String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([productSlug, packDate])
+}
+
 // Task 2.8: one row per order that got a failed-payment reminder. The order
 // id is the primary key, so an order can never get a second reminder.
 // orderId will point at the Order model once task 2.3 adds it.

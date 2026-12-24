@@ -20,6 +20,7 @@ export async function GET(request: Request, ctx: RouteContext<"/admin/batches/[c
     "Content-Type": format === "png" ? "image/png" : "image/svg+xml",
     "Content-Disposition": `${disposition}; filename="${code}-qr.${format}"`,
     "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
   };
 
   const body = format === "png" ? new Blob([new Uint8Array(await batchQrPng(code))]) : await batchQrSvg(code);

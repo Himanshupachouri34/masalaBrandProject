@@ -36,6 +36,9 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   // Used when a line has no HSN of its own (products and their HSN codes
   // arrive with F3).
   invoiceDefaultHsn: "SAMPLE-0910",
+  // GST rate (percent) on shipping and the COD fee, set in one place. SAMPLE
+  // rate, the same 5% as the goods, until an accountant confirms it.
+  invoiceChargesGstRate: "5",
   // Every invoice email is copied here; Mailpit catches it.
   invoiceCopyEmail: "SAMPLE-invoices@sample.invalid",
 };

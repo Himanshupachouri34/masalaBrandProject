@@ -64,7 +64,16 @@ describe("renderInvoicePdf", () => {
       "SGST",
       "Rs. 446.00",
       "Uttar Pradesh (09)",
+      "Paid online (UPI)",
     ]) {
+      expect(raw, text).toContain(hex(text));
+    }
+  });
+
+  it("prints the COD fee line and the amount to collect", async () => {
+    const order = sampleOrder({ payment: { mode: "cod" }, codFeeInclusive: 3900 });
+    const raw = pageText(await renderInvoicePdf(buildInvoice(order, seller, identity)));
+    for (const text of ["Cash on delivery", "Cash on delivery fee", "To collect on delivery (incl. GST)"]) {
       expect(raw, text).toContain(hex(text));
     }
   });

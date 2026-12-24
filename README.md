@@ -196,11 +196,13 @@ Checkout (task 2.4) hands over to payment by calling `startPaymentForCheckout()`
 │   │   ├── admin/           Admin screens (English only)
 │   │   └── api/             API routes
 │   ├── components/
-│   │   ├── layout/          Site header, language switch, footer
+│   │   ├── catalog/         Collection page view
+│   │   ├── layout/          Site header, menu, language switch, footer
 │   │   ├── product/         Product card
 │   │   └── ui/              Button, Sample tag, container, logo
 │   ├── i18n/                Language routing and message loading
 │   ├── lib/
+│   │   ├── collections.ts   Shop collections (menu and /shop pages)
 │   │   ├── courier/         Courier interface and the mock courier
 │   │   ├── db/              Prisma client
 │   │   ├── invoice/         GST invoices: numbering, tax split, PDF, email

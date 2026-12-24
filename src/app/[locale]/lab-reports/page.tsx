@@ -1,7 +1,8 @@
 import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { BatchLookupForm } from "@/components/batches/BatchLookupForm";
+import { SampleTag } from "@/components/ui/sample-tag";
 import { Link } from "@/i18n/navigation";
 import { type Locale, routing } from "@/i18n/routing";
 import { formatBatchDate } from "@/lib/batches/format";
@@ -13,7 +14,7 @@ import { groupReportsByProduct } from "@/lib/batches/reports";
 // product, for the link on each product page.
 export default function LabReportsPage(props: PageProps<"/[locale]/lab-reports">) {
   return (
-    <main className="mx-auto flex w-full max-w-screen-md flex-1 flex-col gap-6 px-4 py-8">
+    <main id="main" className="mx-auto flex w-full max-w-screen-md flex-1 flex-col gap-6 px-4 py-8">
       <Suspense>
         <LabReports {...props} />
       </Suspense>
@@ -24,6 +25,7 @@ export default function LabReportsPage(props: PageProps<"/[locale]/lab-reports">
 async function LabReports({ params, searchParams }: PageProps<"/[locale]/lab-reports">) {
   const { locale: requested } = await params;
   const locale: Locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+  setRequestLocale(locale);
   const { product, invalid } = await searchParams;
   const productSlug = typeof product === "string" && product ? product : undefined;
   const invalidCode = typeof invalid === "string" && invalid ? invalid.slice(0, 60) : undefined;
@@ -33,7 +35,11 @@ async function LabReports({ params, searchParams }: PageProps<"/[locale]/lab-rep
 
   return (
     <>
-      <h1 className="text-2xl font-bold sm:text-3xl">{t("heading")}</h1>
+      <div className="flex flex-col items-start gap-2">
+        {/* The batches and reports listed are sample data in the dummy build. */}
+        <SampleTag />
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("heading")}</h1>
+      </div>
       <p>{t("intro")}</p>
       {invalidCode && (
         <p role="alert" className="rounded-md border border-red-700/40 bg-red-50 p-3 text-red-900">

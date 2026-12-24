@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { SampleText } from "@/components/sample/SampleText";
+import { LabelDetails } from "@/components/product/LabelDetails";
 import { PackPicker, type PickerPack } from "@/components/product/PackPicker";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { missingLabelFields } from "@/lib/catalog/label-rules";
 import { getPublishedProduct, type ShopProduct } from "@/lib/catalog/shop";
 import { pricePer100g, savingAgainstMrp } from "@/lib/catalog/pricing";
 import { isSampleValue, withoutSamplePrefix } from "@/lib/sample";
@@ -48,7 +50,8 @@ async function ProductView({ locale, slug }: { locale: Locale; slug: string }) {
     getTranslations({ locale, namespace: "Product" }),
     getTranslations({ locale, namespace: "Common" }),
   ]);
-  if (!product || product.packSizes.length === 0) notFound();
+  // Never show a product whose label details are incomplete (task 1.2).
+  if (!product || missingLabelFields(product, product.packSizes.length).length > 0) notFound();
 
   const hi = locale === "hi";
   const name = hi ? product.nameHi : product.nameEn;
@@ -107,6 +110,8 @@ async function ProductView({ locale, slug }: { locale: Locale; slug: string }) {
           <p className="rounded-md border border-dashed border-current/30 p-4 text-sm">{t("noLabelPhoto")}</p>
         )}
       </section>
+
+      <LabelDetails product={product} locale={locale} />
 
       {howToUse ? (
         <section className="flex flex-col gap-1">

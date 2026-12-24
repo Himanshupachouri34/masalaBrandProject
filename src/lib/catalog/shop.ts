@@ -4,14 +4,16 @@ import { CATALOG_TAG } from "./tags";
 
 /**
  * Catalogue reads for the shop. Cached and tagged, so admin saves
- * (updateTag(CATALOG_TAG)) show straight away.
+ * (updateTag(CATALOG_TAG)) show straight away. Changes made outside admin,
+ * such as npm run db:seed while the site runs, show within a few minutes
+ * (or restart npm run dev).
  */
 
 /** A published product with its pack sizes, or null. Drafts never show. */
 export async function getPublishedProduct(slug: string) {
   "use cache";
   cacheTag(CATALOG_TAG);
-  cacheLife("hours");
+  cacheLife("minutes");
 
   return getPrisma().product.findFirst({
     where: { slug, status: "PUBLISHED" },
@@ -25,7 +27,7 @@ export type ShopProduct = NonNullable<Awaited<ReturnType<typeof getPublishedProd
 export async function listPublishedSlugs(): Promise<string[]> {
   "use cache";
   cacheTag(CATALOG_TAG);
-  cacheLife("hours");
+  cacheLife("minutes");
 
   const rows = await getPrisma().product.findMany({
     where: { status: "PUBLISHED" },

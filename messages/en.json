@@ -175,5 +175,28 @@
     "labReport": "See this batch's lab report",
     "notFound": "We couldn't find that product.",
     "loading": "Loading product…"
+  },
+  "Label": {
+    "heading": "Label details",
+    "name": "Product name",
+    "ingredients": "Ingredients",
+    "nutrition": "Nutrition information (per 100 g)",
+    "nutrient": "Nutrient",
+    "amount": "Amount",
+    "energy": "Energy",
+    "protein": "Protein",
+    "carbohydrate": "Carbohydrate",
+    "sugars": "Total sugars",
+    "fat": "Total fat",
+    "saturatedFat": "Saturated fat",
+    "sodium": "Sodium",
+    "veg": "Vegetarian",
+    "nonVeg": "Non-vegetarian",
+    "netQuantity": "Net quantity",
+    "mrp": "MRP (incl. of all taxes)",
+    "packedBy": "Manufactured and packed by",
+    "fssai": "FSSAI licence no.",
+    "allergens": "Allergen information",
+    "grams": "{grams} g"
   }
 }

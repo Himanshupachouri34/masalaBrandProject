@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getProductForAdmin } from "@/lib/catalog/admin-repo";
+import { missingLabelFields } from "@/lib/catalog/label-rules";
 import { requireAdmin } from "@/lib/admin/session";
 import { paiseToRupeesInput } from "@/lib/money/parse";
 import { removePackSize, savePackSize } from "../../actions";
@@ -19,6 +20,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
 
   const error = firstParam(query.error);
   const saved = firstParam(query.saved) === "1";
+  const missing = missingLabelFields(product, product.packSizes.length);
 
   return (
     <>
@@ -26,6 +28,16 @@ export default async function EditProductPage({ params, searchParams }: PageProp
       <main className="mx-auto flex w-full max-w-screen-md flex-col gap-6 px-4 py-6">
         <h1 className="text-2xl font-bold">{product.nameEn}</h1>
         <FormNotice error={error} saved={saved} />
+        {missing.length > 0 ? (
+          <div role="note" className="rounded-md border border-amber-700 bg-amber-50 p-3 text-amber-950">
+            <p className="font-semibold">Before this product can be published, fill in:</p>
+            <ul className="mt-1 list-disc pl-6">
+              {missing.map((field) => (
+                <li key={field}>{field}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <Fieldset legend="Pack sizes, prices and stock">
           <p className="text-sm text-neutral-700">

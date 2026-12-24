@@ -27,3 +27,12 @@ test("unknown products show not found", async ({ page }) => {
   await page.goto("/en/products/not-a-product");
   await expect(page.getByText("could not be found")).toBeVisible();
 });
+
+test("label details block shows the pack's label data", async ({ page }) => {
+  await page.goto("/en/products/sample-haldi");
+  const block = page.getByRole("region", { name: "Label details" });
+  await expect(block).toContainText("Ingredients");
+  await expect(block).toContainText("FSSAI licence no.");
+  await expect(block.getByRole("img", { name: "Vegetarian" })).toBeVisible();
+  await expect(block.getByRole("table")).toContainText("Energy");
+});

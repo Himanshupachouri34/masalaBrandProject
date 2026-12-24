@@ -28,6 +28,7 @@
     "checkout": "Go to checkout",
     "fees": {
       "cod": "Cash on delivery fee"
-    }
+    },
+    "linkExpired": "That cart link has expired or doesn't work any more."
   }
 }

@@ -2,8 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import type { CartProblem, CartTotals } from "@/lib/cart/pricing";
-import { removeFromCart, setCartQuantity, useCartLines } from "@/lib/cart/use-cart";
+import type { CartLine, CartProblem, CartTotals } from "@/lib/cart/pricing";
+import { removeFromCart, replaceCart, setCartQuantity, useCartLines } from "@/lib/cart/use-cart";
 import { MAX_LINE_QUANTITY } from "@/lib/cart/lines";
 import { Link } from "@/i18n/navigation";
 import { formatInr } from "@/lib/money/gst";
@@ -13,9 +13,23 @@ import { OrderSummary } from "./order-summary";
 
 type Priced = { key: string; totals: CartTotals } | { key: string; error: true };
 
-export function CartView() {
+/**
+ * `restore`: lines of a saved cart reopened from a link (null when the link
+ * was unknown or expired, undefined when there was no link).
+ */
+export function CartView({ restore }: { restore?: CartLine[] | null }) {
   const t = useTranslations("Cart");
   const locale = useLocale() === "hi" ? "hi" : "en";
+
+  useEffect(() => {
+    if (restore === undefined) return;
+    if (restore) replaceCart(restore);
+    // Drop the token from the address bar so it isn't shared by accident.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("cart");
+    window.history.replaceState(null, "", url);
+  }, [restore]);
+
   const lines = useCartLines();
   const key = JSON.stringify(lines);
   const [priced, setPriced] = useState<Priced | null>(null);
@@ -30,8 +44,14 @@ export function CartView() {
     };
   }, [key]);
 
+  const expiredLink = restore === null ? <p role="status">{t("linkExpired")}</p> : null;
   if (lines.length === 0) {
-    return <p className="text-lg">{t("empty")}</p>;
+    return (
+      <>
+        {expiredLink}
+        <p className="text-lg">{t("empty")}</p>
+      </>
+    );
   }
   if (!priced || priced.key !== key) {
     return <p aria-live="polite">{t("loading")}</p>;
@@ -46,6 +66,7 @@ export function CartView() {
 
   return (
     <div className="flex flex-col gap-4">
+      {expiredLink}
       {totals.sample && (
         <p className="w-fit rounded bg-accent px-2 py-0.5 text-xs font-bold text-white">{t("sampleTag")}</p>
       )}

@@ -57,6 +57,11 @@ export function removeFromCart(skuId: string): void {
   write(withoutItem(current(), skuId));
 }
 
+/** Replaces the whole cart, for a saved cart reopened from a link. */
+export function replaceCart(lines: CartLine[]): void {
+  write(parseCartLines(JSON.stringify(lines)));
+}
+
 export function clearCart(): void {
   write([]);
 }

@@ -1,5 +1,6 @@
 import { getCartCatalog } from "@/lib/catalog/port";
 import { getPrisma } from "@/lib/db/prisma";
+import { createPrismaSavedCartStore, type SavedCartStore } from "./saved-cart";
 import { type CartFee, type CartLine, type CartTotals, priceCart } from "./pricing";
 import { parseShippingSettings, SHIPPING_SETTING_KEYS, type ShippingSettings } from "./settings";
 
@@ -21,4 +22,9 @@ export async function priceCartNow(lines: CartLine[], fees: CartFee[] = []): Pro
     getShippingSettings(),
   ]);
   return priceCart(lines, items, shipping, fees);
+}
+
+/** Server only: saved carts, for links that reopen a cart (see token.ts). */
+export function getSavedCartStore(): SavedCartStore {
+  return createPrismaSavedCartStore(getPrisma());
 }

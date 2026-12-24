@@ -177,3 +177,22 @@ describe("cart stored in the browser", () => {
     expect(withQuantity(lines, "A", 0)).toEqual([]);
   });
 });
+
+describe("cart token for links back to the cart", () => {
+  it("is 32 random bytes, URL-safe, and different every time", async () => {
+    const { newCartToken, looksLikeCartToken } = await import("@/lib/cart");
+    const tokens = new Set(Array.from({ length: 1000 }, () => newCartToken()));
+    expect(tokens.size).toBe(1000);
+    for (const token of tokens) {
+      expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(looksLikeCartToken(token)).toBe(true);
+    }
+  });
+
+  it("rejects anything that isn't a token before any database lookup", async () => {
+    const { looksLikeCartToken } = await import("@/lib/cart");
+    for (const bad of ["SAMPLE-ORDER-1", "42", "", "a".repeat(44), "../../etc", null, 7]) {
+      expect(looksLikeCartToken(bad)).toBe(false);
+    }
+  });
+});

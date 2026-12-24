@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { Paise } from "@/lib/money/gst";
+import { amountMismatchReason, type ExpectedAmount } from "./amount-check";
 import type {
   GatewayOrder,
   GatewayPaymentResult,
@@ -88,10 +89,23 @@ export class MockGateway implements PaymentGateway {
     };
   }
 
-  async getOrderPayment(providerOrderId: string): Promise<GatewayPaymentResult> {
-    const payment = orders().get(providerOrderId)?.payment;
-    if (!payment) {
+  async getOrderPayment(providerOrderId: string, expected: ExpectedAmount): Promise<GatewayPaymentResult> {
+    const order = orders().get(providerOrderId);
+    const payment = order?.payment;
+    if (!order || !payment) {
       return { status: "pending", providerPaymentId: null, method: null, failureReason: null };
+    }
+    if (payment.status !== "failed") {
+      const mismatch = amountMismatchReason({ amountPaise: order.amountPaise, currency: "INR" }, expected);
+      if (mismatch) {
+        console.error(`Mock payment ${payment.id} on ${providerOrderId} does not match the order: ${mismatch}`);
+        return {
+          status: "failed",
+          providerPaymentId: payment.id,
+          method: payment.method,
+          failureReason: mismatch,
+        };
+      }
     }
     return {
       status: payment.status,

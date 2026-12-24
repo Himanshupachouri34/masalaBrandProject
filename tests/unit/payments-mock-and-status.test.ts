@@ -7,12 +7,14 @@ import {
   orderReference,
 } from "@/lib/payments/status";
 
+const inr = (amountPaise: number) => ({ amountPaise, currency: "INR" as const });
+
 describe("MockGateway", () => {
   it("is pending until the tester picks an outcome", async () => {
     const gateway = new MockGateway();
     const order = await gateway.createOrder({ amountPaise: 14900, receipt: "ORD-000001" });
     expect(order.providerOrderId).toMatch(/^order_mock_/);
-    expect((await gateway.getOrderPayment(order.providerOrderId)).status).toBe("pending");
+    expect((await gateway.getOrderPayment(order.providerOrderId, inr(14900))).status).toBe("pending");
   });
 
   it.each(["upi_intent", "upi_qr", "card", "netbanking"] as const)(
@@ -22,12 +24,12 @@ describe("MockGateway", () => {
       const { providerOrderId } = await gateway.createOrder({ amountPaise: 14900, receipt: "r" });
       await gateway.simulate(providerOrderId, method, "success");
 
-      const paid = await gateway.getOrderPayment(providerOrderId);
+      const paid = await gateway.getOrderPayment(providerOrderId, inr(14900));
       expect(paid).toMatchObject({ status: "captured", method, failureReason: null });
 
       const refund = await gateway.refund(paid.providerPaymentId!, 14900);
       expect(refund.providerRefundId).toMatch(/^rfnd_mock_/);
-      expect((await gateway.getOrderPayment(providerOrderId)).status).toBe("refunded");
+      expect((await gateway.getOrderPayment(providerOrderId, inr(14900))).status).toBe("refunded");
     },
   );
 
@@ -35,7 +37,7 @@ describe("MockGateway", () => {
     const gateway = new MockGateway();
     const { providerOrderId } = await gateway.createOrder({ amountPaise: 500, receipt: "r" });
     await gateway.simulate(providerOrderId, "card", "failure");
-    const result = await gateway.getOrderPayment(providerOrderId);
+    const result = await gateway.getOrderPayment(providerOrderId, inr(500));
     expect(result.status).toBe("failed");
     expect(result.failureReason).toMatch(/^SAMPLE-/);
   });
@@ -45,14 +47,23 @@ describe("MockGateway", () => {
     const { providerOrderId } = await gateway.createOrder({ amountPaise: 500, receipt: "r" });
     await gateway.simulate(providerOrderId, "upi_qr", "success");
     await gateway.simulate(providerOrderId, "upi_qr", "failure");
-    expect((await gateway.getOrderPayment(providerOrderId)).status).toBe("captured");
+    expect((await gateway.getOrderPayment(providerOrderId, inr(500))).status).toBe("captured");
+  });
+
+  it("does not count a payment for a different amount", async () => {
+    const gateway = new MockGateway();
+    const { providerOrderId } = await gateway.createOrder({ amountPaise: 500, receipt: "r" });
+    await gateway.simulate(providerOrderId, "upi_intent", "success");
+    const result = await gateway.getOrderPayment(providerOrderId, inr(14900));
+    expect(result.status).toBe("failed");
+    expect(result.failureReason).toBe("Paid ₹5.00, but the order is for ₹149.00");
   });
 
   it("refuses part refunds", async () => {
     const gateway = new MockGateway();
     const { providerOrderId } = await gateway.createOrder({ amountPaise: 500, receipt: "r" });
     await gateway.simulate(providerOrderId, "card", "success");
-    const { providerPaymentId } = await gateway.getOrderPayment(providerOrderId);
+    const { providerPaymentId } = await gateway.getOrderPayment(providerOrderId, inr(500));
     await expect(gateway.refund(providerPaymentId!, 100)).rejects.toThrow(/full refunds/);
   });
 });

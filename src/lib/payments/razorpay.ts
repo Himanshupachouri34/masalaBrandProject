@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Paise } from "@/lib/money/gst";
+import { amountMismatchReason, type ExpectedAmount } from "./amount-check";
 import type {
   GatewayOrder,
   GatewayPaymentResult,
@@ -142,7 +143,7 @@ export class RazorpayGateway implements PaymentGateway {
     return { providerOrderId: order.id, amountPaise: order.amount, currency: "INR" };
   }
 
-  async getOrderPayment(providerOrderId: string): Promise<GatewayPaymentResult> {
+  async getOrderPayment(providerOrderId: string, expected: ExpectedAmount): Promise<GatewayPaymentResult> {
     const { items } = await this.call<{ items: RazorpayPayment[] }>(
       "GET",
       `/orders/${encodeURIComponent(providerOrderId)}/payments`,
@@ -154,6 +155,22 @@ export class RazorpayGateway implements PaymentGateway {
       items.find((p) => p.status === "refunded") ??
       items.find((p) => p.status === "authorized");
     if (done) {
+      const mismatch = amountMismatchReason(
+        { amountPaise: done.amount, currency: done.currency },
+        expected,
+      );
+      if (mismatch) {
+        // Never mark an order paid (or capture) for the wrong amount.
+        console.error(
+          `Razorpay payment ${done.id} on ${providerOrderId} does not match the order: ${mismatch}`,
+        );
+        return {
+          status: "failed",
+          providerPaymentId: done.id,
+          method: mapRazorpayMethod(done),
+          failureReason: mismatch,
+        };
+      }
       if (done.status === "authorized") {
         // Accounts without auto-capture leave payments authorized; capture
         // them so the money (test money) is actually taken.

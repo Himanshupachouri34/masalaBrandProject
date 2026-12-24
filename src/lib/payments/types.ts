@@ -7,6 +7,9 @@
  * Money is always whole paise (see src/lib/money/gst.ts).
  */
 import type { Paise } from "@/lib/money/gst";
+import type { ExpectedAmount } from "./amount-check";
+
+export type { ExpectedAmount } from "./amount-check";
 
 export type PaymentProvider = "mock" | "razorpay";
 
@@ -49,9 +52,11 @@ export interface PaymentGateway {
 
   /**
    * Asks the gateway how the order's payment went. Checkout always calls this
-   * on the server instead of trusting what the browser reports.
+   * on the server instead of trusting what the browser reports. A payment
+   * whose amount or currency differs from `expected` is reported as failed
+   * (and never captured).
    */
-  getOrderPayment(providerOrderId: string): Promise<GatewayPaymentResult>;
+  getOrderPayment(providerOrderId: string, expected: ExpectedAmount): Promise<GatewayPaymentResult>;
 
   /** Refunds a captured payment in full. */
   refund(providerPaymentId: string, amountPaise: Paise): Promise<GatewayRefund>;

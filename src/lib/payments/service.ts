@@ -131,7 +131,10 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
     }
   }
 
-  const result = await getPaymentGateway().getOrderPayment(payment.providerOrderId);
+  const result = await getPaymentGateway().getOrderPayment(payment.providerOrderId, {
+    amountPaise: payment.amountPaise,
+    currency: "INR",
+  });
   const change = applyGatewayResult(
     { order: payment.order.status, payment: payment.status },
     result,

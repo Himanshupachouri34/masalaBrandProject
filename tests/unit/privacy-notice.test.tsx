@@ -51,6 +51,13 @@ describe("PrivacyNotice", () => {
     expect(render("en")).toContain("Draft text: needs legal review before launch");
   });
 
+  it("marks every Hindi notice string as SAMPLE placeholder text", () => {
+    const values = [...Object.values(hi.PrivacyNotice), ...Object.values(hi.PrivacyNoticePreview)];
+    for (const value of values) {
+      expect(value.startsWith("SAMPLE-")).toBe(true);
+    }
+  });
+
   it("has the same notice keys in English and Hindi", () => {
     expect(Object.keys(hi.PrivacyNotice).sort()).toEqual(Object.keys(en.PrivacyNotice).sort());
     expect(Object.keys(hi.PrivacyNoticePreview).sort()).toEqual(

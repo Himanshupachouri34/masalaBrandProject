@@ -28,5 +28,30 @@
   "PrivacyNoticePreview": {
     "title": "Privacy notice preview",
     "note": "Preview of the notice that checkout will show. Sample contact and draft text only."
+  },
+  "Tracking": {
+    "title": "Track your order",
+    "intro": "Enter your order number and the phone number you gave at checkout. No login needed.",
+    "sampleNote": "Sample: this dummy build has sample orders SAMPLE-ORD-1001 to SAMPLE-ORD-1006. The phone for each is 000000000 plus the order's last digit, for example 0000000003 for SAMPLE-ORD-1003.",
+    "orderNumber": "Order number",
+    "orderNumberHint": "For example SAMPLE-ORD-1003",
+    "phone": "Phone number",
+    "phoneHint": "10-digit mobile number",
+    "submit": "Track order",
+    "checking": "Checking…",
+    "notFound": "We couldn't find an order with that number and phone. Check both and try again, or message us on WhatsApp.",
+    "invalid": "Please enter your order number and a 10-digit phone number.",
+    "tooMany": "Too many tries. Please wait {minutes, plural, one {# minute} other {# minutes}} and try again, or message us on WhatsApp.",
+    "statusHeading": "Order {orderNumber}:",
+    "courier": "Sent with {courier}, tracking number {awb}.",
+    "courierLink": "Open the courier's tracking page",
+    "stage": {
+      "placed": "Placed",
+      "packed": "Packed",
+      "shipped": "Shipped",
+      "out_for_delivery": "Out for delivery",
+      "delivered": "Delivered",
+      "returned": "Returned to us"
+    }
   }
 }

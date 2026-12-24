@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { guardMailer, isSampleAddress, UnsafeEmailError } from "@/lib/mail/guard";
 import { createSmtpMailer } from "@/lib/mail";
+import { failedPaymentReminderEvent } from "@/lib/payments/service";
 import type { Mailer, MailMessage } from "@/lib/mail/types";
 import {
   buildCartLink,
@@ -247,5 +248,36 @@ describe("email safety rails", () => {
     expect(() =>
       createSmtpMailer({ host: "localhost", port: 1025, from: "x@sample.invalid" }),
     ).not.toThrow();
+  });
+});
+
+describe("payment failure to reminder (2.3 to 2.8)", () => {
+  const order = {
+    id: "cmj4x0sample0internal0id",
+    number: 1,
+    customerEmail: "SAMPLE-asha@sample.invalid",
+    customerName: "SAMPLE-Asha",
+    cartToken: "SAMPLE-cart-token-abc",
+    amountPaise: 34900,
+    locale: "hi",
+  };
+
+  it("passes the order number the customer sees", () => {
+    const reminderEvent = failedPaymentReminderEvent(order);
+    expect(reminderEvent.orderId).toBe("cmj4x0sample0internal0id");
+    expect(reminderEvent.orderNumber).toBe("ORD-000001");
+    expect(reminderEvent.locale).toBe("hi");
+  });
+
+  it("puts the order number, not the internal id, in the email subject", async () => {
+    const mailer = catcher();
+    await sendFailedPaymentReminder(failedPaymentReminderEvent({ ...order, locale: "en" }), {
+      store: memoryStore(),
+      mailer,
+      siteUrl: SITE,
+    });
+    const [mail] = mailer.sent;
+    expect(mail.subject).toContain("ORD-000001");
+    expect(mail.subject).not.toContain("cmj4x0sample0internal0id");
   });
 });

@@ -48,6 +48,22 @@ const schema = z.object({
   // goes from booked to delivered in about four steps. 0 jumps straight
   // to the last status.
   MOCK_COURIER_STEP_MINUTES: z.coerce.number().min(0).default(2),
+
+  // Admin sign-in for the dummy build: one shared password, and a secret
+  // that signs the admin session cookie. Local values only. Optional so an
+  // older .env still starts the shop; admin sign-in stays off until both
+  // are set.
+  ADMIN_PASSWORD: z
+    .string()
+    .min(8, "ADMIN_PASSWORD must be at least 8 characters")
+    .optional(),
+  ADMIN_SESSION_SECRET: z
+    .string()
+    .min(32, "ADMIN_SESSION_SECRET must be at least 32 characters")
+    .optional(),
+
+  // Folder for photos uploaded in admin. Git-ignored.
+  UPLOAD_DIR: z.string().default("uploads"),
 })
   .superRefine((env, ctx) => {
     if (env.PAYMENT_PROVIDER === "razorpay" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {

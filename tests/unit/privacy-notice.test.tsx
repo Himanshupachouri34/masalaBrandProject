@@ -62,7 +62,7 @@ describe("PrivacyNotice", () => {
   });
 
   it("marks every Hindi notice string as SAMPLE placeholder text", () => {
-    const values = [...Object.values(hi.PrivacyNotice), ...Object.values(hi.PrivacyNoticePreview)];
+    const values = Object.values(hi.PrivacyNotice);
     for (const value of values) {
       expect(value.startsWith("SAMPLE-")).toBe(true);
     }
@@ -70,8 +70,5 @@ describe("PrivacyNotice", () => {
 
   it("has the same notice keys in English and Hindi", () => {
     expect(Object.keys(hi.PrivacyNotice).sort()).toEqual(Object.keys(en.PrivacyNotice).sort());
-    expect(Object.keys(hi.PrivacyNoticePreview).sort()).toEqual(
-      Object.keys(en.PrivacyNoticePreview).sort(),
-    );
   });
 });

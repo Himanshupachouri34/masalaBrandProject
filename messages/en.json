@@ -64,10 +64,6 @@
     "marketingLabel": "Send me occasional offers and news. I can unsubscribe at any time.",
     "marketingHint": "Optional. Your order goes through whether or not you tick this box."
   },
-  "PrivacyNoticePreview": {
-    "title": "Privacy notice preview",
-    "note": "Preview of the notice that checkout will show. Sample contact and draft text only."
-  },
   "WhatsApp": {
     "label": "Chat on WhatsApp",
     "ariaLabel": "Chat with us on WhatsApp (opens WhatsApp)",
@@ -225,5 +221,44 @@
     },
     "linkExpired": "That cart link has expired or doesn't work any more.",
     "gstIncluded": "Includes GST of {amount} ({rate}% on items, shipping and fees)."
+  },
+  "Checkout": {
+    "title": "Checkout",
+    "noSignUp": "No account needed. We use your phone and email only for this order.",
+    "optional": "(optional)",
+    "loading": "Working out your total…",
+    "emptyCart": "Your cart is empty.",
+    "backToCart": "Back to cart",
+    "fields": {
+      "pincode": "Pincode",
+      "name": "Full name",
+      "phone": "Mobile number",
+      "email": "Email (for your invoice)",
+      "addressLine1": "House, street and area",
+      "addressLine2": "Landmark",
+      "city": "City or town",
+      "state": "State"
+    },
+    "errors": {
+      "pincode": "Enter a 6-digit pincode.",
+      "name": "Enter your name.",
+      "phone": "Enter a 10-digit mobile number.",
+      "email": "Enter an email address, such as name@example.com.",
+      "addressLine1": "Enter your house, street and area.",
+      "addressLine2": "Keep the landmark under 200 characters.",
+      "city": "Enter your city or town.",
+      "state": "Enter your state."
+    },
+    "deliveryRange": "We deliver here. Expected between {from} and {to}.",
+    "unserviceable": "Sorry, we can't deliver to this pincode yet. Nothing has been charged.",
+    "pay": "Pay {total}",
+    "notices": {
+      "total_changed": "The total has changed to {total}. Please check it and tap Pay again. Nothing has been charged.",
+      "unserviceable": "Sorry, we can't deliver to this pincode yet. Nothing has been charged.",
+      "cannot_checkout": "Something in your cart can't be bought now. Please go back to your cart.",
+      "payment_not_ready": "Your details are fine. Payment isn't switched on in this dummy build yet, so nothing has been charged.",
+      "error": "Something went wrong. Nothing has been charged. Please try again.",
+      "out_of_stock": "Sorry, something in your cart has just sold out. Nothing has been charged. Please check your cart."
+    }
   }
 }

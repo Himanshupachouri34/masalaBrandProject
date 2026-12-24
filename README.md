@@ -69,7 +69,7 @@ Open:
 - **Orders and test payments:** http://localhost:3000/admin/orders
 - **Health check:** http://localhost:3000/api/health (shows whether the database is reachable)
 - **Email inbox (Mailpit):** http://localhost:8025
-- **Checkout privacy notice preview:** http://localhost:3000/en/preview/privacy-notice (until checkout, task 2.4, shows the notice)
+- **Checkout:** http://localhost:3000/en/checkout (shows the privacy notice from 4.3 above Pay)
 
 ### Day to day
 

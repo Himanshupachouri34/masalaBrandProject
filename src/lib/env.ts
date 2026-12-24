@@ -12,6 +12,10 @@ const schema = z.object({
   // laptop's local network address to scan from a phone on the same Wi-Fi.
   QR_BASE_URL: z.url().default("http://localhost:3000"),
 
+  // Base address of the shop, used for links in emails (e.g. the cart link
+  // in the failed-payment reminder).
+  SITE_URL: z.url().default("http://localhost:3000"),
+
   // Mailpit (local mail catcher) from docker compose.
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
@@ -26,9 +30,24 @@ const schema = z.object({
     .default(""),
   RAZORPAY_KEY_SECRET: z.string().default(""),
 
+  // Which payment gateway checkout uses (task 2.3).
+  // "mock": a local stand-in that needs no account or keys (the default).
+  // "razorpay": Razorpay test mode, using the test keys above.
+  PAYMENT_PROVIDER: z.enum(["mock", "razorpay"]).default("mock"),
+
   // Courier provider. Only "mock" exists for now.
   COURIER_PROVIDER: z.enum(["mock"]).default("mock"),
-});
+})
+  .superRefine((env, ctx) => {
+    if (env.PAYMENT_PROVIDER === "razorpay" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["PAYMENT_PROVIDER"],
+        message:
+          'PAYMENT_PROVIDER="razorpay" needs RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (test keys). Use "mock" to run without keys',
+      });
+    }
+  });
 
 export type Env = z.infer<typeof schema>;
 

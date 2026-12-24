@@ -31,6 +31,11 @@ const schema = z.object({
     .default(""),
   RAZORPAY_KEY_SECRET: z.string().default(""),
 
+  // Which payment gateway checkout uses (task 2.3).
+  // "mock": a local stand-in that needs no account or keys (the default).
+  // "razorpay": Razorpay test mode, using the test keys above.
+  PAYMENT_PROVIDER: z.enum(["mock", "razorpay"]).default("mock"),
+
   // Courier provider. Only "mock" exists for now.
   COURIER_PROVIDER: z.enum(["mock"]).default("mock"),
 
@@ -38,7 +43,17 @@ const schema = z.object({
   // goes from booked to delivered in about four steps. 0 jumps straight
   // to the last status.
   MOCK_COURIER_STEP_MINUTES: z.coerce.number().min(0).default(2),
-});
+})
+  .superRefine((env, ctx) => {
+    if (env.PAYMENT_PROVIDER === "razorpay" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["PAYMENT_PROVIDER"],
+        message:
+          'PAYMENT_PROVIDER="razorpay" needs RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (test keys). Use "mock" to run without keys',
+      });
+    }
+  });
 
 export type Env = z.infer<typeof schema>;
 

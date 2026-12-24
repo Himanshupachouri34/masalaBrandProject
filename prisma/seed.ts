@@ -18,6 +18,9 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   whatsappNumber: "SAMPLE-919000000000",
   // Default amount for "Create a test order" in /admin/orders (₹149.00).
   "SAMPLE-testOrderAmountPaise": "14900",
+  // Named in the checkout privacy notice (task 4.3).
+  privacyContactName: "SAMPLE-Privacy Officer",
+  privacyContactEmail: "SAMPLE-privacy@sample.invalid",
 };
 
 // Three sample orders, so /admin/orders shows a paid, a failed and a

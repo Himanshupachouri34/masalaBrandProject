@@ -15,7 +15,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
 const SAMPLE_SETTINGS: Record<string, string> = {
   brandName: "SAMPLE-Masala Co.",
   supportEmail: "SAMPLE-support@sample.invalid",
-  whatsappNumber: "SAMPLE-919000000000",
+  whatsappNumber: "SAMPLE-910000000000",
   // Default amount for "Create a test order" in /admin/orders (₹149.00).
   "SAMPLE-testOrderAmountPaise": "14900",
 

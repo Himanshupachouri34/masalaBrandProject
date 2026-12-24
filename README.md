@@ -64,7 +64,7 @@ npm run setup
 Open:
 
 - **Shop:** http://localhost:3000 (goes to `/en`; Hindi is at http://localhost:3000/hi)
-- **Admin:** http://localhost:3000/admin (placeholder until task F3)
+- **Admin:** http://localhost:3000/admin (sign in with `ADMIN_PASSWORD` from your `.env`; the sample password is `SAMPLE-admin-password`)
 - **Orders and test payments:** http://localhost:3000/admin/orders
 - **Health check:** http://localhost:3000/api/health (shows whether the database is reachable)
 - **Email inbox (Mailpit):** http://localhost:8025
@@ -128,6 +128,9 @@ All settings live in `.env`, which is **never committed** (this repo is public).
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |
 | `COURIER_PROVIDER` | `mock` (the only option in the dummy build) |
 | `MOCK_COURIER_STEP_MINUTES` | Mock courier only: minutes between tracking events (default 2). `0` jumps straight to the last status |
+| `ADMIN_PASSWORD` | Password for the admin screens. Admin sign-in stays off until this and `ADMIN_SESSION_SECRET` are set. If your `.env` is older than task F3, copy both lines from `.env.example` |
+| `ADMIN_SESSION_SECRET` | Signs the admin session cookie. At least 32 characters |
+| `UPLOAD_DIR` | Folder for photos uploaded in admin (git-ignored), served at `/api/media/<name>` |
 
 ### Mock courier
 
@@ -175,19 +178,22 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 ├── src/
 │   ├── app/
 │   │   ├── [locale]/        Shop pages, under /en and /hi (design preview at /en/design-system)
-│   │   ├── admin/           Admin screens (English only)
-│   │   └── api/             API routes
+│   │   ├── admin/           Admin screens (English only): products, pack sizes, pages, orders
+│   │   └── api/             API routes (health check, uploaded photos)
 │   ├── components/
 │   │   ├── layout/          Site header, language switch, footer
 │   │   ├── product/         Product card
 │   │   └── ui/              Button, Sample tag, container, logo
 │   ├── i18n/                Language routing and message loading
 │   ├── lib/
+│   │   ├── admin/           Admin sign-in (signed session cookie)
+│   │   ├── catalog/         Product and page reads, writes and form rules
 │   │   ├── courier/         Courier interface and the mock courier
 │   │   ├── db/              Prisma client
 │   │   ├── invoice/         GST invoices: numbering, tax split, PDF, email
 │   │   ├── mail/            Mailer (Mailpit only) and its sample-address guard
-│   │   ├── money/           Paise maths and GST
+│   │   ├── media/           Photo uploads (JPEG, PNG, WebP up to 5 MB)
+│   │   ├── money/           Paise maths, GST and rupee input
 │   │   ├── payments/        Payment gateways (mock, Razorpay test mode) and checkout steps
 │   │   ├── reminders/       Failed-payment reminder email
 │   │   ├── env.ts           Reads and checks settings
@@ -209,6 +215,8 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 - **Settings through `getEnv()`:** don't read `process.env` directly in app code.
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
 - **Payments behind the interface:** code talks to `getPaymentGateway()` and `src/lib/payments/service.ts`, never to Razorpay directly. The server always asks the gateway how a payment went; it never trusts the browser's word alone.
+- **Admin actions check the session:** every admin page and Server Action calls `requireAdmin()` first, because Server Actions can be called by a direct POST.
+- **Orders copy product details:** an `OrderItem` keeps the name, SKU, grams, price and GST at the time of the order, so old orders still read correctly after a product changes.
 - **Email through `getMailer()`:** never create a mail transport directly. It only sends to Mailpit, and only to sample addresses: the part before the @ starts with `SAMPLE-` and the domain ends in `.invalid` (for example `SAMPLE-asha@sample.invalid`). Use addresses like that when you test checkout.
 
 ## GST invoices

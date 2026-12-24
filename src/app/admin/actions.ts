@@ -3,9 +3,11 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  addClaimApproval,
   addPackSize,
   createContentPage,
   createProduct,
+  deleteClaimApproval,
   deletePackSize,
   updateContentPage,
   updatePackSize,
@@ -13,6 +15,7 @@ import {
 } from "@/lib/catalog/admin-repo";
 import { CATALOG_TAG, CONTENT_TAG } from "@/lib/catalog/tags";
 import {
+  claimApprovalInputSchema,
   contentPageInputSchema,
   firstIssue,
   formToObject,
@@ -136,4 +139,32 @@ export async function saveContentPage(form: FormData): Promise<void> {
 
   updateTag(CONTENT_TAG);
   back(`/admin/content/${result.id}`, { saved: "1" });
+}
+
+/** Records an organic certificate or GI authorised-user status (1.3). */
+export async function saveClaimApproval(form: FormData): Promise<void> {
+  await requireAdmin();
+  const productId = stringField(form, "productId") || null;
+  const formPath = productId ? `/admin/products/${productId}` : "/admin/claims";
+
+  const parsed = claimApprovalInputSchema.safeParse(formToObject(form));
+  if (!parsed.success) back(formPath, { error: firstIssue(parsed.error) });
+
+  const result = await addClaimApproval(productId, parsed.data);
+  if (!result.ok) back(formPath, { error: result.error });
+
+  updateTag(CATALOG_TAG);
+  back(formPath, { saved: "1" });
+}
+
+export async function removeClaimApproval(form: FormData): Promise<void> {
+  await requireAdmin();
+  const productId = stringField(form, "productId") || null;
+  const formPath = productId ? `/admin/products/${productId}` : "/admin/claims";
+
+  const result = await deleteClaimApproval(stringField(form, "approvalId"), productId);
+  if (!result.ok) back(formPath, { error: result.error });
+
+  updateTag(CATALOG_TAG);
+  back(formPath, { saved: "1" });
 }

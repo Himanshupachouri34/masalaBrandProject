@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { paiseToRupeesInput } from "@/lib/money/parse";
 import { removePackSize, savePackSize } from "../../actions";
 import { AdminHeader } from "../../_components/admin-header";
+import { ClaimApprovals } from "../../_components/claim-approvals";
 import { Fieldset, firstParam, FormNotice, SubmitButton, TextField } from "../../_components/fields";
 import { ProductForm } from "../../_components/product-form";
 
@@ -70,6 +71,8 @@ export default async function EditProductPage({ params, searchParams }: PageProp
             <SubmitButton variant="plain">Add pack size</SubmitButton>
           </form>
         </Fieldset>
+
+        <ClaimApprovals approvals={product.claimApprovals} productId={product.id} />
 
         <ProductForm product={product} />
       </main>

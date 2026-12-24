@@ -125,6 +125,22 @@ export const contentPageInputSchema = z.object({
 
 export type ContentPageInput = z.infer<typeof contentPageInputSchema>;
 
+export const claimApprovalInputSchema = z.object({
+  kind: z.enum(["ORGANIC", "GI_HATHRAS_HING"]),
+  reference: requiredText("Certificate or registration number", 100),
+  issuedBy: requiredText("Issued by", 200),
+  validUntil: z
+    .string()
+    .trim()
+    .default("")
+    .refine((v) => v === "" || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))), {
+      message: "Valid until must be a date, or empty if it doesn't expire",
+    })
+    .transform((v) => (v === "" ? null : new Date(`${v}T00:00:00Z`))),
+});
+
+export type ClaimApprovalInput = z.infer<typeof claimApprovalInputSchema>;
+
 /** FormData → plain object of strings, for the schemas above. */
 export function formToObject(form: FormData): Record<string, string> {
   const out: Record<string, string> = {};

@@ -217,6 +217,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
 - **Payments behind the interface:** code talks to `getPaymentGateway()` and `src/lib/payments/service.ts`, never to Razorpay directly. The server always asks the gateway how a payment went; it never trusts the browser's word alone.
 - **Admin actions check the session:** every admin page and Server Action calls `requireAdmin()` first, because Server Actions can be called by a direct POST.
+- **Claims guard:** product and page text can't say "organic" or "Jaivik", or use the "Hathras Hing" GI name, until admin records the certificate under Certificates. Health claims are never allowed. Rules and word lists: `src/lib/catalog/claims.ts`. Badges come only from recorded facts.
 - **Orders copy product details:** an `OrderItem` keeps the name, SKU, grams, price and GST at the time of the order, so old orders still read correctly after a product changes.
 - **Email through `getMailer()`:** never create a mail transport directly. It only sends to Mailpit, and only to sample addresses: the part before the @ starts with `SAMPLE-` and the domain ends in `.invalid` (for example `SAMPLE-asha@sample.invalid`). Use addresses like that when you test checkout.
 

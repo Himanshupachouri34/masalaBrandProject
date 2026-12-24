@@ -17,6 +17,11 @@ import hi from "../../../messages/hi.json";
 export interface FailedPaymentEvent {
   /** The order whose payment failed. One reminder per order, ever. */
   orderId: string;
+  /**
+   * The order number the customer sees, e.g. ORD-000001. Shown in the email
+   * in place of the internal id. Falls back to `orderId` if not given.
+   */
+  orderNumber?: string | null;
   /** Where to send the reminder. Without one, no reminder is sent. */
   customerEmail: string | null;
   customerName?: string | null;
@@ -44,7 +49,11 @@ export interface ReminderStore {
 export type ReminderResult =
   | { status: "sent"; messageId: string; cartLink: string }
   | { status: "already-sent" }
-  | { status: "no-email" };
+  | { status: "no-email" }
+  /** The order was paid (or refunded) before the reminder went out. */
+  | { status: "order-paid" }
+  /** Waiting for the delay to pass; the send happens later. */
+  | { status: "scheduled"; sendAt: Date };
 
 export interface ReminderDeps {
   store: ReminderStore;
@@ -73,7 +82,10 @@ function escapeHtml(value: string): string {
 
 /** Builds the reminder email (subject, plain text and HTML). */
 export function renderFailedPaymentEmail(
-  event: Pick<FailedPaymentEvent, "orderId" | "customerName" | "amountPaise" | "locale">,
+  event: Pick<
+    FailedPaymentEvent,
+    "orderId" | "orderNumber" | "customerName" | "amountPaise" | "locale"
+  >,
   cartLink: string,
 ): Omit<MailMessage, "to"> {
   const messages = MESSAGES[event.locale];
@@ -85,9 +97,10 @@ export function renderFailedPaymentEmail(
   const brand = messages.Home.title;
   const amount = formatInr(event.amountPaise, event.locale);
   const name = event.customerName?.trim();
+  const orderNumber = event.orderNumber?.trim() || event.orderId;
 
   const greeting = name ? t("greeting", { name }) : t("greetingNoName");
-  const body = t("body", { amount, orderId: event.orderId });
+  const body = t("body", { amount, orderNumber });
   const cartSaved = t("cartSaved");
   const cta = t("cta");
   const ignore = t("ignore");
@@ -120,7 +133,7 @@ export function renderFailedPaymentEmail(
 </body>
 </html>`;
 
-  return { subject: t("subject", { orderId: event.orderId }), text, html };
+  return { subject: t("subject", { orderNumber }), text, html };
 }
 
 /**
@@ -148,4 +161,58 @@ export async function sendFailedPaymentReminder(
     await deps.store.release(event.orderId);
     throw error;
   }
+}
+
+export interface ScheduleDeps {
+  /** How long to wait before sending, in milliseconds. 0 sends now. */
+  delayMs: number;
+  /** True while the order still has no successful payment. */
+  isStillUnpaid(orderId: string): Promise<boolean>;
+  /** Sends the reminder (once per order). */
+  send(event: FailedPaymentEvent): Promise<ReminderResult>;
+  /** Runs `run` after `ms`. Defaults to setTimeout; tests pass their own. */
+  setTimer?(run: () => void, ms: number): void;
+  /** Where errors from a delayed send go. Defaults to console.error. */
+  onDelayedError?(error: unknown): void;
+  now?(): Date;
+}
+
+/**
+ * Sends the reminder now, or after the configured delay. Either way the
+ * order is checked again just before sending, and nothing is sent if it has
+ * been paid in the meantime.
+ *
+ * In the dummy build the delay is an in-process timer: restarting the site
+ * drops a reminder that is still waiting. A real job queue replaces this
+ * before production.
+ */
+export async function scheduleFailedPaymentReminder(
+  event: FailedPaymentEvent,
+  deps: ScheduleDeps,
+): Promise<ReminderResult> {
+  if (!event.customerEmail?.trim()) return { status: "no-email" };
+
+  const sendIfUnpaid = async (): Promise<ReminderResult> => {
+    if (!(await deps.isStillUnpaid(event.orderId))) return { status: "order-paid" };
+    return deps.send(event);
+  };
+
+  if (deps.delayMs <= 0) return sendIfUnpaid();
+
+  const setTimer =
+    deps.setTimer ??
+    ((run: () => void, ms: number) => {
+      // unref: a waiting reminder must not keep the process alive on shutdown.
+      setTimeout(run, ms).unref?.();
+    });
+  const onError =
+    deps.onDelayedError ??
+    ((error: unknown) =>
+      console.error(`Failed-payment reminder for order ${event.orderId} could not be sent`, error));
+
+  setTimer(() => {
+    sendIfUnpaid().catch(onError);
+  }, deps.delayMs);
+  const now = deps.now?.() ?? new Date();
+  return { status: "scheduled", sendAt: new Date(now.getTime() + deps.delayMs) };
 }

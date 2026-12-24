@@ -111,6 +111,7 @@ npm run dev
 | `npm run db:seed` | Reloads the sample data |
 | `npm run db:reset` | Wipes the local database, reapplies migrations and reseeds |
 | `npm run db:studio` | Opens Prisma Studio to browse the local database |
+| `npm run invoice:sample` | Issues a GST invoice for a SAMPLE test order and emails it to Mailpit. Add `-- --other-state` for an IGST invoice |
 
 ## Settings (`.env`)
 
@@ -120,11 +121,26 @@ All settings live in `.env`, which is **never committed** (this repo is public).
 | --- | --- |
 | `DATABASE_URL` | Local Postgres from Docker Compose |
 | `QR_BASE_URL` | Base of the links printed in batch QR codes. To scan from a phone on the same Wi-Fi, set it to your laptop's local address, such as `http://192.168.1.20:3000` (see below) |
-| `SITE_URL` | Base address of the shop, used for links in emails (such as the cart link in the failed-payment reminder) |
+| `SITE_URL` | Base address of the shop, used for links in emails (such as the cart link in the failed-payment reminder) and in the mock courier's tracking and label links |
+| `FAILED_PAYMENT_REMINDER_DELAY_MINUTES` | Minutes to wait after a failed payment before the reminder email (default `0`, straight away). The order is checked again first, and nothing is sent if it has been paid. A restart drops a waiting reminder in the dummy build |
 | `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mailpit, the local mail catcher. The app refuses any SMTP host that isn't on this laptop |
 | `PAYMENT_PROVIDER` | `mock` (default: a local stand-in, no keys needed) or `razorpay` (Razorpay test mode, needs the two keys below) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |
 | `COURIER_PROVIDER` | `mock` (the only option in the dummy build) |
+| `MOCK_COURIER_STEP_MINUTES` | Mock courier only: minutes between tracking events (default 2). `0` jumps straight to the last status |
+
+### Mock courier
+
+The courier is a local mock (`src/lib/courier/mock.ts`) behind the `CourierService` interface. Code gets it from `getCourier()`, so a real aggregator later only adds a new class in `src/lib/courier/`.
+
+| Sample pincode | City | Delivers in | COD | Behaviour |
+| --- | --- | --- | --- | --- |
+| `204101` | Hathras | 2 days | Yes | Delivered |
+| `110001` | New Delhi | 3 days | Yes | Delivered |
+| `400001` | Mumbai | 5 days | No | Delivered |
+| `560001` | Bengaluru | 5 days | Yes | Fails delivery and is returned |
+
+Any other pincode is not served. A booked parcel moves one status every `MOCK_COURIER_STEP_MINUTES`: booked, picked up, in transit, out for delivery, then delivered (or returned). The mock's own tracking page is at `/api/mock-courier/track/<AWB>` and the printable label at `/api/mock-courier/label/<AWB>`.
 
 ### Testing QR codes from a phone
 
@@ -164,6 +180,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 │   ├── lib/
 │   │   ├── courier/         Courier interface and the mock courier
 │   │   ├── db/              Prisma client
+│   │   ├── invoice/         GST invoices: numbering, tax split, PDF, email
 │   │   ├── mail/            Mailer (Mailpit only) and its sample-address guard
 │   │   ├── money/           Paise maths and GST
 │   │   ├── payments/        Payment gateways (mock, Razorpay test mode) and checkout steps
@@ -187,6 +204,17 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
 - **Payments behind the interface:** code talks to `getPaymentGateway()` and `src/lib/payments/service.ts`, never to Razorpay directly. The server always asks the gateway how a payment went; it never trusts the browser's word alone.
 - **Email through `getMailer()`:** never create a mail transport directly. It only sends to Mailpit, and only to sample addresses: the part before the @ starts with `SAMPLE-` and the domain ends in `.invalid` (for example `SAMPLE-asha@sample.invalid`). Use addresses like that when you test checkout.
+
+## GST invoices
+
+Every paid order gets a GST tax invoice, emailed as a PDF (task 2.5).
+
+- **When:** `confirmPayment()` (2.3) issues it as soon as a payment turns the order paid. Calling `invoicePaidOrder()` again for the same order reuses the invoice and its number. Until the cart (2.1) and checkout (2.4) store line items and an address, the invoice shows one line for the order amount and a SAMPLE address.
+- **Numbers:** `<prefix>/<FY>/<sequence>`, such as `SAMPLE/2627/0001`. At most 16 characters, consecutive, restarting each financial year (April to March, Indian time).
+- **Tax:** prices include GST. A buyer in Uttar Pradesh pays CGST + SGST; other states pay IGST. Shipping is taxed at the main item's rate.
+- **Seller details:** GSTIN, FSSAI number, address, default HSN and number prefix are SiteSetting values loaded by `prisma/seed.ts`. While they are `SAMPLE-` values the PDF and email are marked SAMPLE.
+- **Email:** goes to the buyer, with a copy to `invoiceCopyEmail`, through `getMailer()`, so only to Mailpit and sample addresses.
+- **Try it:** `npm run invoice:sample`, then open http://localhost:8025.
 
 ## Team workflow
 

@@ -39,12 +39,6 @@ export async function getPublicReport(code: string) {
   return batch?.reportPdf ?? null;
 }
 
-/** The shop's WhatsApp number from site settings (a sample in the dummy build). */
-export async function getWhatsappNumber(): Promise<string | null> {
-  const setting = await getPrisma().siteSetting.findUnique({ where: { key: "whatsappNumber" } });
-  return setting?.value ?? null;
-}
-
 /** Ready batches for the lab reports list, optionally for one product. */
 export async function listPublicReports(productSlug?: string) {
   return getPrisma().batch.findMany({

@@ -53,6 +53,7 @@ export function guardMailer(inner: Mailer): Mailer {
   return {
     async send(message) {
       assertSampleRecipient(message.to);
+      if (message.bcc) assertSampleRecipient(message.bcc);
       return inner.send(message);
     },
   };

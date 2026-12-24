@@ -50,7 +50,7 @@ export function CreateTestOrderForm({ defaultRupees }: { defaultRupees: number }
         />
       </label>
       <label className="flex flex-col text-sm">
-        Customer email (for the failed-payment reminder)
+        Customer email (for the invoice and the failed-payment reminder)
         <input
           name="customerEmail"
           type="email"

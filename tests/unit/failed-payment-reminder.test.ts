@@ -6,6 +6,7 @@ import type { Mailer, MailMessage } from "@/lib/mail/types";
 import {
   buildCartLink,
   renderFailedPaymentEmail,
+  scheduleFailedPaymentReminder,
   sendFailedPaymentReminder,
   type FailedPaymentEvent,
   type ReminderStore,
@@ -279,5 +280,95 @@ describe("payment failure to reminder (2.3 to 2.8)", () => {
     const [mail] = mailer.sent;
     expect(mail.subject).toContain("ORD-000001");
     expect(mail.subject).not.toContain("cmj4x0sample0internal0id");
+  });
+});
+
+describe("reminder delay", () => {
+  function setup(options: { delayMs: number; unpaid?: () => boolean }) {
+    const store = memoryStore();
+    const mailer = catcher();
+    const timers: { run: () => void; ms: number }[] = [];
+    const errors: unknown[] = [];
+    const deps = {
+      delayMs: options.delayMs,
+      isStillUnpaid: async () => options.unpaid?.() ?? true,
+      send: (e: FailedPaymentEvent) =>
+        sendFailedPaymentReminder(e, { store, mailer, siteUrl: SITE }),
+      setTimer: (run: () => void, ms: number) => {
+        timers.push({ run, ms });
+      },
+      onDelayedError: (error: unknown) => {
+        errors.push(error);
+      },
+      now: () => new Date("2026-12-24T10:00:00Z"),
+    };
+    return { deps, mailer, timers, errors };
+  }
+
+  /** Lets the timer's async send finish. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
+
+  it("sends straight away when the delay is 0", async () => {
+    const { deps, mailer, timers } = setup({ delayMs: 0 });
+    const result = await scheduleFailedPaymentReminder(event(), deps);
+    expect(result.status).toBe("sent");
+    expect(timers).toHaveLength(0);
+    expect(mailer.sent).toHaveLength(1);
+  });
+
+  it("waits for the delay, then sends once", async () => {
+    const { deps, mailer, timers } = setup({ delayMs: 30 * 60_000 });
+
+    const result = await scheduleFailedPaymentReminder(event(), deps);
+    expect(result).toEqual({ status: "scheduled", sendAt: new Date("2026-12-24T10:30:00Z") });
+    expect(timers).toEqual([{ run: expect.any(Function), ms: 30 * 60_000 }]);
+    expect(mailer.sent).toHaveLength(0);
+
+    timers[0].run();
+    await settle();
+    expect(mailer.sent).toHaveLength(1);
+    expect(mailer.sent[0].subject).toContain("ORD-000001");
+  });
+
+  it("sends nothing if the order was paid during the wait", async () => {
+    let unpaid = true;
+    const { deps, mailer, timers } = setup({ delayMs: 60_000, unpaid: () => unpaid });
+
+    await scheduleFailedPaymentReminder(event(), deps);
+    unpaid = false; // the customer paid on a second try
+    timers[0].run();
+    await settle();
+    expect(mailer.sent).toHaveLength(0);
+  });
+
+  it("sends nothing straight away if the order is already paid", async () => {
+    const { deps, mailer } = setup({ delayMs: 0, unpaid: () => false });
+    expect(await scheduleFailedPaymentReminder(event(), deps)).toEqual({ status: "order-paid" });
+    expect(mailer.sent).toHaveLength(0);
+  });
+
+  it("still sends one reminder for several failures during the wait", async () => {
+    const { deps, mailer, timers } = setup({ delayMs: 60_000 });
+    for (let i = 0; i < 3; i += 1) await scheduleFailedPaymentReminder(event(), deps);
+    timers.forEach((t) => t.run());
+    await settle();
+    expect(mailer.sent).toHaveLength(1);
+  });
+
+  it("schedules nothing for an order without an email", async () => {
+    const { deps, timers } = setup({ delayMs: 60_000 });
+    expect(await scheduleFailedPaymentReminder(event({ customerEmail: null }), deps)).toEqual({
+      status: "no-email",
+    });
+    expect(timers).toHaveLength(0);
+  });
+
+  it("reports a delayed send that fails, without throwing", async () => {
+    const { deps, timers, errors } = setup({ delayMs: 60_000 });
+    await scheduleFailedPaymentReminder(event({ customerEmail: "asha@gmail.com" }), deps);
+    timers[0].run();
+    await settle();
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toBeInstanceOf(UnsafeEmailError);
   });
 });

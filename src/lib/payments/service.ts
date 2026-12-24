@@ -104,10 +104,6 @@ function orderLocale(value: string): Locale {
   return (routing.locales as readonly string[]).includes(value) ? (value as Locale) : routing.defaultLocale;
 }
 
-/**
- * Records how a payment attempt ended. Called after the checkout closes,
- * whether it succeeded, failed or was dismissed.
- */
 /** What the failed-payment reminder (2.8) needs to know about an order. */
 export function failedPaymentReminderEvent(order: {
   id: string;
@@ -129,6 +125,10 @@ export function failedPaymentReminderEvent(order: {
   };
 }
 
+/**
+ * Records how a payment attempt ended. Called after the checkout closes,
+ * whether it succeeded, failed or was dismissed.
+ */
 export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult> {
   const prisma = getPrisma();
   const payment = await prisma.payment.findUnique({

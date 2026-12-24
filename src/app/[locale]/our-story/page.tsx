@@ -6,7 +6,11 @@ import { SampleTag } from "@/components/ui/sample-tag";
 export async function generateMetadata({ params }: PageProps<"/[locale]/our-story">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "OurStory" });
-  return { title: `${t("title")} | SAMPLE-Masala Co.` };
+  return {
+    title: `${t("title")} | SAMPLE-Masala Co.`,
+    // Placeholder until the catalogue (F3) or the real story (8.1): keep out of search results.
+    robots: { index: false, follow: true },
+  };
 }
 
 /** Our story: a placeholder (task 1.4) until the real page in task 8.1. */

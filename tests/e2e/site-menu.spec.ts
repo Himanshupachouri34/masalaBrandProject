@@ -38,10 +38,21 @@ test("tapping a menu item closes the menu and opens the page", async ({ page }) 
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
-test("Escape closes the menu", async ({ page }) => {
+test("Escape closes the menu, and the button says whether it is open", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("button", { name: "Open menu" }).click();
+  const button = page.getByRole("button", { name: "Open menu" });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await button.click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+});
+
+test("placeholder pages are kept out of search results", async ({ page }) => {
+  for (const path of ["/en/shop", "/en/shop/hing", "/hi/our-story"]) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  }
 });

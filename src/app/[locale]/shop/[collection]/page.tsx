@@ -25,7 +25,11 @@ export async function generateMetadata({
   const collection = subCollection(slug);
   if (!collection) return {};
   const t = await getTranslations({ locale, namespace: "Collections" });
-  return { title: `${t(`${collection.messageKey}.title`)} | SAMPLE-Masala Co.` };
+  return {
+    title: `${t(`${collection.messageKey}.title`)} | SAMPLE-Masala Co.`,
+    // Placeholder until the catalogue (F3) or the real story (8.1): keep out of search results.
+    robots: { index: false, follow: true },
+  };
 }
 
 export default async function CollectionPage({ params }: PageProps<"/[locale]/shop/[collection]">) {

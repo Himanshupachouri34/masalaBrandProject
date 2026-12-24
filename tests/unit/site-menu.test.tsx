@@ -39,6 +39,10 @@ describe("site menu (task 1.4)", () => {
     const html = render("en");
     expect(html).toMatch(/<button[^>]*aria-label="Open menu"[^>]*class="[^"]*min-h-tap min-w-tap/);
   });
+
+  it("tells screen readers the menu starts closed", () => {
+    expect(render("en")).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-label="Open menu"/);
+  });
 });
 
 describe("collections", () => {

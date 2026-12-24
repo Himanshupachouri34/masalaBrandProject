@@ -8,7 +8,11 @@ const ALL = COLLECTIONS[0];
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Collections" });
-  return { title: `${t(`${ALL.messageKey}.title`)} | SAMPLE-Masala Co.` };
+  return {
+    title: `${t(`${ALL.messageKey}.title`)} | SAMPLE-Masala Co.`,
+    // Placeholder until the catalogue (F3) or the real story (8.1): keep out of search results.
+    robots: { index: false, follow: true },
+  };
 }
 
 /** Shop all: every product (task 1.4). */

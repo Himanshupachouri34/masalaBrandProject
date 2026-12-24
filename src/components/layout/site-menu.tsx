@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/components/ui/cn";
@@ -17,8 +17,12 @@ import { MENU_ITEMS } from "./site-menu-items";
 export function SiteMenu() {
   const t = useTranslations("Menu");
   const dialog = useRef<HTMLDialogElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
-  const open = () => dialog.current?.showModal();
+  const open = () => {
+    dialog.current?.showModal();
+    setIsOpen(true);
+  };
   const close = () => dialog.current?.close();
 
   return (
@@ -28,6 +32,7 @@ export function SiteMenu() {
         onClick={open}
         aria-haspopup="dialog"
         aria-controls="site-menu"
+        aria-expanded={isOpen}
         aria-label={t("open")}
         className="inline-flex min-h-tap min-w-tap shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-surface-muted"
       >
@@ -37,6 +42,8 @@ export function SiteMenu() {
         ref={dialog}
         id="site-menu"
         aria-labelledby="site-menu-title"
+        // Fires for every way of closing: a link, the close button, Escape, a tap outside.
+        onClose={() => setIsOpen(false)}
         // Close when the dimmed area outside the panel is tapped.
         onClick={(event) => {
           if (event.target === event.currentTarget) close();

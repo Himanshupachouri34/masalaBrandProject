@@ -28,6 +28,10 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   codFeePaise: "SAMPLE-3000",
   codMaxOrderPaise: "SAMPLE-200000",
   codBlockedPincodes: "SAMPLE-400001",
+
+  // Named in the checkout privacy notice (task 4.3).
+  privacyContactName: "SAMPLE-Privacy Officer",
+  privacyContactEmail: "SAMPLE-privacy@sample.invalid",
 };
 
 async function main() {

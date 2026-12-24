@@ -23,6 +23,8 @@ export interface CheckoutOrder {
    * entered (canDispatch).
    */
   paymentMethod: "online" | "cod";
+  /** True only if the shopper ticked the 4.3 marketing box themselves. */
+  marketingOptIn: boolean;
 }
 
 export type PaymentStart =

@@ -1,16 +1,27 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { getCodSettings } from "@/lib/checkout/cod-server";
 import { paiseToRupeesInput } from "@/lib/settings/rupees";
 import { saveCodSettings } from "./actions";
 
-export const dynamic = "force-dynamic";
-
-export default async function CodSettingsPage({ searchParams }: PageProps<"/admin/cod">) {
-  const params = await searchParams;
-  const settings = await getCodSettings();
-
+export default function CodSettingsPage({ searchParams }: PageProps<"/admin/cod">) {
   return (
     <main className="mx-auto flex w-full max-w-screen-md flex-col gap-4 px-4 py-8">
       <h1 className="text-2xl font-bold">Cash on delivery</h1>
+      <Suspense fallback={<p>Loading…</p>}>
+        <CodForm searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+// Settings come from the database at request time (the app runs with cacheComponents).
+async function CodForm({ searchParams }: Pick<PageProps<"/admin/cod">, "searchParams">) {
+  await connection();
+  const [params, settings] = await Promise.all([searchParams, getCodSettings()]);
+
+  return (
+    <>
       <p>
         COD is <strong>{settings.enabled ? "on" : "off"}</strong>. It is off by default. When on, shoppers see the fee
         in their total before they place the order, and each COD order is confirmed with a code before dispatch.
@@ -59,6 +70,6 @@ export default async function CodSettingsPage({ searchParams }: PageProps<"/admi
           Save
         </button>
       </form>
-    </main>
+    </>
   );
 }

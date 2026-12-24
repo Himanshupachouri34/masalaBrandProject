@@ -1,16 +1,27 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { getShippingSettings } from "@/lib/cart/server";
 import { paiseToRupeesInput } from "@/lib/settings/rupees";
 import { saveShippingSettings } from "./actions";
 
-export const dynamic = "force-dynamic";
-
-export default async function ShippingSettingsPage({ searchParams }: PageProps<"/admin/shipping">) {
-  const params = await searchParams;
-  const settings = await getShippingSettings();
-
+export default function ShippingSettingsPage({ searchParams }: PageProps<"/admin/shipping">) {
   return (
     <main className="mx-auto flex w-full max-w-screen-md flex-col gap-4 px-4 py-8">
       <h1 className="text-2xl font-bold">Shipping</h1>
+      <Suspense fallback={<p>Loading…</p>}>
+        <ShippingForm searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+// Settings come from the database at request time (the app runs with cacheComponents).
+async function ShippingForm({ searchParams }: Pick<PageProps<"/admin/shipping">, "searchParams">) {
+  await connection();
+  const [params, settings] = await Promise.all([searchParams, getShippingSettings()]);
+
+  return (
+    <>
       {settings.sample && (
         <p className="w-fit rounded bg-accent px-2 py-0.5 text-xs font-bold text-white">Sample values</p>
       )}
@@ -44,6 +55,6 @@ export default async function ShippingSettingsPage({ searchParams }: PageProps<"
           Save
         </button>
       </form>
-    </main>
+    </>
   );
 }

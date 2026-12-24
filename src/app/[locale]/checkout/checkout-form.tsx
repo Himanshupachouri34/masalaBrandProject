@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { readMarketingOptIn } from "@/lib/consent/marketing";
 import type { CartTotals } from "@/lib/cart/pricing";
 import { useCartLines } from "@/lib/cart/use-cart";
 import type { CodOption } from "@/lib/checkout/cod";
@@ -42,7 +43,8 @@ type Notice =
   | null;
 type Method = "online" | "cod";
 
-export function CheckoutForm() {
+/** `privacyNotice`: the 4.3 notice, rendered on the server and placed above Pay. */
+export function CheckoutForm({ privacyNotice }: { privacyNotice?: ReactNode }) {
   const t = useTranslations("Checkout");
   const locale = useLocale() === "hi" ? "hi" : "en";
   const lines = useCartLines();
@@ -99,6 +101,8 @@ export function CheckoutForm() {
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!current || !canPay) return;
+    // Ticked only if the shopper ticked it themselves (4.3); never pre-ticked.
+    const marketingOptIn = readMarketingOptIn(new FormData(event.currentTarget as HTMLFormElement));
     setPaying(true);
     setNotice(null);
     try {
@@ -108,6 +112,7 @@ export function CheckoutForm() {
         details: values,
         shownTotalPaise: current.totalPaise,
         locale,
+        marketingOptIn,
       });
       switch (result.status) {
         case "fix_fields":
@@ -205,6 +210,8 @@ export function CheckoutForm() {
       )}
 
       {current && current.lines.length > 0 && <OrderSummary totals={current} />}
+
+      {privacyNotice}
 
       {notice && (
         <p role="alert" className="font-medium text-accent">

@@ -68,6 +68,7 @@ Open:
 - **Cart:** http://localhost:3000/en/cart (items show once the catalogue from F3 lands). Shipping amounts: http://localhost:3000/admin/shipping
 - **Health check:** http://localhost:3000/api/health (shows whether the database is reachable)
 - **Email inbox (Mailpit):** http://localhost:8025
+- **Checkout privacy notice preview:** http://localhost:3000/en/preview/privacy-notice (until checkout, task 2.4, shows the notice)
 
 ### Day to day
 
@@ -119,7 +120,8 @@ All settings live in `.env`, which is **never committed** (this repo is public).
 | --- | --- |
 | `DATABASE_URL` | Local Postgres from Docker Compose |
 | `QR_BASE_URL` | Base of the links printed in batch QR codes. To scan from a phone on the same Wi-Fi, set it to your laptop's local address, such as `http://192.168.1.20:3000` (see below) |
-| `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mailpit, the local mail catcher |
+| `SITE_URL` | Base address of the shop, used for links in emails (such as the cart link in the failed-payment reminder) |
+| `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mailpit, the local mail catcher. The app refuses any SMTP host that isn't on this laptop |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |
 | `COURIER_PROVIDER` | `mock` (the only option in the dummy build) |
 
@@ -150,7 +152,9 @@ Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 102
 │   ├── lib/
 │   │   ├── courier/         Courier interface and the mock courier
 │   │   ├── db/              Prisma client
+│   │   ├── mail/            Mailer (Mailpit only) and its sample-address guard
 │   │   ├── money/           Paise maths and GST
+│   │   ├── reminders/       Failed-payment reminder email
 │   │   ├── env.ts           Reads and checks settings
 │   │   └── qr.ts            Batch QR links
 │   ├── proxy.ts             Sends visitors to /en or /hi
@@ -168,6 +172,7 @@ Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 102
 - **Sample data in one place:** placeholders go in `prisma/seed.ts`, prefixed `SAMPLE-`. No real prices, supplier names or lab reports in this repo.
 - **Settings through `getEnv()`:** don't read `process.env` directly in app code.
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
+- **Email through `getMailer()`:** never create a mail transport directly. It only sends to Mailpit, and only to sample addresses: the part before the @ starts with `SAMPLE-` and the domain ends in `.invalid` (for example `SAMPLE-asha@sample.invalid`). Use addresses like that when you test checkout.
 
 ## Team workflow
 

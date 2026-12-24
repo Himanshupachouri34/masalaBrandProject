@@ -24,8 +24,9 @@ export default function LabReportsPage(props: PageProps<"/[locale]/lab-reports">
 async function LabReports({ params, searchParams }: PageProps<"/[locale]/lab-reports">) {
   const { locale: requested } = await params;
   const locale: Locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
-  const { product } = await searchParams;
+  const { product, invalid } = await searchParams;
   const productSlug = typeof product === "string" && product ? product : undefined;
+  const invalidCode = typeof invalid === "string" && invalid ? invalid.slice(0, 60) : undefined;
 
   const t = await getTranslations({ locale, namespace: "LabReports" });
   const groups = groupReportsByProduct(await listPublicReports(productSlug));
@@ -34,7 +35,12 @@ async function LabReports({ params, searchParams }: PageProps<"/[locale]/lab-rep
     <>
       <h1 className="text-2xl font-bold sm:text-3xl">{t("heading")}</h1>
       <p>{t("intro")}</p>
-      <BatchLookupForm locale={locale} />
+      {invalidCode && (
+        <p role="alert" className="rounded-md border border-red-700/40 bg-red-50 p-3 text-red-900">
+          {t("invalidCode", { code: invalidCode })}
+        </p>
+      )}
+      <BatchLookupForm locale={locale} defaultCode={invalidCode} />
 
       {productSlug && (
         <p>

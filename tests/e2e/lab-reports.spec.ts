@@ -18,8 +18,25 @@ test("the product page link shows one product's reports", async ({ page }) => {
 
 test("typing a batch code opens its page", async ({ page }) => {
   await page.goto("/en/lab-reports");
-  await page.getByLabel("Batch code").fill("sample hing 2612 01");
+  await page.getByLabel("Batch code").fill("  sample-hing-2612-01 ");
   await page.getByRole("button", { name: "Open report" }).click();
   await expect(page).toHaveURL(/\/en\/batch\/SAMPLE-HING-2612-01$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("SAMPLE-HING-2612-01");
+});
+
+test("a code that breaks the format is rejected at the box", async ({ page }) => {
+  await page.goto("/en/lab-reports");
+  await page.getByLabel("Batch code").fill("sample hing");
+  await page.getByRole("button", { name: "Open report" }).click();
+  await expect(page).toHaveURL(/\/en\/lab-reports\?invalid=/);
+  await expect(page.getByRole("alert")).toContainText("isn't a batch code");
+  await expect(page.getByLabel("Batch code")).toHaveValue("sample hing");
+});
+
+test("a failed batch isn't listed, and looking it up says it isn't on sale", async ({ page }) => {
+  await page.goto("/en/lab-reports");
+  await expect(page.getByText("SAMPLE-DHANIYA-2612-01")).toHaveCount(0);
+  await page.getByLabel("Batch code").fill("SAMPLE-DHANIYA-2612-01");
+  await page.getByRole("button", { name: "Open report" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("is not on sale");
 });

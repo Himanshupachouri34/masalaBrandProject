@@ -120,3 +120,52 @@ model Payment {
 
   @@index([orderId])
 }
+
+// Task 2.5: GST invoices. One counter row per financial year ("2026-27")
+// holds the last number used; it is bumped in the same transaction that
+// saves the invoice, so numbers are consecutive with no gaps or repeats.
+model InvoiceCounter {
+  financialYear String   @id
+  lastNumber    Int
+  updatedAt     DateTime @updatedAt
+}
+
+// One invoice per order. `document` is a snapshot of everything printed,
+// so a resend shows exactly what was issued. orderRef becomes a relation
+// to Order once task 2.3 adds that model.
+model Invoice {
+  id            String    @id @default(cuid())
+  number        String    @unique
+  orderRef      String    @unique
+  financialYear String
+  sequence      Int
+  issuedAt      DateTime
+  buyerEmail    String?
+  taxablePaise  Int
+  gstPaise      Int
+  totalPaise    Int
+  document      Json
+  emailedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@unique([financialYear, sequence])
+}
+
+// Bookings made with the mock courier (src/lib/courier/mock.ts, task 5.2).
+// Local stand-in only: this table goes away when a real courier
+// aggregator replaces the mock. Tracking events aren't stored; the mock
+// works them out from createdAt.
+model MockCourierShipment {
+  awb         String   @id
+  orderNumber String
+  toName      String
+  toPhone     String
+  toLines     String[]
+  toPincode   String
+  weightGrams Int
+  // Amount collected on delivery, in paise; 0 for prepaid orders.
+  codAmount   Int
+  createdAt   DateTime @default(now())
+
+  @@index([orderNumber])
+}

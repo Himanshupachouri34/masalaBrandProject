@@ -11,6 +11,11 @@ export default function AdminHomePage() {
             Shipping and free-shipping threshold
           </Link>
         </li>
+        <li>
+          <Link className="underline" href="/admin/cod">
+            Cash on delivery (off by default)
+          </Link>
+        </li>
       </ul>
     </main>
   );

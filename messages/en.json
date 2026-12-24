@@ -66,7 +66,14 @@
       "unserviceable": "Sorry, we can't deliver to this pincode yet. Nothing has been charged.",
       "cannot_checkout": "Something in your cart can't be bought now. Please go back to your cart.",
       "payment_not_ready": "Your details are fine. Payment isn't switched on in this dummy build yet, so nothing has been charged.",
-      "error": "Something went wrong. Nothing has been charged. Please try again."
-    }
+      "error": "Something went wrong. Nothing has been charged. Please try again.",
+      "cod_unavailable": "Cash on delivery isn't available for this order, so we've switched to online payment. Nothing has been charged."
+    },
+    "method": {
+      "legend": "How would you like to pay?",
+      "online": "UPI, card or net banking",
+      "cod": "Cash on delivery (adds a {fee} fee)"
+    },
+    "placeCod": "Place order, pay {total} on delivery"
   }
 }

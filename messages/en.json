@@ -15,6 +15,29 @@
       "ignore": "If you have already paid another way, you can ignore this email.",
       "signOff": "Thank you, {brand}",
       "sampleNotice": "This is a sample email from a local dummy build. No real order was placed."
+    },
+    "orderConfirmation": {
+      "subject": "[SAMPLE] Order {reference} confirmed",
+      "greeting": "Hi {name},",
+      "greetingNoName": "Hello,",
+      "body": "Thank you! We've received your payment of {amount} for order {reference}, and we're packing it now.",
+      "invoice": "Your invoice is attached.",
+      "next": "We'll email you again when it's on its way. You can check on it any time:",
+      "trackCta": "Track your order",
+      "signOff": "Thank you, {brand}",
+      "sampleNotice": "This is a sample email from a local dummy build. No real order was placed."
+    },
+    "orderDispatched": {
+      "subject": "[SAMPLE] Order {reference} is on its way",
+      "greeting": "Hi {name},",
+      "greetingNoName": "Hello,",
+      "body": "Your order {reference} has left us with {courier}. Its tracking number is {awb}.",
+      "trackHere": "Follow it with your order number and phone:",
+      "trackCta": "Track your order",
+      "courierPage": "Or on the courier's own page:",
+      "courierCta": "Courier tracking",
+      "signOff": "Thank you, {brand}",
+      "sampleNotice": "This is a sample email from a local dummy build. No real order was placed."
     }
   },
   "Pay": {

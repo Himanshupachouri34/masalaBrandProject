@@ -129,3 +129,18 @@ model MockCourierShipment {
 
   @@index([orderNumber])
 }
+
+// Task 5.4: one row per order and email kind ("confirmation" or
+// "dispatch"), so each goes out at most once, even when payment
+// confirmation is retried.
+model OrderEmail {
+  orderId   String
+  kind      String
+  /// "sending" while the email is going out, then "sent".
+  status    String
+  messageId String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@id([orderId, kind])
+}

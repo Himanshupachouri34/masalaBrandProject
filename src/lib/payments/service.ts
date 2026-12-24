@@ -1,6 +1,7 @@
 import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { routing, type Locale } from "@/i18n/routing";
+import { confirmOrderByEmail, type OrderEmailResult } from "@/lib/order-emails";
 import { remindAboutFailedPayment, type ReminderResult } from "@/lib/reminders";
 import { getPaymentGateway } from "./index";
 import { verifyCheckoutSignature } from "./razorpay";
@@ -91,6 +92,8 @@ export interface ConfirmResult extends StatusChange {
   failureReason: string | null;
   /** What the failed-payment reminder (2.8) did, or null when nothing failed. */
   reminder: ReminderResult | { status: "error" } | null;
+  /** What the order confirmation email (5.4) did, or null when not newly paid. */
+  confirmation: OrderEmailResult | { status: "error" } | null;
 }
 
 /** Reminder links fall back to this until the cart (2.1) issues real tokens. */
@@ -181,11 +184,25 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
     }
   }
 
+  // Task 5.4: the order confirmation, once the order is paid. Safe on
+  // every confirm: the email itself goes out only once per order.
+  let confirmation: ConfirmResult["confirmation"] = null;
+  if (change.order === "paid") {
+    try {
+      confirmation = await confirmOrderByEmail(payment.order);
+    } catch (error) {
+      // An email that can't be sent must not break checkout.
+      console.error(`Order confirmation for order ${payment.order.id} could not be sent`, error);
+      confirmation = { status: "error" };
+    }
+  }
+
   return {
     ...change,
     reference: orderReference(payment.order.number),
     failureReason: change.payment === "failed" ? result.failureReason : null,
     reminder,
+    confirmation,
   };
 }
 

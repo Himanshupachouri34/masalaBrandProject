@@ -6,10 +6,10 @@
   },
   "Emails": {
     "failedPayment": {
-      "subject": "[SAMPLE] Your payment for order {orderId} didn't go through",
+      "subject": "[SAMPLE] Your payment for order {orderNumber} didn't go through",
       "greeting": "Hi {name},",
       "greetingNoName": "Hello,",
-      "body": "Your payment of {amount} for order {orderId} didn't go through.",
+      "body": "Your payment of {amount} for order {orderNumber} didn't go through.",
       "cartSaved": "Your cart is saved, so you can go back and try again:",
       "cta": "Return to your cart",
       "ignore": "If you have already paid another way, you can ignore this email.",
@@ -63,6 +63,63 @@
     "contact": "Questions or requests about your data: write to {name} at <mail>{email}</mail>.",
     "marketingLabel": "Send me occasional offers and news. I can unsubscribe at any time.",
     "marketingHint": "Optional. Your order goes through whether or not you tick this box."
+  },
+  "WhatsApp": {
+    "label": "Chat on WhatsApp",
+    "ariaLabel": "Chat with us on WhatsApp (opens WhatsApp)",
+    "messageGeneric": "Hello! I have a question about your masalas.",
+    "messageAboutPage": "Hello! I have a question about {page}: {url}",
+    "ariaLabelSample": "Chat on WhatsApp (sample number: shows the message instead of opening WhatsApp)",
+    "sampleTag": "Sample"
+  },
+  "WhatsAppSample": {
+    "title": "Sample WhatsApp message",
+    "note": "This dummy build uses a sample WhatsApp number, so the button shows the message here instead of opening WhatsApp. With the real number, WhatsApp opens with this message typed in.",
+    "messageLabel": "Message the customer would send",
+    "noMessage": "(no message)"
+  },
+  "Brand": {
+    "name": "SAMPLE-Masala Co.",
+    "tagline": "Organic masalas from Hathras, Uttar Pradesh."
+  },
+  "Common": {
+    "sample": "Sample"
+  },
+  "Header": {
+    "skipToContent": "Skip to content",
+    "homeLabel": "{brand}, home"
+  },
+  "LanguageSwitch": {
+    "label": "View this page in {language}"
+  },
+  "Footer": {
+    "sampleNotice": "Local dummy build. Products, prices and contact details are sample data."
+  },
+  "ProductCard": {
+    "from": "From",
+    "taxNote": "Incl. of all taxes"
+  },
+  "DesignSystem": {
+    "title": "Design system",
+    "intro": "Building blocks for every shop page. Check them at 360 px wide.",
+    "colours": "Colours",
+    "type": "Text",
+    "buttons": "Buttons",
+    "cards": "Product cards",
+    "footer": "Footer sections",
+    "primary": "Add to cart",
+    "secondary": "See lab report",
+    "ghost": "Cancel",
+    "disabled": "Out of stock",
+    "large": "Buy now",
+    "fullWidth": "Continue to checkout",
+    "headingSample": "Organic haldi from Hathras",
+    "bodySample": "Ground in small batches and tested in a lab for every batch.",
+    "policies": "Policies",
+    "contact": "Contact us",
+    "privacy": "Privacy policy",
+    "shipping": "Shipping policy",
+    "help": "Help"
   },
   "Cart": {
     "title": "Your cart",

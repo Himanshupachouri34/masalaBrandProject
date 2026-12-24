@@ -48,6 +48,14 @@ const schema = z.object({
   // goes from booked to delivered in about four steps. 0 jumps straight
   // to the last status.
   MOCK_COURIER_STEP_MINUTES: z.coerce.number().min(0).default(2),
+
+  // Analytics IDs (tasks 10.1, 10.2). Empty in the dummy build, so no event
+  // is sent anywhere and events print to the local debug log. Listed here so
+  // they are documented with the rest; the browser reads them through
+  // src/lib/analytics/config.ts, because Next.js only puts NEXT_PUBLIC_
+  // values into the browser bundle when they are read by their literal name.
+  NEXT_PUBLIC_META_PIXEL_ID: z.string().trim().default(""),
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().trim().default(""),
 })
   .superRefine((env, ctx) => {
     if (env.PAYMENT_PROVIDER === "razorpay" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {

@@ -2,6 +2,8 @@
 
 import type { MouseEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { track } from "@/lib/analytics/client";
+import { eventPagePath } from "@/lib/analytics/events";
 import { chatHref, isSampleNumber, pageNameFromTitle } from "@/lib/whatsapp";
 
 interface Props {
@@ -32,6 +34,8 @@ export function WhatsAppLink({ number, brandName }: Props) {
       : t("messageGeneric");
     const href = chatHref(number, message, locale);
     if (href) event.currentTarget.href = href;
+    // Task 10.1: one event per tap, with the page's path only.
+    track("whatsapp_clicked", { pagePath: eventPagePath(window.location.pathname) });
   }
 
   if (!genericHref) return null;

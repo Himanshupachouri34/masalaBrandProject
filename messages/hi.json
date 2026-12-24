@@ -82,6 +82,49 @@
     "messageLabel": "ग्राहक यह संदेश भेजेगा",
     "noMessage": "(कोई संदेश नहीं)"
   },
+  "Brand": {
+    "name": "SAMPLE-मसाला कंपनी",
+    "tagline": "हाथरस, उत्तर प्रदेश के जैविक मसाले।"
+  },
+  "Common": {
+    "sample": "नमूना"
+  },
+  "Header": {
+    "skipToContent": "सीधे सामग्री पर जाएं",
+    "homeLabel": "{brand}, होम"
+  },
+  "LanguageSwitch": {
+    "label": "यह पेज {language} में देखें"
+  },
+  "Footer": {
+    "sampleNotice": "लोकल डमी बिल्ड। उत्पाद, कीमतें और संपर्क विवरण नमूना डेटा हैं।"
+  },
+  "ProductCard": {
+    "from": "शुरुआत",
+    "taxNote": "सभी करों सहित"
+  },
+  "DesignSystem": {
+    "title": "डिज़ाइन सिस्टम",
+    "intro": "हर दुकान पेज के बुनियादी हिस्से। इन्हें 360 px चौड़ाई पर जांचें।",
+    "colours": "रंग",
+    "type": "टेक्स्ट",
+    "buttons": "बटन",
+    "cards": "उत्पाद कार्ड",
+    "footer": "फ़ुटर भाग",
+    "primary": "कार्ट में डालें",
+    "secondary": "लैब रिपोर्ट देखें",
+    "ghost": "रद्द करें",
+    "disabled": "स्टॉक में नहीं",
+    "large": "अभी खरीदें",
+    "fullWidth": "चेकआउट पर जाएं",
+    "headingSample": "हाथरस की जैविक हल्दी",
+    "bodySample": "छोटे बैच में पीसी गई और हर बैच की लैब जांच हुई।",
+    "policies": "नीतियां",
+    "contact": "संपर्क करें",
+    "privacy": "गोपनीयता नीति",
+    "shipping": "शिपिंग नीति",
+    "help": "मदद"
+  },
   "Batch": {
     "heading": "बैच {code} की लैब रिपोर्ट",
     "product": "उत्पाद",

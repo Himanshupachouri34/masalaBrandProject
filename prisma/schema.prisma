@@ -31,6 +31,86 @@ model FailedPaymentReminder {
   sentAt    DateTime?
 }
 
+// ---------------------------------------------------------------------------
+// Orders and payments (task 2.3).
+//
+// An Order is what the customer pays for. Until the cart (2.1) and the
+// product model (F3) land, an order carries only its total and a short note;
+// those tasks add the line items. Each payment attempt is a Payment row, so a
+// failed attempt and the retry that succeeds are both kept.
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  pending // created, not paid yet
+  paid
+  failed // the latest attempt failed; the customer can try again
+  refunded
+}
+
+enum PaymentStatus {
+  created // sent to the gateway, no result yet
+  captured
+  failed
+  refunded
+}
+
+enum PaymentMethod {
+  upi_intent // UPI app opened from the phone (Google Pay, PhonePe, Paytm...)
+  upi_qr // UPI QR scanned with another phone
+  upi_collect // UPI ID typed in
+  upi // UPI, flow not reported by the gateway
+  card
+  netbanking
+  wallet
+  unknown
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  // Human-friendly order number, shown as ORD-000001.
+  number        Int         @unique @default(autoincrement())
+  amountPaise   Int
+  currency      String      @default("INR")
+  status        OrderStatus @default(pending)
+  customerPhone String?
+  // For the failed-payment reminder (2.8). Guest checkout (2.4) fills these.
+  customerEmail String?
+  customerName  String?
+  // Reopens the customer's cart from the reminder link (cart, task 2.1).
+  cartToken     String?
+  // Language the customer shopped in ("en" or "hi").
+  locale        String      @default("en")
+  note          String?
+  payments      Payment[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Payment {
+  id                String         @id @default(cuid())
+  orderId           String
+  order             Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  // "mock" (local stand-in) or "razorpay" (test mode only).
+  provider          String
+  // The gateway's own order id (Razorpay: order_...).
+  providerOrderId   String         @unique
+  // The gateway's payment id (Razorpay: pay_...), once there is one.
+  providerPaymentId String?        @unique
+  method            PaymentMethod?
+  status            PaymentStatus  @default(created)
+  amountPaise       Int
+  failureReason     String?
+  providerRefundId  String?
+  refundedAt        DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([orderId])
+}
+
 // Bookings made with the mock courier (src/lib/courier/mock.ts, task 5.2).
 // Local stand-in only: this table goes away when a real courier
 // aggregator replaces the mock. Tracking events aren't stored; the mock

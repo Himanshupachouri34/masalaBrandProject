@@ -65,6 +65,7 @@ Open:
 
 - **Shop:** http://localhost:3000 (goes to `/en`; Hindi is at http://localhost:3000/hi)
 - **Admin:** http://localhost:3000/admin (placeholder until task F3)
+- **Orders and test payments:** http://localhost:3000/admin/orders
 - **Health check:** http://localhost:3000/api/health (shows whether the database is reachable)
 - **Email inbox (Mailpit):** http://localhost:8025
 - **Checkout privacy notice preview:** http://localhost:3000/en/preview/privacy-notice (until checkout, task 2.4, shows the notice)
@@ -121,6 +122,7 @@ All settings live in `.env`, which is **never committed** (this repo is public).
 | `QR_BASE_URL` | Base of the links printed in batch QR codes. To scan from a phone on the same Wi-Fi, set it to your laptop's local address, such as `http://192.168.1.20:3000` (see below) |
 | `SITE_URL` | Base address of the shop, used for links in emails (such as the cart link in the failed-payment reminder) and in the mock courier's tracking and label links |
 | `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mailpit, the local mail catcher. The app refuses any SMTP host that isn't on this laptop |
+| `PAYMENT_PROVIDER` | `mock` (default: a local stand-in, no keys needed) or `razorpay` (Razorpay test mode, needs the two keys below) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |
 | `COURIER_PROVIDER` | `mock` (the only option in the dummy build) |
 | `MOCK_COURIER_STEP_MINUTES` | Mock courier only: minutes between tracking events (default 2). `0` jumps straight to the last status |
@@ -143,6 +145,17 @@ Any other pincode is not served. A booked parcel moves one status every `MOCK_CO
 `npm run dev` serves the site on all network interfaces, so a phone on the same Wi-Fi can open `http://<your-laptop-address>:3000`. Set `QR_BASE_URL` to that address and restart the site.
 
 Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 1025 and 8025) are bound to `127.0.0.1` in `docker-compose.yml`, so they stay reachable from your laptop only. Keep it that way: don't publish their ports on other addresses.
+
+### Trying a payment (test mode)
+
+Payments never use real money. Until the cart is built:
+
+1. Open http://localhost:3000/admin/orders and press **Create a test order**.
+2. Press **Open pay page** on the new order, then **Pay**.
+3. With `PAYMENT_PROVIDER="mock"` a test panel opens: pick UPI app, UPI QR, card or net banking, then **Pay (test success)** or **Fail (test failure)**.
+4. Back in `/admin/orders` the order shows as **Paid** or **Payment failed** (with the reason), and a paid order can be **Refunded**. A failed payment also sends one reminder email to Mailpit (task 2.8).
+
+To use Razorpay's own test checkout instead, put your Razorpay **test** keys in `.env` and set `PAYMENT_PROVIDER="razorpay"`. On an Android phone on the same Wi-Fi (see below), UPI shows the installed UPI apps; on a computer it shows a QR code. Use Razorpay's test UPI IDs, test cards and test bank pages from its docs to make a payment succeed or fail.
 
 ## Project layout
 
@@ -167,6 +180,7 @@ Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 102
 │   │   ├── db/              Prisma client
 │   │   ├── mail/            Mailer (Mailpit only) and its sample-address guard
 │   │   ├── money/           Paise maths and GST
+│   │   ├── payments/        Payment gateways (mock, Razorpay test mode) and checkout steps
 │   │   ├── reminders/       Failed-payment reminder email
 │   │   ├── env.ts           Reads and checks settings
 │   │   └── qr.ts            Batch QR links
@@ -185,6 +199,7 @@ Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 102
 - **Sample data in one place:** placeholders go in `prisma/seed.ts`, prefixed `SAMPLE-`. No real prices, supplier names or lab reports in this repo.
 - **Settings through `getEnv()`:** don't read `process.env` directly in app code.
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.
+- **Payments behind the interface:** code talks to `getPaymentGateway()` and `src/lib/payments/service.ts`, never to Razorpay directly. The server always asks the gateway how a payment went; it never trusts the browser's word alone.
 - **Email through `getMailer()`:** never create a mail transport directly. It only sends to Mailpit, and only to sample addresses: the part before the @ starts with `SAMPLE-` and the domain ends in `.invalid` (for example `SAMPLE-asha@sample.invalid`). Use addresses like that when you test checkout.
 
 ## Team workflow

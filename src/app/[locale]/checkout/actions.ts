@@ -13,6 +13,8 @@ import {
   type PincodeAnswer,
 } from "@/lib/checkout/guest";
 import { orderStarter } from "@/lib/checkout/order-starter";
+import { placeWithStock } from "@/lib/checkout/place";
+import { getStockStore } from "@/lib/stock/server";
 
 /** Runs as soon as six digits are typed, before the pay button. */
 export async function checkPincodeAction(pincode: unknown): Promise<PincodeAnswer> {
@@ -36,6 +38,7 @@ export type StartCheckoutResult =
   | { status: "unserviceable"; pincode: string }
   | { status: "total_changed"; totals: CartTotals }
   | { status: "cannot_checkout" }
+  | { status: "out_of_stock"; skuId: string }
   | { status: "redirect"; url: string }
   | { status: "payment_not_ready" };
 
@@ -59,14 +62,19 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
     return lock.reason === "changed" ? { status: "total_changed", totals } : { status: "cannot_checkout" };
   }
 
+  // Stock is taken after the total is locked and before payment, and put
+  // back if the hand-over to payment doesn't go ahead (2.6).
   const cartToken = await getSavedCartStore().save(lines);
-  const started = await orderStarter.start({
-    lines,
-    details,
-    amountPaise: lock.chargePaise,
-    cartToken,
-    locale,
-    marketingOptIn,
-  });
+  const started = await placeWithStock(await getStockStore(), lines, () =>
+    orderStarter.start({
+      lines,
+      details,
+      amountPaise: lock.chargePaise,
+      cartToken,
+      locale,
+      marketingOptIn,
+    }),
+  );
+  if (started.status === "out_of_stock") return { status: "out_of_stock", skuId: started.refusal.skuId };
   return started.status === "redirect" ? started : { status: "payment_not_ready" };
 }

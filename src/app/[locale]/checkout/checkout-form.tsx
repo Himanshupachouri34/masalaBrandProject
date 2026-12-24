@@ -32,7 +32,14 @@ const FIELDS: FieldSpec[] = [
   { name: "state", autoComplete: "address-level1" },
 ];
 
-type Notice = "total_changed" | "unserviceable" | "cannot_checkout" | "payment_not_ready" | "error" | null;
+type Notice =
+  | "total_changed"
+  | "unserviceable"
+  | "cannot_checkout"
+  | "out_of_stock"
+  | "payment_not_ready"
+  | "error"
+  | null;
 
 /** `privacyNotice`: the 4.3 notice, rendered on the server and placed above Pay. */
 export function CheckoutForm({ privacyNotice }: { privacyNotice?: ReactNode }) {

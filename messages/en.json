@@ -64,10 +64,6 @@
     "marketingLabel": "Send me occasional offers and news. I can unsubscribe at any time.",
     "marketingHint": "Optional. Your order goes through whether or not you tick this box."
   },
-  "PrivacyNoticePreview": {
-    "title": "Privacy notice preview",
-    "note": "Preview of the notice that checkout will show. Sample contact and draft text only."
-  },
   "Cart": {
     "title": "Your cart",
     "empty": "Your cart is empty.",
@@ -130,7 +126,8 @@
       "unserviceable": "Sorry, we can't deliver to this pincode yet. Nothing has been charged.",
       "cannot_checkout": "Something in your cart can't be bought now. Please go back to your cart.",
       "payment_not_ready": "Your details are fine. Payment isn't switched on in this dummy build yet, so nothing has been charged.",
-      "error": "Something went wrong. Nothing has been charged. Please try again."
+      "error": "Something went wrong. Nothing has been charged. Please try again.",
+      "out_of_stock": "Sorry, something in your cart has just sold out. Nothing has been charged. Please check your cart."
     }
   }
 }

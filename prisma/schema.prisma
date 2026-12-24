@@ -19,6 +19,16 @@ model SiteSetting {
   updatedAt DateTime @updatedAt
 }
 
+// Task 2.1: a cart saved under a random token, so a link (such as the
+// failed-payment reminder, task 2.8) can reopen it. Holds item ids and
+// quantities only, as JSON text: nothing personal. See src/lib/cart/token.ts.
+model SavedCart {
+  token     String   @id
+  lines     String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
 // ---------------------------------------------------------------------------
 // Batches and lab reports (tasks 3.1 to 3.4).
 //

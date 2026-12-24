@@ -1,3 +1,4 @@
+import { now } from "@/lib/clock";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { ReminderStore } from "./failed-payment";
 
@@ -23,7 +24,7 @@ export function createPrismaReminderStore(prisma: PrismaClient): ReminderStore {
     async markSent(orderId, messageId) {
       await prisma.failedPaymentReminder.update({
         where: { orderId },
-        data: { status: "sent", messageId, sentAt: new Date() },
+        data: { status: "sent", messageId, sentAt: now() },
       });
     },
 

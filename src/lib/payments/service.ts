@@ -1,4 +1,5 @@
 import { getPrisma } from "@/lib/db/prisma";
+import { now } from "@/lib/clock";
 import { getEnv } from "@/lib/env";
 import { routing, type Locale } from "@/i18n/routing";
 import { invoicePaidOrder } from "@/lib/invoice";
@@ -244,7 +245,7 @@ export async function refundOrder(orderId: string): Promise<{ status: OrderStatu
   await prisma.$transaction([
     prisma.payment.update({
       where: { id: payment.id },
-      data: { status: "refunded", providerRefundId: refund.providerRefundId, refundedAt: new Date() },
+      data: { status: "refunded", providerRefundId: refund.providerRefundId, refundedAt: now() },
     }),
     prisma.order.update({ where: { id: order.id }, data: { status: "refunded" } }),
   ]);

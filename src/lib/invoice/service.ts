@@ -1,3 +1,4 @@
+import { now as clockNow } from "@/lib/clock";
 import type { Mailer } from "@/lib/mail";
 import { buildInvoice } from "./compute";
 import { buildInvoiceEmail } from "./email";
@@ -32,7 +33,9 @@ export async function issueAndEmailInvoice(
   order: InvoiceOrderInput,
   deps: InvoiceDeps,
 ): Promise<InvoiceOutcome> {
-  const now = deps.now ?? (() => new Date());
+  // The app clock (APP_NOW under test hooks), so tests can check that
+  // numbers restart on 1 April.
+  const now = deps.now ?? clockNow;
   const issuedAt = now();
   const fy = financialYearOf(issuedAt);
 

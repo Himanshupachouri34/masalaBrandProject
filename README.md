@@ -173,6 +173,13 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 
 Razorpay test keys are only for a manual check of Razorpay's own checkout. They go in your local `.env` (copied from `.env.example`), never in a committed file.
 
+### Test hooks (browser tests only)
+
+Two hooks help QA's tests. Both are off unless `E2E_TEST_HOOKS="1"`, and both are always refused when `NODE_ENV` is `production`. That includes `npm run start` and `npm run build`, so use them with `npm run dev`.
+
+- **`POST /api/test/pay`** with `{"orderId": "...", "outcome": "success" | "fail" | "abandon"}` (and optionally `"method"`, as for `/api/payments/mock`). It runs the same steps as a shopper's payment: `startPayment`, the mock gateway records the outcome, then `confirmPayment` sets the status and sends the reminder, invoice and stock steps. `abandon` means the checkout closed with no result. It needs `PAYMENT_PROVIDER="mock"`. With the hooks off it answers 404.
+- **`APP_NOW`**, an ISO date such as `2027-04-01T00:00:00+05:30`, sets the time the app treats as now. Every date check and invoice number goes through `now()` in `src/lib/clock`, so a test can check that invoice numbers restart on 1 April. Restart the site to change it. Code should call `now()`, never `new Date()`, for the current time.
+
 ### From checkout to payment
 
 Checkout (task 2.4) hands over to payment by calling `startPaymentForCheckout()` from `src/lib/payments/checkout-handoff.ts` with the guest's details, the locked total, the cart token and the language. It creates the order and returns the pay page (`/{locale}/pay/{orderId}`) to send the shopper to. `checkoutPaymentStarter` in the same file fits checkout's `PaymentStarter` port.

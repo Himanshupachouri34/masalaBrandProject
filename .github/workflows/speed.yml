@@ -54,6 +54,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Lighthouse runs in the Chromium that Playwright installs (scripts/speed.mjs
+      # sets CHROME_PATH to it), so no other browser is downloaded.
+      - name: Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: Lighthouse
         run: npm run speed
 

@@ -105,7 +105,7 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Browser tests on a phone-sized screen (Playwright). Run `npm run build` first, and `npx playwright install chromium` once |
-| `npm run speed` | Speed check: Lighthouse on the key pages, phone profile with simulated 4G. Run `npm run build` first; needs the seeded database. Reports go to `.lighthouseci/` |
+| `npm run speed` | Speed check: Lighthouse on the key pages, phone profile with simulated 4G. Run `npm run build` first; needs the seeded database and Playwright's Chromium (`npx playwright install chromium`, used through `CHROME_PATH`). Reports go to `.lighthouseci/` |
 | `npm run services:up` / `services:down` | Starts or stops Postgres and Mailpit |
 | `npm run db:migrate -- --name <change>` | Creates and applies a migration after you edit `prisma/schema.prisma` |
 | `npm run db:seed` | Reloads the sample data |

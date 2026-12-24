@@ -9,7 +9,9 @@
  * A page that misses either fails the check.
  *
  * Run locally: npm run build, then npm run speed (needs the seeded
- * database from npm run setup). CI runs it on every pull request.
+ * database from npm run setup, and Playwright's Chromium, which
+ * scripts/speed.mjs passes to Lighthouse as CHROME_PATH). CI runs it on
+ * every pull request.
  *
  * Add each key page here as it is built: product (1.1), combo (2.2),
  * cart (2.1).

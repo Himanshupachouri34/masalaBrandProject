@@ -220,6 +220,7 @@ Every paid order gets a GST tax invoice, emailed as a PDF (task 2.5).
 - **Tax:** prices include GST. A buyer in Uttar Pradesh pays CGST + SGST; other states pay IGST. Shipping is taxed at the main item's rate.
 - **Seller details:** GSTIN, FSSAI number, address, default HSN and number prefix are SiteSetting values loaded by `prisma/seed.ts`. While they are `SAMPLE-` values the PDF and email are marked SAMPLE.
 - **Email:** goes to the buyer, with a copy to `invoiceCopyEmail`, through `getMailer()`, so only to Mailpit and sample addresses.
+- **Download:** `/admin/orders` shows **Download invoice** on each order that has one.
 - **Try it:** `npm run invoice:sample`, then open http://localhost:8025.
 
 ## Team workflow

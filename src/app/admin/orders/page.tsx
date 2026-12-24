@@ -57,6 +57,12 @@ async function OrdersContent() {
     }),
     prisma.siteSetting.findUnique({ where: { key: "SAMPLE-testOrderAmountPaise" } }),
   ]);
+  // Task 2.5: which of these orders already have a GST invoice.
+  const invoices = await prisma.invoice.findMany({
+    where: { orderRef: { in: orders.map((order) => orderReference(order.number)) } },
+    select: { orderRef: true, number: true },
+  });
+  const invoiceNumbers = new Map(invoices.map((invoice) => [invoice.orderRef, invoice.number]));
   const defaultRupees = Number(testAmount?.value ?? 14900) / 100;
 
   return (
@@ -77,6 +83,7 @@ async function OrdersContent() {
           {orders.map((order) => {
             const reference = orderReference(order.number);
             const latest = order.payments[0];
+            const invoiceNumber = invoiceNumbers.get(reference);
             return (
               <li
                 key={order.id}
@@ -117,6 +124,17 @@ async function OrdersContent() {
                       className="inline-flex min-h-12 items-center rounded-md border border-foreground/30 px-4 font-medium"
                     >
                       Open pay page
+                    </a>
+                  ) : null}
+                  {invoiceNumber ? (
+                    <a
+                      href={`/admin/orders/${order.id}/invoice`}
+                      download
+                      data-testid="download-invoice"
+                      aria-label={`Download invoice ${invoiceNumber} for ${reference}`}
+                      className="inline-flex min-h-12 items-center rounded-md border border-foreground/30 px-4 font-medium"
+                    >
+                      Download invoice
                     </a>
                   ) : null}
                   {canRefund(order.status) ? (

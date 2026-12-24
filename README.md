@@ -128,6 +128,7 @@ All settings live in `.env`, which is **never committed** (this repo is public).
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |
 | `COURIER_PROVIDER` | `mock` (the only option in the dummy build) |
 | `MOCK_COURIER_STEP_MINUTES` | Mock courier only: minutes between tracking events (default 2). `0` jumps straight to the last status |
+| `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Analytics IDs. Keep both **empty** in the dummy build: nothing is sent to Meta or Google, and events print to the local debug log (see Event tracking) |
 
 ### Mock courier
 
@@ -183,6 +184,7 @@ To use Razorpay's own test checkout instead, put your Razorpay **test** keys in 
 │   │   └── ui/              Button, Sample tag, container, logo
 │   ├── i18n/                Language routing and message loading
 │   ├── lib/
+│   │   ├── analytics/       Shop event tracking (local debug log until 10.2)
 │   │   ├── courier/         Courier interface and the mock courier
 │   │   ├── db/              Prisma client
 │   │   ├── invoice/         GST invoices: numbering, tax split, PDF, email
@@ -221,6 +223,17 @@ Every paid order gets a GST tax invoice, emailed as a PDF (task 2.5).
 - **Seller details:** GSTIN, FSSAI number, address, default HSN and number prefix are SiteSetting values loaded by `prisma/seed.ts`. While they are `SAMPLE-` values the PDF and email are marked SAMPLE.
 - **Email:** goes to the buyer, with a copy to `invoiceCopyEmail`, through `getMailer()`, so only to Mailpit and sample addresses.
 - **Try it:** `npm run invoice:sample`, then open http://localhost:8025.
+
+## Event tracking
+
+One event layer for the key shop events (task 10.1), in `src/lib/analytics/`.
+
+- **Events:** `product_viewed`, `add_to_cart`, `checkout_started`, `purchase`, `lab_report_viewed`, `whatsapp_clicked`. Each has a fixed list of fields in `events.ts`. Anything else is refused, and so is any text that looks like an email or phone number, so no customer details go into an event.
+- **Where they go:** with no analytics ID set (the dummy build), nothing is sent anywhere. Each event prints to the local debug log as `[analytics] <event>`: the browser console for page events, the terminal running the site for `purchase`. Task 10.2 adds the Meta pixel and Google Analytics as providers in `providers.ts`; each runs only when its ID is set.
+- **Actions** (add to cart, WhatsApp): call `track()` from `@/lib/analytics/client` in the click handler, once per action.
+- **Page views** (product, lab report, checkout started): put `<TrackView event="product_viewed" props={{ productSlug }} />` from `@/components/analytics/TrackView` in the page. It fires once per view, also when React runs effects twice in development.
+- **Purchase:** sent by the server from `confirmPayment()`, only for the payment that turned the order paid, with the order number and amount.
+- **Wired so far:** `purchase` (2.3) and `whatsapp_clicked` (5.1). The other four go in when their pages (1.1, 2.1, 2.4, 3.3) are on develop.
 
 ## Team workflow
 

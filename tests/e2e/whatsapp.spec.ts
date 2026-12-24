@@ -31,6 +31,23 @@ test.describe("WhatsApp button", () => {
     await expect(message).toContainText("/en");
   });
 
+  test("logs one whatsapp_clicked event locally per tap and sends nothing out (10.1)", async ({ page }) => {
+    const events: string[] = [];
+    const external: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().startsWith("[analytics]")) events.push(message.text());
+    });
+    page.on("request", (request) => {
+      if (new URL(request.url()).hostname !== "localhost") external.push(request.url());
+    });
+    await page.goto("/en");
+    await page.getByTestId("whatsapp-button").click();
+    await expect(page).toHaveURL(/\/en\/sample-whatsapp\?text=/);
+    await expect.poll(() => events.length).toBe(1);
+    expect(events[0]).toContain("whatsapp_clicked");
+    expect(external).toEqual([]);
+  });
+
   test("loads no third-party chat script", async ({ page }) => {
     const external: string[] = [];
     page.on("request", (request) => {

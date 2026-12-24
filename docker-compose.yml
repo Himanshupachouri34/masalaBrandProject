@@ -1,0 +1,29 @@
+# Local services for the dummy build. Start them with: docker compose up -d
+# Ports are bound to 127.0.0.1 so the database and inbox are reachable only
+# from this laptop, never from other devices on the Wi-Fi.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: masala
+      POSTGRES_PASSWORD: masala_local_only
+      POSTGRES_DB: masala
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U masala -d masala"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Mailpit catches every email the site sends. Open http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # web inbox
+
+volumes:
+  postgres-data:

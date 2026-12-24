@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
+import { WhatsAppButton } from "@/components/whatsapp/WhatsAppButton";
 import { routing } from "@/i18n/routing";
 import "@/styles/globals.css";
 
@@ -24,7 +26,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={locale} className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <Suspense fallback={null}>
+            <WhatsAppButton />
+          </Suspense>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

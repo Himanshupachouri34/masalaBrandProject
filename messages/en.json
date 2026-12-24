@@ -67,5 +67,19 @@
   "PrivacyNoticePreview": {
     "title": "Privacy notice preview",
     "note": "Preview of the notice that checkout will show. Sample contact and draft text only."
+  },
+  "WhatsApp": {
+    "label": "Chat on WhatsApp",
+    "ariaLabel": "Chat with us on WhatsApp (opens WhatsApp)",
+    "messageGeneric": "Hello! I have a question about your masalas.",
+    "messageAboutPage": "Hello! I have a question about {page}: {url}",
+    "ariaLabelSample": "Chat on WhatsApp (sample number: shows the message instead of opening WhatsApp)",
+    "sampleTag": "Sample"
+  },
+  "WhatsAppSample": {
+    "title": "Sample WhatsApp message",
+    "note": "This dummy build uses a sample WhatsApp number, so the button shows the message here instead of opening WhatsApp. With the real number, WhatsApp opens with this message typed in.",
+    "messageLabel": "Message the customer would send",
+    "noMessage": "(no message)"
   }
 }

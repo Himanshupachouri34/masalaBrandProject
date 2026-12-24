@@ -16,5 +16,17 @@
       "signOff": "Thank you, {brand}",
       "sampleNotice": "This is a sample email from a local dummy build. No real order was placed."
     }
+  },
+  "PrivacyNotice": {
+    "draftLabel": "Draft text: needs legal review before launch",
+    "heading": "Your privacy",
+    "body": "We use your name, phone number, email and address to process, deliver and support this order, and to send you its invoice and order updates. Our <link>privacy policy</link> explains what we collect, why, how long we keep it and your rights.",
+    "contact": "Questions or requests about your data: write to {name} at <mail>{email}</mail>.",
+    "marketingLabel": "Send me occasional offers and news. I can unsubscribe at any time.",
+    "marketingHint": "Optional. Your order goes through whether or not you tick this box."
+  },
+  "PrivacyNoticePreview": {
+    "title": "Privacy notice preview",
+    "note": "Preview of the notice that checkout will show. Sample contact and draft text only."
   }
 }

@@ -16,6 +16,9 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   brandName: "SAMPLE-Masala Co.",
   supportEmail: "SAMPLE-support@sample.invalid",
   whatsappNumber: "SAMPLE-919000000000",
+  // Named in the checkout privacy notice (task 4.3).
+  privacyContactName: "SAMPLE-Privacy Officer",
+  privacyContactEmail: "SAMPLE-privacy@sample.invalid",
 
   // Task 2.5: seller details printed on every GST invoice. While these are
   // SAMPLE- values the invoice and its email are marked SAMPLE.

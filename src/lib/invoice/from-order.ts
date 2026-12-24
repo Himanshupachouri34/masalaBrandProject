@@ -12,8 +12,9 @@ import type { InvoiceOrderInput, InvoiceOrderLine, InvoicePayment } from "./type
  * - Checkout (2.4): `shippingAddress`, with the pincode and the GST state
  *   code of the shipping address (the place of supply). Until then the
  *   invoice shows a SAMPLE address in Uttar Pradesh.
- * - COD (2.7): call `invoiceConfirmedOrder()` when a COD order is confirmed,
- *   with `payment: { mode: "cod" }` and `codFeeInclusive`.
+ * - COD (2.7): call `invoiceOrderOnConfirm()` from `@/lib/invoice` when a
+ *   COD order is confirmed, with `payment: { mode: "cod" }` and
+ *   `codFeeInclusive`.
  */
 
 export const SAMPLE_ORDER_LINE = "SAMPLE-Test order (line items arrive with the cart, task 2.1)";

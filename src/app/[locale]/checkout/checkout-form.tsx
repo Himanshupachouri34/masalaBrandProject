@@ -38,6 +38,7 @@ type Notice =
   | "unserviceable"
   | "cannot_checkout"
   | "cod_unavailable"
+  | "out_of_stock"
   | "payment_not_ready"
   | "error"
   | null;

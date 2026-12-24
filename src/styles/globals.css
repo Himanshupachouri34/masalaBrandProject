@@ -82,3 +82,19 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * Product page Add to cart bar (task 1.1): fixed to the bottom of the screen
+ * on phones. Its height is py-3 plus the 48 px button, plus the phone's safe
+ * area. The page gets that much room at the end, and the floating WhatsApp
+ * button moves up by the same amount (see WhatsAppLink), so nothing is
+ * hidden behind the bar.
+ */
+@media (width < 40rem) {
+  :root:has([data-sticky-cart]) {
+    --sticky-cart-height: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+  body:has([data-sticky-cart]) {
+    padding-bottom: var(--sticky-cart-height);
+  }
+}

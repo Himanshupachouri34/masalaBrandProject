@@ -1,0 +1,28 @@
+import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
+import { getWhatsappNumber } from "@/lib/batches/public";
+import { whatsappHref } from "@/lib/whatsapp";
+
+/** Shown for a batch code that isn't known or isn't public (3.3 acceptance). */
+export async function BatchNotFound({ code, locale }: { code: string; locale: Locale }) {
+  const t = await getTranslations({ locale, namespace: "Batch" });
+  const href = whatsappHref(await getWhatsappNumber(), t("whatsappText", { code }));
+
+  return (
+    <section aria-labelledby="batch-not-found" className="flex flex-col gap-3">
+      <h1 id="batch-not-found" className="text-2xl font-bold break-words">
+        {t("notFoundHeading", { code })}
+      </h1>
+      <p>{t("notFoundBody")}</p>
+      {href && (
+        <a
+          href={href}
+          rel="noopener"
+          className="inline-flex min-h-12 items-center justify-center rounded-md bg-[#1f7a3a] px-4 py-3 font-semibold text-white"
+        >
+          {t("whatsapp")}
+        </a>
+      )}
+    </section>
+  );
+}

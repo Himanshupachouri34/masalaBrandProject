@@ -12,6 +12,10 @@ const schema = z.object({
   // laptop's local network address to scan from a phone on the same Wi-Fi.
   QR_BASE_URL: z.url().default("http://localhost:3000"),
 
+  // Base address of the shop, used for links in emails (e.g. the cart link
+  // in the failed-payment reminder).
+  SITE_URL: z.url().default("http://localhost:3000"),
+
   // Mailpit (local mail catcher) from docker compose.
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),

@@ -117,10 +117,16 @@ All settings live in `.env`, which is **never committed** (this repo is public).
 | Setting | Purpose |
 | --- | --- |
 | `DATABASE_URL` | Local Postgres from Docker Compose |
-| `QR_BASE_URL` | Base of the links printed in batch QR codes. To scan from a phone on the same Wi-Fi, set it to your laptop's local address, such as `http://192.168.1.20:3000` |
+| `QR_BASE_URL` | Base of the links printed in batch QR codes. To scan from a phone on the same Wi-Fi, set it to your laptop's local address, such as `http://192.168.1.20:3000` (see below) |
 | `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mailpit, the local mail catcher |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |
 | `COURIER_PROVIDER` | `mock` (the only option in the dummy build) |
+
+### Testing QR codes from a phone
+
+`npm run dev` serves the site on all network interfaces, so a phone on the same Wi-Fi can open `http://<your-laptop-address>:3000`. Set `QR_BASE_URL` to that address and restart the site.
+
+Only the site is reachable this way. Postgres (port 5432) and Mailpit (ports 1025 and 8025) are bound to `127.0.0.1` in `docker-compose.yml`, so they stay reachable from your laptop only. Keep it that way: don't publish their ports on other addresses.
 
 ## Project layout
 

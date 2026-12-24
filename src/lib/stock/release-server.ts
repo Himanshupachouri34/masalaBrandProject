@@ -1,46 +1,32 @@
 import { getPrisma } from "@/lib/db/prisma";
-import {
-  reclaimOrderStock,
-  type ReclaimResult,
-  releaseOrderStock,
-  type ReleaseResult,
-  type StockOrder,
-} from "./release";
+import { putBackOrderStock, retakeOrderStock } from "./release";
 import { getStockStore } from "./server";
 
 /**
- * Server only. Developer-4 calls releaseStock() from the payment flow (2.3)
- * when a payment fails, and when an order is abandoned (still unpaid after
- * the failed-payment reminder delay). Pass the Order row.
+ * Server only. The two hooks developer-4's payment flow (#37) calls, with
+ * the shape it expects: `{ id, reference }` of the Order.
+ *
+ * - releaseStock: after a failed or abandoned payment. #37 claims
+ *   Order.stockReleasedAt first, so this runs at most once per order.
+ * - retakeStock: before a retried payment on an order whose stock went back.
+ *   `{ ok: false }` means part of the order sold meanwhile; nothing is taken.
  */
-export async function releaseStock(order: StockOrder): Promise<ReleaseResult> {
-  const prisma = getPrisma();
-  return releaseOrderStock(order, {
-    store: await getStockStore(),
-    async claimRelease(orderId) {
-      const changed = await prisma.order.updateMany({
-        where: { id: orderId, stockReleasedAt: null },
-        data: { stockReleasedAt: new Date() },
-      });
-      return changed.count === 1;
-    },
-  });
+export interface StockOrder {
+  id: string;
+  reference: string;
 }
 
-/** Server only. Call before a retried payment on an order whose stock was released. */
-export async function reclaimStock(order: StockOrder): Promise<ReclaimResult> {
-  const prisma = getPrisma();
-  return reclaimOrderStock(order, {
-    store: await getStockStore(),
-    async claimReclaim(orderId) {
-      const changed = await prisma.order.updateMany({
-        where: { id: orderId, stockReleasedAt: { not: null } },
-        data: { stockReleasedAt: null },
-      });
-      return changed.count === 1;
-    },
-    async undoReclaim(orderId) {
-      await prisma.order.update({ where: { id: orderId }, data: { stockReleasedAt: new Date() } });
-    },
-  });
+async function orderLines(orderId: string) {
+  const order = await getPrisma().order.findUnique({ where: { id: orderId }, select: { id: true, cartLines: true } });
+  if (!order) throw new Error(`Order ${orderId} not found`);
+  return order;
+}
+
+export async function releaseStock(order: StockOrder): Promise<void> {
+  await putBackOrderStock(await orderLines(order.id), await getStockStore());
+}
+
+export async function retakeStock(order: StockOrder): Promise<{ ok: boolean }> {
+  const result = await retakeOrderStock(await orderLines(order.id), await getStockStore());
+  return { ok: result.ok };
 }

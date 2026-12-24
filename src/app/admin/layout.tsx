@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { brandFont } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 // Sign-in and the editing screens come in F3.
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`${brandFont.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

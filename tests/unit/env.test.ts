@@ -8,6 +8,7 @@ describe("parseEnv", () => {
     const env = parseEnv(base);
     expect(env.QR_BASE_URL).toBe("http://localhost:3000");
     expect(env.COURIER_PROVIDER).toBe("mock");
+    expect(env.SITE_URL).toBe("http://localhost:3000");
   });
 
   it("accepts Razorpay test keys", () => {

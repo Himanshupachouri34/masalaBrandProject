@@ -197,5 +197,33 @@
     "packedOn": "Packed on {date}",
     "productLink": "See this product's lab reports",
     "browseAll": "Browse all lab reports"
+  },
+  "Cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty.",
+    "loading": "Working out your total…",
+    "error": "We couldn't load your cart. Please refresh the page.",
+    "sampleTag": "Sample",
+    "freeShippingRemaining": "Add {amount} more for free shipping",
+    "freeShippingReached": "You get free shipping",
+    "quantity": "Quantity",
+    "increase": "Add one more",
+    "decrease": "Remove one",
+    "remove": "Remove",
+    "unavailable": "This item is no longer available. Remove it to continue.",
+    "soldOut": "Sold out. Remove it to continue.",
+    "notEnough": "Only {count} left. Lower the quantity to continue.",
+    "fixProblems": "Fix the items marked above to go to checkout.",
+    "subtotal": "Items",
+    "shipping": "Shipping",
+    "shippingFree": "Free",
+    "total": "Total to pay",
+    "totalNote": "Includes GST, shipping and every fee. This is the amount you pay.",
+    "checkout": "Go to checkout",
+    "fees": {
+      "cod": "Cash on delivery fee"
+    },
+    "linkExpired": "That cart link has expired or doesn't work any more.",
+    "gstIncluded": "Includes GST of {amount} ({rate}% on items, shipping and fees)."
   }
 }

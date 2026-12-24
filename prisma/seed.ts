@@ -16,6 +16,12 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   brandName: "SAMPLE-Masala Co.",
   supportEmail: "SAMPLE-support@sample.invalid",
   whatsappNumber: "SAMPLE-919000000000",
+
+  // Cart (task 2.1). Amounts in paise, GST included: ₹499 free-shipping
+  // threshold and a ₹49 shipping fee below it. Edit them at /admin/shipping.
+  freeShippingThresholdPaise: "SAMPLE-49900",
+  shippingFeePaise: "SAMPLE-4900",
+
   // Default amount for "Create a test order" in /admin/orders (₹149.00).
   "SAMPLE-testOrderAmountPaise": "14900",
 
@@ -50,6 +56,9 @@ const SAMPLE_SETTINGS: Record<string, string> = {
   // Used when a line has no HSN of its own (products and their HSN codes
   // arrive with F3).
   invoiceDefaultHsn: "SAMPLE-0910",
+  // GST rate (percent) on shipping and the COD fee, set in one place. SAMPLE
+  // rate, the same 5% as the goods, until an accountant confirms it.
+  invoiceChargesGstRate: "5",
   // Every invoice email is copied here; Mailpit catches it.
   invoiceCopyEmail: "SAMPLE-invoices@sample.invalid",
 };

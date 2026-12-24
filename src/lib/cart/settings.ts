@@ -5,8 +5,12 @@ import { GST_RATES, type GstRate, type Paise } from "@/lib/money/gst";
 export const SHIPPING_SETTING_KEYS = {
   freeShippingThreshold: "freeShippingThresholdPaise",
   shippingFee: "shippingFeePaise",
-  /** One GST rate for goods, shipping and fees in the dummy build (SAMPLE 5%). */
-  gstRate: "gstRatePercent",
+  /**
+   * One GST rate for goods, shipping and fees in the dummy build (5%). The
+   * same key the GST invoice (2.5, #30) reads for shipping and the COD fee, so
+   * changing it in admin moves the cart and the invoice together.
+   */
+  gstRate: "invoiceChargesGstRate",
 } as const;
 
 /** Ground spices are usually 5%; used when the setting is missing or not a GST slab. */

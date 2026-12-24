@@ -221,8 +221,66 @@ describe("GST on items, shipping and fees, shown before Pay", () => {
   });
 
   it("reads the rate from its setting, and only accepts real GST slabs", () => {
-    expect(parseShippingSettings({ gstRatePercent: "SAMPLE-5" })).toMatchObject({ gstRatePercent: 5, sample: true });
-    expect(parseShippingSettings({ gstRatePercent: "18" }).gstRatePercent).toBe(18);
-    expect(parseShippingSettings({ gstRatePercent: "7" }).gstRatePercent).toBe(5);
+    expect(parseShippingSettings({ invoiceChargesGstRate: "5" })).toMatchObject({ gstRatePercent: 5 });
+    expect(parseShippingSettings({ invoiceChargesGstRate: "SAMPLE-5" })).toMatchObject({ gstRatePercent: 5, sample: true });
+    expect(parseShippingSettings({ invoiceChargesGstRate: "18" }).gstRatePercent).toBe(18);
+    expect(parseShippingSettings({ invoiceChargesGstRate: "7" }).gstRatePercent).toBe(5);
+  });
+});
+
+describe("cart GST matches the GST invoice", () => {
+  it("rounds per line like the invoice, not once on the subtotal", () => {
+    // ₹149 and ₹170 at 5%: once on ₹319 would be 1519 paise; per line it is 710 + 810 = 1520.
+    const twoLines = new Map(items).set("TEST-MIRCH-100G", item("TEST-MIRCH-100G", 17000));
+    const totals = priceCart(
+      [
+        { skuId: HALDI.skuId, quantity: 1 },
+        { skuId: "TEST-MIRCH-100G", quantity: 1 },
+      ],
+      twoLines,
+      shipping,
+    );
+    expect(totals.gst.onItemsPaise).toBe(1520);
+  });
+
+  it("gives the same GST as buildInvoice for 2+ lines, shipping and the COD fee", async () => {
+    const { buildInvoice } = await import("@/lib/invoice/compute");
+    const twoLines = new Map(items).set("TEST-MIRCH-100G", item("TEST-MIRCH-100G", 17000));
+    const lines = [
+      { skuId: HALDI.skuId, quantity: 2 },
+      { skuId: "TEST-MIRCH-100G", quantity: 1 },
+    ];
+    // Below the free-shipping threshold, so shipping is charged.
+    const lowShipping = { ...shipping, freeShippingThresholdPaise: 99900 };
+    const totals = priceCart(lines, twoLines, lowShipping, [{ code: "cod", amountPaise: 3000 }]);
+    expect(totals.shippingPaise).toBe(4900);
+
+    const invoice = buildInvoice(
+      {
+        orderRef: "TEST-ORD-1",
+        buyer: { name: "Test", addressLines: ["Test"], pincode: "204101", stateCode: "09" },
+        lines: [
+          { description: "Haldi", quantity: 2, unitPriceInclusive: 14900, gstRate: 5 },
+          { description: "Mirch", quantity: 1, unitPriceInclusive: 17000, gstRate: 5 },
+          // The COD fee is its own invoice line (as in #30).
+          { description: "COD fee", quantity: 1, unitPriceInclusive: 3000, gstRate: 5 },
+        ],
+        shippingInclusive: totals.shippingPaise,
+        amountPaid: totals.totalPaise,
+      },
+      {
+        legalName: "TEST",
+        addressLines: ["TEST"],
+        stateCode: "09",
+        gstin: "TEST",
+        fssai: "TEST",
+        invoicePrefix: "TEST",
+        defaultHsn: "0910",
+        copyEmail: "copy@example.test",
+      },
+      { number: "TEST/1", financialYear: "2627", sequence: 1, issuedAt: new Date("2026-12-24T10:00:00Z") },
+    );
+    expect(totals.gst.totalPaise).toBe(invoice.totals.gst);
+    expect(totals.totalPaise).toBe(invoice.totals.total);
   });
 });

@@ -25,6 +25,9 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run start -- --port ${PORT}`,
+    // Browser tests always use the mock payment gateway, so they need no
+    // Razorpay keys even if a developer's .env says "razorpay".
+    env: { PAYMENT_PROVIDER: "mock" },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

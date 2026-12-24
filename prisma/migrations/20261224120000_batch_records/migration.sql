@@ -42,14 +42,21 @@ CREATE INDEX "Batch_productSlug_packDate_idx" ON "Batch"("productSlug", "packDat
 
 -- Hand-written (Prisma doesn't model CHECK constraints). Same rules as
 -- src/lib/batches/rules.ts.
--- A batch can only be ready to sell once its lab report PDF is stored.
+-- A batch can only be ready to sell once a non-empty lab report PDF is stored
+-- and both results are recorded as passing.
 ALTER TABLE "Batch" ADD CONSTRAINT "Batch_ready_needs_report"
-    CHECK ("status" <> 'READY_TO_SELL' OR "reportPdf" IS NOT NULL);
+    CHECK ("status" <> 'READY_TO_SELL' OR (
+        "reportPdf" IS NOT NULL
+        AND octet_length("reportPdf") > 0
+        AND "pesticideResult" = 'WITHIN_LIMITS'
+        AND "ethyleneOxideResult" = 'NOT_DETECTED'
+    ));
 
 -- Failed lab results always mean FAILED: never ready to sell, never a draft.
 ALTER TABLE "Batch" ADD CONSTRAINT "Batch_failed_results_are_failed"
     CHECK ("status" = 'FAILED' OR ("pesticideResult" <> 'ABOVE_LIMITS' AND "ethyleneOxideResult" <> 'DETECTED'));
 
--- A FAILED batch says why.
+-- A FAILED batch says why. coalesce, because a NULL reason would otherwise
+-- make the check pass (a CHECK only fails on false, not on NULL).
 ALTER TABLE "Batch" ADD CONSTRAINT "Batch_failed_needs_reason"
-    CHECK ("status" <> 'FAILED' OR length(trim("failureReason")) > 0);
+    CHECK ("status" <> 'FAILED' OR coalesce(length(trim("failureReason")), 0) > 0);

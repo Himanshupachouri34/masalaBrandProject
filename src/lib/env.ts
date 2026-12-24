@@ -8,6 +8,10 @@ import { z } from "zod";
 const schema = z.object({
   DATABASE_URL: z.url(),
 
+  // Address the site is opened at, used for links that leave the page
+  // (courier tracking and label links, and later order emails).
+  SITE_URL: z.url().default("http://localhost:3000"),
+
   // Base URL printed into batch QR codes. localhost for now; use the
   // laptop's local network address to scan from a phone on the same Wi-Fi.
   QR_BASE_URL: z.url().default("http://localhost:3000"),
@@ -28,6 +32,11 @@ const schema = z.object({
 
   // Courier provider. Only "mock" exists for now.
   COURIER_PROVIDER: z.enum(["mock"]).default("mock"),
+
+  // Mock courier only: minutes between tracking events, so a test parcel
+  // goes from booked to delivered in about four steps. 0 jumps straight
+  // to the last status.
+  MOCK_COURIER_STEP_MINUTES: z.coerce.number().min(0).default(2),
 });
 
 export type Env = z.infer<typeof schema>;

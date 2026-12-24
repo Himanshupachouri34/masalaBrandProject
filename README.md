@@ -117,10 +117,25 @@ All settings live in `.env`, which is **never committed** (this repo is public).
 | Setting | Purpose |
 | --- | --- |
 | `DATABASE_URL` | Local Postgres from Docker Compose |
+| `SITE_URL` | Address you open the site at. Used for links that leave the page, such as courier tracking and label links |
 | `QR_BASE_URL` | Base of the links printed in batch QR codes. To scan from a phone on the same Wi-Fi, set it to your laptop's local address, such as `http://192.168.1.20:3000` (see below) |
 | `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mailpit, the local mail catcher |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys only. The app refuses any key that doesn't start with `rzp_test_` |
 | `COURIER_PROVIDER` | `mock` (the only option in the dummy build) |
+| `MOCK_COURIER_STEP_MINUTES` | Mock courier only: minutes between tracking events (default 2). `0` jumps straight to the last status |
+
+### Mock courier
+
+The courier is a local mock (`src/lib/courier/mock.ts`) behind the `CourierService` interface. Code gets it from `getCourier()`, so a real aggregator later only adds a new class in `src/lib/courier/`.
+
+| Sample pincode | City | Delivers in | COD | Behaviour |
+| --- | --- | --- | --- | --- |
+| `204101` | Hathras | 2 days | Yes | Delivered |
+| `110001` | New Delhi | 3 days | Yes | Delivered |
+| `400001` | Mumbai | 5 days | No | Delivered |
+| `560001` | Bengaluru | 5 days | Yes | Fails delivery and is returned |
+
+Any other pincode is not served. A booked parcel moves one status every `MOCK_COURIER_STEP_MINUTES`: booked, picked up, in transit, out for delivery, then delivered (or returned). The mock's own tracking page is at `/api/mock-courier/track/<AWB>` and the printable label at `/api/mock-courier/label/<AWB>`.
 
 ### Testing QR codes from a phone
 

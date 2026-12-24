@@ -160,6 +160,23 @@ Payments never use real money. Until the cart is built:
 
 To use Razorpay's own test checkout instead, put your Razorpay **test** keys in `.env` and set `PAYMENT_PROVIDER="razorpay"`. On an Android phone on the same Wi-Fi (see below), UPI shows the installed UPI apps; on a computer it shows a QR code. Use Razorpay's test UPI IDs, test cards and test bank pages from its docs to make a payment succeed or fail.
 
+### Testing payments without keys (QA and automation)
+
+`PAYMENT_PROVIDER="mock"` (the default in `.env.example`) is the mock of Razorpay's checkout. It needs no Razorpay account and no keys, and no money moves. `npm run test:e2e` always starts the site with the mock, even if your `.env` says `razorpay`. If you run your own server for the tests, start it with `PAYMENT_PROVIDER=mock`, because Playwright reuses a server that is already running.
+
+- **In the browser:** the pay page shows a test panel (`data-testid="mock-checkout"`) with the methods in Razorpay's order, UPI first, and a success and a failure button. The result page has `data-testid="pay-result"` with `data-status` set to `paid`, `failed`, `pending` or `refunded`. Each row in `/admin/orders` has `data-testid="order-row"`, `data-reference` and `data-status`.
+- **Without a browser,** the same steps are three requests:
+  1. `POST /api/payments/start` with `{"orderId": "..."}` returns `providerOrderId`.
+  2. `POST /api/payments/mock` with `{"providerOrderId": "...", "method": "upi_intent" | "upi_qr" | "card" | "netbanking", "outcome": "success" | "failure"}` records what the shopper did. It only exists while the provider is `mock`.
+  3. `POST /api/payments/confirm` with `{"orderId": "...", "providerOrderId": "..."}` asks the gateway how it went and returns `orderStatus`.
+- **Examples:** `tests/e2e/payments.spec.ts` pays by each method, fails and retries, refunds, and opens the Hindi pay page.
+
+Razorpay test keys are only for a manual check of Razorpay's own checkout. They go in your local `.env` (copied from `.env.example`), never in a committed file.
+
+### From checkout to payment
+
+Checkout (task 2.4) hands over to payment by calling `startPaymentForCheckout()` from `src/lib/payments/checkout-handoff.ts` with the guest's details, the locked total, the cart token and the language. It creates the order and returns the pay page (`/{locale}/pay/{orderId}`) to send the shopper to. `checkoutPaymentStarter` in the same file fits checkout's `PaymentStarter` port.
+
 ## Project layout
 
 ```

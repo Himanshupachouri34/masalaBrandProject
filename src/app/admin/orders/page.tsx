@@ -1,14 +1,18 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { requireAdmin } from "@/lib/admin/session";
 import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { formatInr } from "@/lib/money/gst";
 import { canRefund, canStartPayment, orderReference, type OrderStatus } from "@/lib/payments/status";
+import { AdminHeader } from "../_components/admin-header";
 import { CreateTestOrderForm, RefundButton } from "./forms";
 
 // /admin/orders: every order with its payment state (task 2.3).
 export default function AdminOrdersPage() {
   return (
+    <>
+    <AdminHeader />
     <main className="mx-auto flex w-full max-w-screen-lg flex-col gap-6 px-4 py-8">
       <div>
         <h1 className="text-2xl font-bold">Orders</h1>
@@ -18,6 +22,7 @@ export default function AdminOrdersPage() {
         <OrdersContent />
       </Suspense>
     </main>
+    </>
   );
 }
 
@@ -47,6 +52,7 @@ const METHOD_LABEL: Record<string, string> = {
 };
 
 async function OrdersContent() {
+  await requireAdmin();
   await connection();
   const prisma = getPrisma();
   const [orders, testAmount] = await Promise.all([

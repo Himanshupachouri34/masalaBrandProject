@@ -25,8 +25,9 @@ export function batchCodeFromPath(segment: string): string {
   let decoded = segment;
   try {
     decoded = decodeURIComponent(segment);
-  } catch {
-    // keep the raw segment
+  } catch (error) {
+    // A malformed escape keeps the raw segment; anything else is a real error.
+    if (!(error instanceof URIError)) throw error;
   }
   return normalizeBatchCode(decoded);
 }

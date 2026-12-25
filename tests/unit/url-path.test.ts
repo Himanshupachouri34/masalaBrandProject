@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { localeOfPath, pathDecodesCleanly } from "@/lib/url/path";
 
 describe("pathDecodesCleanly", () => {
@@ -22,5 +22,18 @@ describe("localeOfPath", () => {
     expect(localeOfPath("/hi/batch/%E0%A4", locales, "en")).toBe("hi");
     expect(localeOfPath("/en/batch/%E0", locales, "en")).toBe("en");
     expect(localeOfPath("/batch/%E0", locales, "en")).toBe("en");
+  });
+});
+
+describe("pathDecodesCleanly only treats URIError as a bad address", () => {
+  it("rethrows any other error", () => {
+    const spy = vi.spyOn(globalThis, "decodeURIComponent").mockImplementation(() => {
+      throw new TypeError("boom");
+    });
+    try {
+      expect(() => pathDecodesCleanly("/en/batch/SAMPLE-B001")).toThrow(TypeError);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

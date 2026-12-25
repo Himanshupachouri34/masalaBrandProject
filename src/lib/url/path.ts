@@ -8,8 +8,11 @@ export function pathDecodesCleanly(pathname: string): boolean {
   try {
     for (const segment of pathname.split("/")) decodeURIComponent(segment);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    // Only a malformed escape means "bad address"; anything else is a real
+    // error and goes on to the error handler.
+    if (error instanceof URIError) return false;
+    throw error;
   }
 }
 

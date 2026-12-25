@@ -1,7 +1,7 @@
 {
   "Home": {
     "title": "SAMPLE-Masala Co.",
-    "tagline": "Organic masalas from Hathras, Uttar Pradesh.",
+    "tagline": "Masalas from Hathras, with a lab report for every batch.",
     "dummyNotice": "This is a local dummy build. All products, prices and text are sample data."
   },
   "Emails": {
@@ -80,7 +80,7 @@
   },
   "Brand": {
     "name": "SAMPLE-Masala Co.",
-    "tagline": "Organic masalas from Hathras, Uttar Pradesh."
+    "tagline": "Masalas from Hathras, with a lab report for every batch."
   },
   "Common": {
     "sample": "Sample"
@@ -113,7 +113,7 @@
     "disabled": "Out of stock",
     "large": "Buy now",
     "fullWidth": "Continue to checkout",
-    "headingSample": "Organic haldi from Hathras",
+    "headingSample": "Haldi from Hathras",
     "bodySample": "Ground in small batches and tested in a lab for every batch.",
     "policies": "Policies",
     "contact": "Contact us",

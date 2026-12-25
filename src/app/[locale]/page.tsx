@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { use } from "react";
+import { languageAlternates } from "@/i18n/alternates";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: languageAlternates(locale, "/") };
+}
 
 export default function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = use(params);

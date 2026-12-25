@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { languageAlternates } from "@/i18n/alternates";
 import { Suspense, use } from "react";
 import { BusinessDetailList, DETAIL_GROUPS, type DetailGroup } from "@/components/legal/business-details";
 import { getBusinessDetails } from "@/lib/legal/business-details";
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/contact"
     getTranslations({ locale, namespace: "Contact" }),
     getTranslations({ locale, namespace: "Brand" }),
   ]);
-  return { title: `${t("title")} | ${brand("name")}` };
+  return { title: `${t("title")} | ${brand("name")}`, alternates: languageAlternates(locale, "/contact") };
 }
 
 /**

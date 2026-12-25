@@ -83,7 +83,14 @@ language switch. Already in `src/app/[locale]/layout.tsx`.
 
 One tap opens the same page in the other language. It shows the target
 language in its own script ("हिंदी" on English pages, "English" on Hindi
-pages). **Task 6.3** adds remembering the choice and search-engine language tags.
+pages). It is in the header on every shop page.
+
+**Task 6.3:**
+
+- **Remembers the choice:** choosing a language stores it in the `NEXT_LOCALE` cookie for a year (`localeCookie` in `src/i18n/routing.ts`). A later visit to `/` opens in that language. English stays the default for a first visit with no cookie, unless the browser asks for Hindi.
+- **Marked for search engines:** every shop page sets `alternates: languageAlternates(locale, "/your/path")` from `@/i18n/alternates` in its metadata. That adds the canonical address and hreflang links for `en`, `hi` and `x-default`, made absolute from `SITE_URL`. **Add it to every new shop page** (product, combo, cart, checkout, lab reports, policies). Pages hidden from search engines (such as `/design-system`) don't need it. The middleware also sends the same links as an HTTP `Link` header.
+- **Both names:** product names follow product-manager-2's Hindi text doc (draft for task 6.4): the everyday name with the English name in brackets, "Haldi (Turmeric)" on English pages and "हल्दी (Turmeric)" on Hindi pages. Garam Masala, Chaat Masala and Kitchen King have one name. In `ProductCard`, pass the first part as `name` and the bracketed part as `altName`.
+- **Hindi text:** draft Hindi for every key page is in product-manager-2's doc "Hindi text and review rules (draft)", with keys like `cart.empty`. Use it for the Hindi side of your page's messages. It avoids claims (no "organic", "pure" or health benefits); keep it that way.
 
 ### `SiteFooter`, `FooterSection`, `FooterLink` (`src/components/layout/site-footer.tsx`)
 
@@ -144,4 +151,6 @@ then cut, so cards in a row line up.
 
 - `tests/unit/design-system.test.tsx`: tap-target classes, button defaults, Sample tag text, product card content.
 - `tests/unit/messages.test.ts`: English and Hindi have the same message keys.
+- `tests/unit/language-switch.test.ts`: the cookie lasts a year, search-engine language links.
+- `tests/e2e/language-switch.spec.ts`: the switch keeps the page, the choice is remembered on the next visit, hreflang links are in the page.
 - `tests/e2e/design-system.spec.ts` (Playwright, 360 px, both languages): no sideways scrolling, every link and button at least 48 x 48, the language switch keeps the page, sample tags show, and no layout shift on the Hindi page.

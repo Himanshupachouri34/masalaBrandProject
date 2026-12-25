@@ -261,6 +261,7 @@ To keep pages fast:
 - **Design system:** build pages from the components in `src/components` and the tokens in `src/styles/globals.css`, with 48 px tap targets (`min-h-tap`). See [docs/design-system.md](docs/design-system.md) and the live preview at http://localhost:3000/en/design-system.
 - **Money in paise:** store and calculate prices as whole paise (`14900` is ₹149.00). Use `src/lib/money/gst.ts` for GST.
 - **Text through messages:** shop text goes in `messages/en.json` and `messages/hi.json`, not in components. Use `Link` from `@/i18n/navigation` so links keep the language.
+- **Language links for search engines:** every shop page's metadata sets `alternates: languageAlternates(locale, "/path")` from `@/i18n/alternates`. See [docs/design-system.md](docs/design-system.md#languageswitch-srccomponentslayoutlanguage-switchtsx).
 - **Sample data in one place:** placeholders go in `prisma/seed.ts`, prefixed `SAMPLE-`. No real prices, supplier names or lab reports in this repo.
 - **Settings through `getEnv()`:** don't read `process.env` directly in app code.
 - **Courier behind the interface:** code talks to `getCourier()`, never to a courier directly.

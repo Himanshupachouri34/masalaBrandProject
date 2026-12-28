@@ -1,3 +1,4 @@
+import { trackServer } from "@/lib/analytics/server";
 import { getPrisma } from "@/lib/db/prisma";
 import { getEnv } from "@/lib/env";
 import { routing, type Locale } from "@/i18n/routing";
@@ -215,6 +216,16 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
     },
     invoicePaidOrder,
   );
+
+  // Task 10.1: the purchase event, once, on the payment that made the order
+  // paid. Nothing personal goes in it: only the order number and amount.
+  if (change.becamePaid) {
+    trackServer("purchase", {
+      orderReference: orderReference(payment.order.number),
+      valuePaise: payment.order.amountPaise,
+      currency: "INR",
+    });
+  }
 
   return {
     ...change,

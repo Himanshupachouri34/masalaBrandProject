@@ -2,7 +2,7 @@ import type { GatewayPaymentResult } from "./types";
 
 /** Matches the enums in prisma/schema.prisma. */
 export type OrderStatus = "pending" | "paid" | "failed" | "refunded";
-export type PaymentStatus = "created" | "captured" | "failed" | "refunded";
+export type PaymentStatus = "created" | "captured" | "refunding" | "failed" | "refunded";
 
 export interface StatusChange {
   order: OrderStatus;
@@ -21,6 +21,8 @@ export interface StatusChange {
  * - A refunded order stays refunded.
  * - A failed order can still become paid when the customer tries again.
  * - "pending" changes nothing.
+ * - While a refund is under way ("refunding"), only the gateway's
+ *   "refunded" moves the payment on; refundOrder() finishes it.
  */
 export function applyGatewayResult(
   current: { order: OrderStatus; payment: PaymentStatus },
@@ -33,7 +35,7 @@ export function applyGatewayResult(
       return unchanged;
 
     case "captured":
-      if (current.order === "refunded" || current.payment === "refunded") {
+      if (current.order === "refunded" || current.payment === "refunded" || current.payment === "refunding") {
         return unchanged;
       }
       return {
@@ -44,7 +46,7 @@ export function applyGatewayResult(
       };
 
     case "failed":
-      if (current.payment === "captured" || current.payment === "refunded") {
+      if (current.payment === "captured" || current.payment === "refunding" || current.payment === "refunded") {
         return unchanged; // this attempt already succeeded; ignore a late failure
       }
       return {
@@ -56,7 +58,10 @@ export function applyGatewayResult(
 
     case "refunded":
       return {
-        order: current.payment === "captured" || current.payment === "refunded" || current.order === "paid"
+        order: current.payment === "captured" ||
+          current.payment === "refunding" ||
+          current.payment === "refunded" ||
+          current.order === "paid"
           ? "refunded"
           : current.order,
         payment: "refunded",

@@ -109,6 +109,18 @@ describe("applyGatewayResult", () => {
     ).toMatchObject({ order: "refunded", payment: "refunded" });
   });
 
+  it("lets nothing but the gateway's refunded move a payment that is being refunded", () => {
+    expect(
+      applyGatewayResult({ order: "paid", payment: "refunding" }, { status: "captured" }),
+    ).toMatchObject({ order: "paid", payment: "refunding", becamePaid: false });
+    expect(
+      applyGatewayResult({ order: "paid", payment: "refunding" }, { status: "failed" }),
+    ).toMatchObject({ order: "paid", payment: "refunding", becameFailed: false });
+    expect(
+      applyGatewayResult({ order: "paid", payment: "refunding" }, { status: "refunded" }),
+    ).toMatchObject({ order: "refunded", payment: "refunded" });
+  });
+
   it("changes nothing while pending", () => {
     expect(
       applyGatewayResult({ order: "pending", payment: "created" }, { status: "pending" }),

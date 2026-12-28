@@ -77,6 +77,7 @@ async function OrdersContent() {
           {orders.map((order) => {
             const reference = orderReference(order.number);
             const latest = order.payments[0];
+            const refundInProgress = order.payments.some((p) => p.status === "refunding");
             return (
               <li
                 key={order.id}
@@ -103,6 +104,11 @@ async function OrdersContent() {
                   {order.status === "failed" && latest?.failureReason ? (
                     <span className="text-sm font-medium">Reason: {latest.failureReason}</span>
                   ) : null}
+                  {refundInProgress ? (
+                    <span className="text-sm font-medium" data-testid="refund-in-progress">
+                      Refund started. If this stays here, check the gateway dashboard before trying again.
+                    </span>
+                  ) : null}
                   {order.status === "refunded" && latest?.refundedAt ? (
                     <span className="text-sm">
                       Refunded{" "}
@@ -119,7 +125,7 @@ async function OrdersContent() {
                       Open pay page
                     </a>
                   ) : null}
-                  {canRefund(order.status) ? (
+                  {canRefund(order.status) && !refundInProgress ? (
                     <RefundButton orderId={order.id} reference={reference} />
                   ) : null}
                 </div>

@@ -18,7 +18,7 @@ import {
   type OrderStatus,
   type StatusChange,
 } from "./status";
-import type { PaymentProvider } from "./types";
+import type { GatewayRefund, PaymentProvider } from "./types";
 
 /**
  * Checkout's payment steps, shared by the API routes and the admin screens.
@@ -164,26 +164,38 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
     amountPaise: payment.amountPaise,
     currency: "INR",
   });
-  const change = applyGatewayResult(
+  let change = applyGatewayResult(
     { order: payment.order.status, payment: payment.status },
     result,
   );
 
-  await prisma.$transaction([
-    prisma.payment.update({
-      where: { id: payment.id },
+  // Write only if nobody changed this payment since it was read above. A
+  // refund that started in between (captured -> refunding) must not be
+  // undone by this write putting "captured" back.
+  const applied = await prisma.$transaction(async (tx) => {
+    const updated = await tx.payment.updateMany({
+      where: { id: payment.id, status: payment.status },
       data: {
         status: change.payment,
         providerPaymentId: result.providerPaymentId ?? payment.providerPaymentId,
         method: result.method ?? payment.method,
         failureReason: change.payment === "failed" ? result.failureReason : null,
       },
-    }),
-    prisma.order.update({
+    });
+    if (updated.count !== 1) return false;
+    await tx.order.update({
       where: { id: payment.orderId },
       data: { status: change.order, ...(input.locale ? { locale: input.locale } : {}) },
-    }),
-  ]);
+    });
+    return true;
+  });
+  if (!applied) {
+    const now = await prisma.payment.findUniqueOrThrow({
+      where: { id: payment.id },
+      include: { order: true },
+    });
+    change = { order: now.order.status, payment: now.status, becameFailed: false, becamePaid: false };
+  }
   if (input.locale) {
     payment.order.locale = input.locale;
   }
@@ -225,7 +237,18 @@ export async function confirmPayment(input: ConfirmInput): Promise<ConfirmResult
   };
 }
 
-/** Refunds a paid order's captured payment in full (test mode / mock only). */
+/**
+ * Refunds a paid order's captured payment in full (test mode / mock only).
+ *
+ * Single-shot: the payment is moved captured -> refunding in one
+ * conditional update before the gateway is called. A second click, a
+ * second tab or a retry finds nothing in "captured" and is refused, so the
+ * gateway is asked to refund at most once. If the gateway refuses, the
+ * payment goes back to captured and the admin can try again. If the site
+ * stops between the gateway call and the last write, the payment stays in
+ * "refunding" and the order page says so; check the gateway dashboard
+ * before doing anything else with it.
+ */
 export async function refundOrder(orderId: string): Promise<{ status: OrderStatus }> {
   const prisma = getPrisma();
   const order = await prisma.order.findUnique({
@@ -240,7 +263,29 @@ export async function refundOrder(orderId: string): Promise<{ status: OrderStatu
     throw new PaymentFlowError(`Order is ${order.status}, so it can't be refunded`, "not_refundable");
   }
 
-  const refund = await getPaymentGateway().refund(payment.providerPaymentId, payment.amountPaise);
+  const claimed = await prisma.payment.updateMany({
+    where: { id: payment.id, status: "captured" },
+    data: { status: "refunding" },
+  });
+  if (claimed.count !== 1) {
+    throw new PaymentFlowError(
+      "A refund for this order has already been started",
+      "not_refundable",
+    );
+  }
+
+  let refund: GatewayRefund;
+  try {
+    refund = await getPaymentGateway().refund(payment.providerPaymentId, payment.amountPaise);
+  } catch (error) {
+    // The gateway said no, so no money moved: let the admin try again.
+    await prisma.payment.updateMany({
+      where: { id: payment.id, status: "refunding" },
+      data: { status: "captured" },
+    });
+    throw error;
+  }
+
   await prisma.$transaction([
     prisma.payment.update({
       where: { id: payment.id },

@@ -67,7 +67,10 @@ const SAMPLE_SETTINGS: Record<string, string> = {
 // Made-up batches for sample products. The report PDFs are generated below and
 // stamped "SAMPLE, NOT A REAL TEST". SAMPLE-MIRCH-2612-01 is a draft with no
 // report, to show that a batch can't be ready to sell without one.
-// SAMPLE-DHANIYA-2612-01 has failed sample results, so it is FAILED.
+// SAMPLE-DHANIYA-2612-01 has failed sample results, so it is FAILED; dhaniya
+// is in the starter combo, so its newer batch SAMPLE-DHANIYA-2612-02 passed
+// and is the one on sale. SAMPLE-JEERA-2612-01 (jeera is in no combo) is the
+// "newest batch failed" case for testing.
 
 type SampleBatch = {
   code: string;
@@ -171,6 +174,39 @@ const SAMPLE_BATCHES: SampleBatch[] = [
     ethyleneOxideResult: "NOT_DETECTED",
     withReport: true,
     failureReason: "SAMPLE-Pesticide residues above FSSAI limits",
+  },
+  {
+    code: "SAMPLE-DHANIYA-2612-02",
+    productSlug: "sample-dhaniya",
+    productNameEn: "SAMPLE-Dhaniya (Coriander)",
+    productNameHi: "SAMPLE-धनिया",
+    rawLot: "SAMPLE-LOT-D-0051",
+    supplier: "SAMPLE-Supplier A",
+    originEn: SAMPLE_ORIGIN_EN,
+    originHi: SAMPLE_ORIGIN_HI,
+    grindDate: "2026-12-17",
+    packDate: "2026-12-18",
+    bestBefore: "2027-12-17",
+    pesticideResult: "WITHIN_LIMITS",
+    ethyleneOxideResult: "NOT_DETECTED",
+    withReport: true,
+  },
+  {
+    code: "SAMPLE-JEERA-2612-01",
+    productSlug: "sample-jeera",
+    productNameEn: "SAMPLE-Jeera (Cumin)",
+    productNameHi: "SAMPLE-जीरा",
+    rawLot: "SAMPLE-LOT-J-0019",
+    supplier: "SAMPLE-Supplier B",
+    originEn: SAMPLE_ORIGIN_EN,
+    originHi: SAMPLE_ORIGIN_HI,
+    grindDate: "2026-12-12",
+    packDate: "2026-12-13",
+    bestBefore: "2027-12-12",
+    pesticideResult: "WITHIN_LIMITS",
+    ethyleneOxideResult: "DETECTED",
+    withReport: true,
+    failureReason: "SAMPLE-Ethylene oxide detected",
   },
 ];
 
